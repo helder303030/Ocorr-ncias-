@@ -6,7 +6,10 @@
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Gestão Operacional - Esquadra</title>
+    <meta name="apple-mobile-web-app-title" content="Sentinela">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="Nome da imagem">
+    <title>Sentinela</title>
     <style>
         :root {
             --bg: #f1f5f9;
@@ -27,7 +30,6 @@
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
 
-        /* Header & Relógio */
         header {
             background: linear-gradient(135deg, var(--primary) 0%, var(--primary-soft) 100%);
             color: white;
@@ -38,7 +40,7 @@
             box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
         }
         .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .header-title { font-weight: 700; font-size: 1.05rem; }
+        .header-title { font-weight: 700; font-size: 1.08rem; }
         .live-clock {
             font-size: 0.78rem;
             color: #bfdbfe;
@@ -61,7 +63,6 @@
             flex-wrap: wrap;
         }
 
-        /* Navegação superior (sem Nova Ocorrência; Admin só para Admin) */
         nav {
             display: flex;
             background: #1e293b;
@@ -82,7 +83,31 @@
         }
         nav button.active { background: var(--accent); color: white; }
 
-        .container { max-width: 880px; margin: 14px auto; padding: 0 12px; }
+        .container { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+
+        .top-search-card {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+        .search-results-box {
+            margin-top: 10px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+        .search-hit {
+            padding: 9px 11px;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .search-hit:hover { background: #eff6ff; }
 
         .hero-actions {
             display: flex;
@@ -166,7 +191,74 @@
         .btn-danger { background: var(--danger); color: white; }
         .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
 
-        /* Sugestões autocomplete */
+        .day-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .day-btn.active-day {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .turno-block {
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--primary);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+        }
+        .turno-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .turno-title {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .occ-compact-rect {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .occ-compact-rect:hover {
+            border-color: var(--accent);
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+        }
+        .occ-compact-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .occ-compact-sub {
+            font-size: 0.82rem;
+            color: #334155;
+            margin-top: 4px;
+        }
+        .occ-details-expanded {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
         .autocomplete-list {
             position: absolute;
             top: 100%;
@@ -215,7 +307,6 @@
         .legend-item:hover, .legend-item.active { background: #eff6ff; font-weight: 600; }
         .legend-color { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 8px; }
 
-        .occ-card { border-left: 5px solid var(--accent); }
         .badge {
             display: inline-block;
             padding: 3px 9px;
@@ -228,7 +319,6 @@
         }
         .badge-sub { background: #e0e7ff; color: #3730a3; }
         .badge-group { background: #e2e8f0; color: #0f172a; }
-        .occ-meta { font-size: 0.82rem; color: #334155; margin: 8px 0; line-height: 1.45; }
 
         .history-box {
             background: #fffbeb;
@@ -278,7 +368,7 @@
     <div class="card">
         <div style="text-align:center; margin-bottom: 16px;">
             <div style="font-size: 2.1rem;">🛡️</div>
-            <h2 style="border:none; margin-bottom:4px;">Controlo Operacional</h2>
+            <h2 style="border:none; margin-bottom:4px;">Sentinela</h2>
             <p style="font-size:0.85rem; color:var(--muted); margin:0;">Acesso por utilizador e palavra-passe</p>
         </div>
         <div class="form-group">
@@ -301,12 +391,12 @@
 <div id="app-screen" class="hidden">
     <header>
         <div class="header-top">
-            <div class="header-title" id="header-esquadra">Esquadra - Registo Operacional</div>
+            <div class="header-title" id="header-esquadra">Sentinela</div>
             <div class="live-clock" id="live-clock">--/--/---- --:--:--</div>
         </div>
         <div class="user-bar">
             <span id="current-user-info">Utilizador: -</span>
-            <div style="display:flex; align-items:center; gap:6px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <label for="user-group-select" style="color:#cbd5e1; margin:0; font-size:0.75rem;">Grupo:</label>
                 <select id="user-group-select" onchange="alterarGrupoUtilizadorAtual()" style="width:auto; padding:3px 8px; font-size:0.8rem; border-radius:6px;">
                     <option value="A">Grupo A</option>
@@ -315,34 +405,65 @@
                     <option value="D">Grupo D</option>
                     <option value="E">Grupo E</option>
                 </select>
-                <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:white;" onclick="logout()">Sair</button>
+                <button class="btn btn-sm" style="background:rgba(220,38,38,0.85); color:white;" onclick="terminarSessao()">Terminar Sessão</button>
             </div>
         </div>
     </header>
 
     <nav>
-        <button id="nav-resumo" class="active" onclick="mudarAba('resumo')">📊 Resumo & Gráfico</button>
+        <button id="nav-resumo" class="active" onclick="mudarAba('resumo')">📊 Turnos & Gráfico</button>
         <button id="nav-contactos" onclick="mudarAba('contactos')">📞 Contactos Úteis</button>
         <button id="nav-admin" class="hidden" onclick="mudarAba('admin')">⚙️ Administração</button>
     </nav>
 
     <div class="container">
+        <!-- MOTOR DE BUSCA NO TOPO -->
+        <div id="top-search-wrapper" class="top-search-card">
+            <label for="motor-busca-input">🔎 Motor de Busca (Agente por nome/matrícula, Pessoa por nome/n.º documento ou Morada)</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="motor-busca-modo" onchange="executarMotorBusca()" style="width:auto; min-width:170px;">
+                    <option value="todos">Todos os critérios</option>
+                    <option value="agente">Agente (nome ou matrícula)</option>
+                    <option value="pessoa">Pessoa (nome ou n.º doc.)</option>
+                    <option value="morada">Morada</option>
+                </select>
+                <input type="text" id="motor-busca-input" placeholder="Escreve para pesquisar..." oninput="executarMotorBusca()" style="flex:1; min-width:200px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="limparMotorBusca()">Limpar</button>
+            </div>
+            <div id="motor-busca-resultados" class="search-results-box hidden"></div>
+        </div>
+
         <!-- BOTÃO NOVA OCORRÊNCIA NO ECRÃ PRINCIPAL -->
         <div id="hero-bar" class="hero-actions">
             <button type="button" class="btn-nova-destaque" onclick="abrirNovaOcorrencia()">➕ Nova Ocorrência</button>
             <div id="feedback-global" style="flex:1; min-width:220px;"></div>
         </div>
 
-        <!-- ABA 1: RESUMO E GRÁFICO -->
+        <!-- ABA 1: TURNOS DO DIA & GRÁFICO -->
         <div id="tab-resumo">
             <div class="card">
-                <h2>📈 Gráfico por Tipificação e Período</h2>
+                <h2>🕒 Ocorrências do Dia por Turno (24H)</h2>
+                <div class="day-toolbar">
+                    <button type="button" id="btn-dia-hoje" class="btn btn-secondary btn-sm day-btn active-day" onclick="selecionarDiaRapido('hoje')">Hoje</button>
+                    <button type="button" id="btn-dia-ontem" class="btn btn-secondary btn-sm day-btn" onclick="selecionarDiaRapido('ontem')">Ontem</button>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <label for="dia-selecionado-input" style="margin:0; font-size:0.78rem;">Calendário:</label>
+                        <input type="date" id="dia-selecionado-input" onchange="selecionarDiaCalendario()" style="width:auto; padding:5px 8px; font-size:0.84rem;">
+                    </div>
+                    <span id="etiqueta-dia-ativo" style="font-size:0.82rem; font-weight:700; color:var(--accent); margin-left:auto;"></span>
+                </div>
+
+                <div id="turnos-container"></div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Gráfico por Tipificação e Intervalo de Datas</h2>
                 <div class="grid-3" style="margin-bottom:10px;">
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Período / Janela Temporal</label>
-                        <select id="filtro-periodo" onchange="renderizarResumo()">
-                            <option value="todos">Todas as ocorrências</option>
-                            <option value="dia">Dia específico (calendário)</option>
+                        <label>Período Rápido</label>
+                        <select id="graf-periodo" onchange="aplicarAtalhoGrafico()">
+                            <option value="personalizado">Calendário (De / Até)</option>
+                            <option value="1d">1 dia (hoje)</option>
                             <option value="1w">1 semana</option>
                             <option value="1m">1 mês</option>
                             <option value="3m">3 meses</option>
@@ -353,15 +474,33 @@
                         </select>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Sentido / Referência</label>
-                        <select id="filtro-sentido" onchange="renderizarResumo()">
-                            <option value="ate_hoje">Até ao momento atual</option>
-                            <option value="atras">Apenas recuado ("atrás")</option>
+                        <label>Sentido Temporal</label>
+                        <select id="graf-sentido" onchange="renderizarGrafico()">
+                            <option value="ate_hoje">Até hoje</option>
+                            <option value="atras">Recuado ("atrás" a partir da data)</option>
                         </select>
                     </div>
-                    <div class="form-group" id="grupo-calendario-dia" style="margin-bottom:0;">
-                        <label>Selecionar Dia (Calendário)</label>
-                        <input type="date" id="filtro-data-dia" onchange="renderizarResumo()">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Filtrar Grupo (Opcional)</label>
+                        <select id="graf-grupo" onchange="renderizarGrafico()">
+                            <option value="">Todos os grupos (A–E)</option>
+                            <option value="A">Grupo A</option>
+                            <option value="B">Grupo B</option>
+                            <option value="C">Grupo C</option>
+                            <option value="D">Grupo D</option>
+                            <option value="E">Grupo E</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Data Inicial (Calendário)</label>
+                        <input type="date" id="graf-data-inicio" onchange="renderizarGrafico()">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Data Final / Referência (Calendário)</label>
+                        <input type="date" id="graf-data-fim" onchange="renderizarGrafico()">
                     </div>
                 </div>
 
@@ -369,30 +508,6 @@
                     <canvas id="pieChart" width="210" height="210"></canvas>
                     <div class="legend-list" id="chart-legend"></div>
                 </div>
-            </div>
-
-            <div class="card">
-                <h2>📋 Ocorrências da Esquadra</h2>
-                <div class="grid-3" style="margin-bottom:10px;">
-                    <select id="filtro-grupo" onchange="renderizarResumo()">
-                        <option value="">Todos os grupos (A–E)</option>
-                        <option value="A">Grupo A</option>
-                        <option value="B">Grupo B</option>
-                        <option value="C">Grupo C</option>
-                        <option value="D">Grupo D</option>
-                        <option value="E">Grupo E</option>
-                    </select>
-                    <select id="filtro-tipo" onchange="atualizarFiltroSubtipoResumo(); renderizarResumo();">
-                        <option value="">Todos os tipos</option>
-                    </select>
-                    <select id="filtro-subtipo" onchange="renderizarResumo()">
-                        <option value="">Todos os subtipos</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <input type="text" id="filtro-texto" placeholder="Pesquisar morada, subtipo, matrícula, nome, NIP, resumo..." oninput="renderizarResumo()">
-                </div>
-                <div id="lista-ocorrencias"></div>
             </div>
         </div>
 
@@ -405,9 +520,9 @@
                 <div id="msg-validacao-form"></div>
 
                 <div id="retificacao-aviso" class="history-box hidden" style="margin-bottom:14px;">
-                    <strong>⚠️ Retificação de Registo:</strong> Os dados anteriores mantêm-se preservados no histórico com data, hora e autor.
+                    <strong>⚠️ Retificação de Registo:</strong> Os dados anteriores mantêm-se guardados no histórico (visível apenas para o agente atuante e para o Administrador).
                     <div class="form-group" style="margin-top:8px; margin-bottom:0;">
-                        <label>Motivo da Retificação *</label>
+                        <label>Motivo da Retificação</label>
                         <input type="text" id="motivo-retificacao" placeholder="Ex: Correção de n.º de porta, subtipo ou interveniente">
                     </div>
                 </div>
@@ -498,7 +613,6 @@
                     </div>
                 </div>
 
-                <!-- CAMPOS PERSONALIZADOS -->
                 <div id="campos-extra-container"></div>
 
                 <div class="form-group">
@@ -506,10 +620,9 @@
                     <textarea id="occ-resumo" placeholder="Síntese objetiva dos factos e diligências..."></textarea>
                 </div>
 
-                <!-- INTERVENIENTES -->
                 <div style="margin-bottom:14px;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <label style="margin:0; font-size:0.9rem;">👥 Intervenientes (Participante, Vítima, Lesado/Ofendido, Suspeito, etc.)</label>
+                        <label style="margin:0; font-size:0.9rem;">👥 Intervenientes</label>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarBlocoPessoa()">+ Adicionar Interveniente</button>
                     </div>
                     <div id="pessoas-container"></div>
@@ -550,6 +663,45 @@
 
         <!-- ABA 4: ADMINISTRAÇÃO (SÓ ADMIN) -->
         <div id="tab-admin" class="hidden">
+            <div class="card">
+                <h2>🔐 Alterar Dados da Conta Administrador</h2>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Utilizador Admin</label>
+                        <input type="text" id="admin-edit-user">
+                    </div>
+                    <div class="form-group">
+                        <label>Palavra-passe Admin</label>
+                        <input type="text" id="admin-edit-pass">
+                    </div>
+                    <div class="form-group">
+                        <label>Grupo Admin</label>
+                        <select id="admin-edit-grupo">
+                            <option value="A">Grupo A</option>
+                            <option value="B">Grupo B</option>
+                            <option value="C">Grupo C</option>
+                            <option value="D">Grupo D</option>
+                            <option value="E">Grupo E</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Nome Completo Admin</label>
+                        <input type="text" id="admin-edit-nome">
+                    </div>
+                    <div class="form-group">
+                        <label>Matrícula Admin</label>
+                        <input type="text" id="admin-edit-mat">
+                    </div>
+                    <div class="form-group">
+                        <label>Posto Admin</label>
+                        <select id="admin-edit-posto"></select>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="guardarDadosAdmin()">Guardar Dados do Administrador</button>
+            </div>
+
             <div class="card">
                 <h2>⚙️ Esquadra</h2>
                 <div class="form-group">
@@ -664,8 +816,9 @@
 
 <script>
     const GRUPOS = ["A", "B", "C", "D", "E"];
+    const SESSION_KEY = "sentinela_sessao_ativa";
     const DEFAULT_DATA = {
-        esquadra: "Esquadra Operacional",
+        esquadra: "Sentinela",
         users: [
             { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "000000", posto: "Chefe Principal", grupo: "A", role: "admin" }
         ],
@@ -691,12 +844,27 @@
         ocorrencias: []
     };
 
-    let appData = JSON.parse(localStorage.getItem("esquadra_db_v3")) || DEFAULT_DATA;
+    let appData = JSON.parse(localStorage.getItem("sentinela_db_v1")) || DEFAULT_DATA;
     let currentUser = null;
     let tipoDestacado = null;
+    let diaSelecionadoISO = dataISOHoje();
+    let occExpandidas = {};
 
     function salvarBD() {
-        localStorage.setItem("esquadra_db_v3", JSON.stringify(appData));
+        localStorage.setItem("sentinela_db_v1", JSON.stringify(appData));
+    }
+
+    function dataISOHoje() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        return now.toISOString().slice(0, 10);
+    }
+
+    function dataISOOntem() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
     }
 
     function atualizarRelogio() {
@@ -707,12 +875,26 @@
     setInterval(atualizarRelogio, 1000);
     atualizarRelogio();
 
+    // --- SESSÃO PERSISTENTE (SÓ SAI AO TERMINAR SESSÃO) ---
+    function restaurarSessaoSeExistir() {
+        const savedUser = sessionStorage.getItem(SESSION_KEY);
+        if (!savedUser) return;
+        const found = appData.users.find(u => u.user === savedUser);
+        if (found) {
+            currentUser = found;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            iniciarApp();
+        }
+    }
+
     function fazerLogin() {
         const u = document.getElementById('login-user').value.trim();
         const p = document.getElementById('login-pass').value.trim();
         const found = appData.users.find(x => x.user === u && x.pass === p);
         if (found) {
             currentUser = found;
+            sessionStorage.setItem(SESSION_KEY, found.user);
             document.getElementById('login-error').classList.add('hidden');
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
@@ -722,7 +904,8 @@
         }
     }
 
-    function logout() {
+    function terminarSessao() {
+        sessionStorage.removeItem(SESSION_KEY);
         currentUser = null;
         document.getElementById('login-pass').value = "";
         document.getElementById('app-screen').classList.add('hidden');
@@ -748,7 +931,11 @@
         document.getElementById('header-esquadra').textContent = appData.esquadra;
         atualizarBarraUtilizador();
         document.getElementById('nav-admin').classList.toggle('hidden', currentUser.role !== 'admin');
-        document.getElementById('filtro-data-dia').value = new Date().toISOString().slice(0, 10);
+
+        diaSelecionadoISO = dataISOHoje();
+        document.getElementById('dia-selecionado-input').value = diaSelecionadoISO;
+        document.getElementById('graf-data-inicio').value = dataISOHoje();
+        document.getElementById('graf-data-fim').value = dataISOHoje();
 
         preencherListasGerais();
         mudarAba('resumo');
@@ -767,8 +954,12 @@
             document.getElementById(`nav-${aba}`).classList.add('active');
         }
         document.getElementById('hero-bar').classList.toggle('hidden', aba === 'nova');
+        document.getElementById('top-search-wrapper').classList.toggle('hidden', aba === 'nova');
 
-        if (aba === 'resumo') renderizarResumo();
+        if (aba === 'resumo') {
+            renderizarTurnosDia();
+            renderizarGrafico();
+        }
         if (aba === 'contactos') renderizarContactosUteis();
         if (aba === 'admin' && currentUser.role === 'admin') renderizarAdmin();
     }
@@ -781,16 +972,14 @@
     function preencherListasGerais() {
         const postosOpts = appData.postos.map(p => `<option value="${p}">${p}</option>`).join('');
         document.getElementById('new-u-posto').innerHTML = postosOpts;
+        document.getElementById('admin-edit-posto').innerHTML = postosOpts;
         document.getElementById('occ-agente-posto').innerHTML = postosOpts;
         document.getElementById('occ-testemunha-posto').innerHTML = postosOpts;
 
         document.getElementById('occ-tipo').innerHTML = appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
-        document.getElementById('filtro-tipo').innerHTML = `<option value="">Todos os tipos</option>` +
-            appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
         document.getElementById('subtipo-tipo-alvo').innerHTML = appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
 
         preencherSubtiposForm();
-        atualizarFiltroSubtipoResumo();
     }
 
     function preencherSubtiposForm(selecionado = "") {
@@ -798,18 +987,6 @@
         const subs = appData.subtiposPorTipo[tipo] || ["Geral"];
         const sel = document.getElementById('occ-subtipo');
         sel.innerHTML = subs.map(s => `<option value="${s}" ${s === selecionado ? 'selected' : ''}>${s}</option>`).join('');
-    }
-
-    function atualizarFiltroSubtipoResumo() {
-        const tipo = document.getElementById('filtro-tipo').value;
-        const selSub = document.getElementById('filtro-subtipo');
-        if (!tipo) {
-            const todosSubs = [...new Set(Object.values(appData.subtiposPorTipo).flat())];
-            selSub.innerHTML = `<option value="">Todos os subtipos</option>` + todosSubs.map(s => `<option value="${s}">${s}</option>`).join('');
-        } else {
-            const subs = appData.subtiposPorTipo[tipo] || [];
-            selSub.innerHTML = `<option value="">Todos os subtipos de ${tipo}</option>` + subs.map(s => `<option value="${s}">${s}</option>`).join('');
-        }
     }
 
     function dataHoraLocalAtual() {
@@ -855,7 +1032,302 @@
         mudarAba('resumo');
     }
 
-    // --- SUGESTÃO AUTOMÁTICA DE AGENTE POR NOME OU MATRÍCULA ---
+    // --- MOTOR DE BUSCA SUPERIOR ---
+    function limparMotorBusca() {
+        document.getElementById('motor-busca-input').value = "";
+        document.getElementById('motor-busca-resultados').innerHTML = "";
+        document.getElementById('motor-busca-resultados').classList.add('hidden');
+    }
+
+    function executarMotorBusca() {
+        const termo = document.getElementById('motor-busca-input').value.trim().toLowerCase();
+        const modo = document.getElementById('motor-busca-modo').value;
+        const box = document.getElementById('motor-busca-resultados');
+
+        if (!termo) {
+            box.innerHTML = "";
+            box.classList.add('hidden');
+            return;
+        }
+
+        const resultados = appData.ocorrencias.filter(o => {
+            const agenteMatch = ((o.agenteNome || "") + " " + (o.agenteMat || "") + " " + (o.testemunhaNome || "") + " " + (o.testemunhaMat || "")).toLowerCase().includes(termo);
+            const pessoaMatch = (o.pessoas || []).some(p =>
+                ((p.nome || "") + " " + (p.numDoc || "") + " " + (p.nip || "")).toLowerCase().includes(termo)
+            );
+            const moradaMatch = ((o.rua || "") + " " + (o.porta || "") + " " + (o.fracao || "") + " " + (o.localidade || "")).toLowerCase().includes(termo);
+
+            if (modo === 'agente') return agenteMatch;
+            if (modo === 'pessoa') return pessoaMatch;
+            if (modo === 'morada') return moradaMatch;
+            return agenteMatch || pessoaMatch || moradaMatch;
+        });
+
+        box.classList.remove('hidden');
+        if (!resultados.length) {
+            box.innerHTML = `<div style="font-size:0.84rem; color:var(--muted);">Nenhum registo encontrado para "<strong>${termo}</strong>".</div>`;
+            return;
+        }
+
+        box.innerHTML = `<div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:6px;">Resultados (${resultados.length}) — toca para abrir no dia e turno:</div>` +
+            resultados.map(o => {
+                const moradaCurta = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}`;
+                const pessoasResumo = (o.pessoas || []).map(p => `${p.nome}${p.numDoc ? ' [' + p.numDoc + ']' : ''}`).join(", ");
+                return `
+                    <div class="search-hit" onclick="irParaOcorrencia('${o.id}')">
+                        <div style="font-weight:700; font-size:0.86rem;">
+                            ${o.tipo} • ${o.subtipo || ''} <span style="color:var(--muted); font-weight:500;">(${(o.dataHora || '').replace('T', ' ')})</span>
+                        </div>
+                        <div style="font-size:0.8rem; color:#334155; margin-top:2px;">
+                            👮 Atuante: <strong>${o.agenteNome || '-'}</strong> (Matrícula: ${o.agenteMat || '-'}) • 📍 ${moradaCurta}
+                            ${pessoasResumo ? ` • 👥 ${pessoasResumo}` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+    }
+
+    function irParaOcorrencia(id) {
+        const occ = appData.ocorrencias.find(o => o.id === id);
+        if (!occ) return;
+        const iso = (occ.dataHora || '').slice(0, 10) || dataISOHoje();
+        diaSelecionadoISO = iso;
+        document.getElementById('dia-selecionado-input').value = iso;
+        occExpandidas[id] = true;
+        mudarAba('resumo');
+        setTimeout(() => {
+            const el = document.getElementById(`occ-rect-${id}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 80);
+    }
+
+    // --- SELECÇÃO DE DIA (HOJE, ONTEM, CALENDÁRIO) E 3 TURNOS ---
+    function selecionarDiaRapido(qual) {
+        diaSelecionadoISO = qual === 'ontem' ? dataISOOntem() : dataISOHoje();
+        document.getElementById('dia-selecionado-input').value = diaSelecionadoISO;
+        renderizarTurnosDia();
+    }
+
+    function selecionarDiaCalendario() {
+        const val = document.getElementById('dia-selecionado-input').value;
+        if (val) {
+            diaSelecionadoISO = val;
+            renderizarTurnosDia();
+        }
+    }
+
+    function obterTurnoDaDataHora(dataHoraStr) {
+        const parteHora = (dataHoraStr || "").split("T")[1] || "00:00";
+        const hora = parseInt(parteHora.split(":")[0], 10);
+        if (hora >= 0 && hora < 8) return "00H00/08H00";
+        if (hora >= 8 && hora < 16) return "08H00/16H00";
+        return "16H00/00H00";
+    }
+
+    function toggleExpandirOcorrencia(id) {
+        occExpandidas[id] = !occExpandidas[id];
+        renderizarTurnosDia();
+    }
+
+    function renderizarTurnosDia() {
+        const hojeISO = dataISOHoje();
+        const ontemISO = dataISOOntem();
+
+        document.getElementById('btn-dia-hoje').classList.toggle('active-day', diaSelecionadoISO === hojeISO);
+        document.getElementById('btn-dia-ontem').classList.toggle('active-day', diaSelecionadoISO === ontemISO);
+
+        let rotuloDia = diaSelecionadoISO;
+        if (diaSelecionadoISO === hojeISO) rotuloDia = `Hoje (${diaSelecionadoISO})`;
+        else if (diaSelecionadoISO === ontemISO) rotuloDia = `Ontem (${diaSelecionadoISO})`;
+        document.getElementById('etiqueta-dia-ativo').textContent = `Dia em destaque: ${rotuloDia}`;
+
+        const occDoDia = appData.ocorrencias.filter(o => (o.dataHora || "").slice(0, 10) === diaSelecionadoISO);
+        const turnos = ["00H00/08H00", "08H00/16H00", "16H00/00H00"];
+
+        document.getElementById('turnos-container').innerHTML = turnos.map(turno => {
+            const listaTurno = occDoDia.filter(o => obterTurnoDaDataHora(o.dataHora) === turno);
+
+            const itensHtml = listaTurno.length
+                ? listaTurno.map(o => {
+                    const aberta = !!occExpandidas[o.id];
+                    const moradaCompleta = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}${o.localidade ? ' - ' + o.localidade : ''}`;
+                    const podeVerHistorico = currentUser && (currentUser.role === 'admin' || o.criadoPor === currentUser.user);
+                    const podeEditar = podeVerHistorico;
+
+                    const pessoasHtml = (o.pessoas && o.pessoas.length) ? `
+                        <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
+                            <strong>Intervenientes:</strong>
+                            <ul style="margin:4px 0 0 18px; padding:0;">
+                                ${o.pessoas.map(p => `<li><strong>${p.papel}:</strong> ${p.nome} ${p.numDoc ? `| ${p.tipoDoc}: ${p.numDoc}` : ''} ${p.telemovel ? `| Tel: ${p.telemovel}` : ''} ${p.nip ? `| NIP: ${p.nip}` : ''}</li>`).join('')}
+                            </ul>
+                        </div>` : '';
+
+                    const historicoHtml = (podeVerHistorico && o.historico && o.historico.length) ? `
+                        <div class="history-box">
+                            <strong>📜 Histórico de Alterações (${o.historico.length}):</strong>
+                            ${o.historico.map((h, i) => `
+                                <div style="margin-top:6px; padding-top:6px; border-top:1px solid #fcd34d;">
+                                    <div><strong>#${i+1} em ${h.dataRetificacao}</strong> por ${h.autorRetificacao}</div>
+                                    <div><em>Motivo:</em> ${h.motivo}</div>
+                                    <div style="color:#78350f; margin-top:2px;">
+                                        <strong>Anterior:</strong> [${h.dadosAnteriores.tipo} / ${h.dadosAnteriores.subtipo || '-'}] ${h.dadosAnteriores.rua} — "${h.dadosAnteriores.resumo}"
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>` : '';
+
+                    return `
+                        <div id="occ-rect-${o.id}" class="occ-compact-rect" onclick="toggleExpandirOcorrencia('${o.id}')">
+                            <div class="occ-compact-top">
+                                <div>
+                                    <span class="badge">${o.tipo}</span>
+                                    <span class="badge badge-sub">${o.subtipo || 'Sem subtipo'}</span>
+                                </div>
+                                <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">${(o.dataHora || '').replace('T', ' ')}</span>
+                            </div>
+                            <div class="occ-compact-sub">
+                                👮 <strong>Agente atuante:</strong> ${o.agenteNome || '-'} (${o.agentePosto || ''}) • Matrícula: <strong>${o.agenteMat || '-'}</strong>
+                                <span style="float:right; font-size:0.75rem; color:var(--accent); font-weight:700;">${aberta ? 'Fechar ▲' : 'Detalhes ▼'}</span>
+                            </div>
+
+                            ${aberta ? `
+                                <div class="occ-details-expanded" onclick="event.stopPropagation()">
+                                    <div><strong>🕒 Chegada ao local:</strong> ${(o.chegada || '').replace('T', ' ') || '-'}</div>
+                                    <div><strong>📍 Local:</strong> ${moradaCompleta}</div>
+                                    ${(o.testemunhaNome || o.testemunhaMat) ? `<div><strong>👮 Testemunha Policial:</strong> ${o.testemunhaNome || '-'} (${o.testemunhaPosto || ''}) • Matrícula: ${o.testemunhaMat || '-'}</div>` : ''}
+                                    <div style="margin-top:6px;"><strong>Resumo:</strong><br><span style="white-space:pre-line;">${o.resumo}</span></div>
+                                    ${pessoasHtml}
+                                    ${historicoHtml}
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
+                                        <span style="font-size:0.74rem; color:#64748b;">Registado por ${o.criadoPorNome} em ${o.dataRegisto}</span>
+                                        ${podeEditar ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editarOcorrencia('${o.id}')">✏️ Alterar / Retificar</button>` : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('')
+                : `<div style="font-size:0.82rem; color:var(--muted); padding:6px 2px;">Sem ocorrências registadas neste turno.</div>`;
+
+            return `
+                <div class="turno-block">
+                    <div class="turno-header">
+                        <span class="turno-title">⏰ Turno ${turno}</span>
+                        <span class="badge badge-group">${listaTurno.length} ocorrência(s)</span>
+                    </div>
+                    ${itensHtml}
+                </div>
+            `;
+        }).join('');
+    }
+
+    // --- GRÁFICO POR TIPIFICAÇÃO E INTERVALO DE DATAS ---
+    function aplicarAtalhoGrafico() {
+        const p = document.getElementById('graf-periodo').value;
+        const hoje = new Date();
+        const fimISO = dataISOHoje();
+        let inicio = new Date(hoje);
+
+        if (p === 'personalizado') {
+            renderizarGrafico();
+            return;
+        }
+        if (p === '1d') inicio = new Date(hoje);
+        if (p === '1w') inicio.setDate(hoje.getDate() - 7);
+        if (p === '1m') inicio.setMonth(hoje.getMonth() - 1);
+        if (p === '3m') inicio.setMonth(hoje.getMonth() - 3);
+        if (p === '6m') inicio.setMonth(hoje.getMonth() - 6);
+        if (p === '9m') inicio.setMonth(hoje.getMonth() - 9);
+        if (p === '1y') inicio.setFullYear(hoje.getFullYear() - 1);
+        if (p === 'ano_civil') inicio = new Date(hoje.getFullYear(), 0, 1);
+
+        inicio.setMinutes(inicio.getMinutes() - inicio.getTimezoneOffset());
+        document.getElementById('graf-data-inicio').value = inicio.toISOString().slice(0, 10);
+        document.getElementById('graf-data-fim').value = fimISO;
+        renderizarGrafico();
+    }
+
+    function renderizarGrafico() {
+        const dataIni = document.getElementById('graf-data-inicio').value;
+        const dataFim = document.getElementById('graf-data-fim').value;
+        const sentido = document.getElementById('graf-sentido').value;
+        const grupo = document.getElementById('graf-grupo').value;
+
+        const filtradas = appData.ocorrencias.filter(o => {
+            if (grupo && (o.grupo || 'A') !== grupo) return false;
+            const diaOcc = (o.dataHora || '').slice(0, 10);
+            if (!diaOcc) return false;
+
+            if (sentido === 'atras') {
+                if (dataIni && diaOcc > dataIni) return false;
+                return true;
+            }
+            if (dataIni && diaOcc < dataIni) return false;
+            if (dataFim && diaOcc > dataFim) return false;
+            return true;
+        });
+
+        desenharGraficoCircular(filtradas);
+    }
+
+    function desenharGraficoCircular(ocorrencias) {
+        const canvas = document.getElementById('pieChart');
+        const ctx = canvas.getContext('2d');
+        const legend = document.getElementById('chart-legend');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const total = ocorrencias.length;
+        if (total === 0) {
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.arc(105, 105, 84, 0, Math.PI * 2);
+            ctx.fill();
+            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no intervalo selecionado.</p>`;
+            return;
+        }
+
+        const contagem = {};
+        ocorrencias.forEach(o => contagem[o.tipo] = (contagem[o.tipo] || 0) + 1);
+        const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+        const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d'];
+        let anguloInicial = -Math.PI / 2;
+
+        legend.innerHTML = ordenado.map(([tipo, qtd], i) => {
+            const cor = cores[i % cores.length];
+            const pct = ((qtd / total) * 100).toFixed(1);
+            const fatia = (qtd / total) * Math.PI * 2;
+            const ativo = tipoDestacado === tipo;
+
+            ctx.beginPath();
+            ctx.moveTo(105, 105);
+            ctx.arc(105, 105, ativo ? 90 : 84, anguloInicial, anguloInicial + fatia);
+            ctx.closePath();
+            ctx.fillStyle = cor;
+            ctx.fill();
+            anguloInicial += fatia;
+
+            return `
+                <div class="legend-item ${ativo ? 'active' : ''}" onclick="toggleDestaqueTipo('${tipo.replace(/'/g, "\\'")}')">
+                    <span><span class="legend-color" style="background:${cor}"></span>${tipo}</span>
+                    <span><strong>${pct}%</strong> (${qtd})</span>
+                </div>
+            `;
+        }).join('') + `<div style="text-align:right; font-size:0.78rem; color:var(--muted); margin-top:6px;">
+            ${tipoDestacado ? `<a href="#" onclick="toggleDestaqueTipo(null); return false;">Limpar destaque</a> • ` : ''}Total: <strong>${total}</strong>
+        </div>`;
+
+        ctx.beginPath();
+        ctx.arc(105, 105, 44, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+    }
+
+    function toggleDestaqueTipo(tipo) {
+        tipoDestacado = (tipoDestacado === tipo) ? null : tipo;
+        renderizarGrafico();
+    }
+
+    // --- SUGESTÃO AUTOMÁTICA DE AGENTE ---
     function sugerirAgente(campoTipo, alvo) {
         const inputId = alvo === 'atuante'
             ? (campoTipo === 'nome' ? 'occ-agente-nome' : 'occ-agente-mat')
@@ -941,7 +1413,7 @@
         }, { enableHighAccuracy: true, timeout: 10000 });
     }
 
-    // --- INTERVENIENTES (SEM NIP PARA POLÍCIA; NIP APENAS CIVIL QUANDO PREENCHIDO) ---
+    // --- INTERVENIENTES ---
     function adicionarBlocoPessoa(dados = {}) {
         const container = document.getElementById('pessoas-container');
         const div = document.createElement('div');
@@ -1029,7 +1501,7 @@
         if (emFalta.length > 0) {
             document.getElementById('msg-validacao-form').innerHTML = `
                 <div class="alert-box alert-error">
-                    ⚠️ Por preencher nos campos obrigatórios: <strong>${emFalta.join(", ")}</strong>.
+                    ⚠️ Campos obrigatórios por preencher: <strong>${emFalta.join(", ")}</strong>.
                 </div>
             `;
             if (primeiroErroEl) primeiroErroEl.focus();
@@ -1046,7 +1518,7 @@
         })).filter(p => p.nome !== "");
 
         if (pessoas.length === 0) {
-            const prosseguir = confirm("Não adicionou nenhum interveniente. Deseja gravar a ocorrência sem interveniente?");
+            const prosseguir = confirm("Deseja gravar a ocorrência sem adicionar interveniente?");
             if (!prosseguir) return;
         }
 
@@ -1077,6 +1549,8 @@
             extras
         };
 
+        let diaAlvo = (dadosAtuais.dataHora || '').slice(0, 10) || dataISOHoje();
+
         if (editId) {
             const motivo = document.getElementById('motivo-retificacao').value.trim() || "Retificação de dados";
             const idx = appData.ocorrencias.findIndex(o => o.id === editId);
@@ -1101,6 +1575,9 @@
                 ...dadosAtuais
             });
         }
+
+        diaSelecionadoISO = diaAlvo;
+        document.getElementById('dia-selecionado-input').value = diaSelecionadoISO;
 
         salvarBD();
         prepararNovoFormulario();
@@ -1146,177 +1623,6 @@
         (occ.pessoas || []).forEach(p => adicionarBlocoPessoa(p));
 
         mudarAba('nova');
-    }
-
-    // --- FILTRO TEMPORAL DO GRÁFICO ---
-    function filtrarPorPeriodo(ocorrencias) {
-        const periodo = document.getElementById('filtro-periodo').value;
-        const sentido = document.getElementById('filtro-sentido').value;
-        const diaInput = document.getElementById('filtro-data-dia').value;
-
-        document.getElementById('grupo-calendario-dia').classList.toggle('hidden', periodo !== 'dia');
-
-        if (periodo === 'todos') return ocorrencias;
-
-        const agora = new Date();
-        if (periodo === 'dia') {
-            if (!diaInput) return ocorrencias;
-            return ocorrencias.filter(o => (o.dataHora || '').slice(0, 10) === diaInput);
-        }
-
-        if (periodo === 'ano_civil') {
-            const anoAtual = agora.getFullYear();
-            return ocorrencias.filter(o => new Date(o.dataHora).getFullYear() === anoAtual);
-        }
-
-        let limite = new Date(agora);
-        if (periodo === '1w') limite.setDate(agora.getDate() - 7);
-        if (periodo === '1m') limite.setMonth(agora.getMonth() - 1);
-        if (periodo === '3m') limite.setMonth(agora.getMonth() - 3);
-        if (periodo === '6m') limite.setMonth(agora.getMonth() - 6);
-        if (periodo === '9m') limite.setMonth(agora.getMonth() - 9);
-        if (periodo === '1y') limite.setFullYear(agora.getFullYear() - 1);
-
-        return ocorrencias.filter(o => {
-            const d = new Date(o.dataHora);
-            if (isNaN(d)) return false;
-            if (sentido === 'atras') {
-                return d <= limite;
-            }
-            return d >= limite && d <= agora;
-        });
-    }
-
-    function renderizarResumo() {
-        const porPeriodo = filtrarPorPeriodo(appData.ocorrencias);
-        desenharGraficoCircular(porPeriodo);
-
-        const grupoFiltro = document.getElementById('filtro-grupo').value;
-        const tipoFiltro = document.getElementById('filtro-tipo').value;
-        const subtipoFiltro = document.getElementById('filtro-subtipo').value;
-        const texto = document.getElementById('filtro-texto').value.toLowerCase();
-
-        const filtradas = porPeriodo.filter(o => {
-            const matchGrupo = !grupoFiltro || (o.grupo || 'A') === grupoFiltro;
-            const matchTipo = !tipoFiltro || o.tipo === tipoFiltro;
-            const matchSub = !subtipoFiltro || o.subtipo === subtipoFiltro;
-            const matchDestaque = !tipoDestacado || o.tipo === tipoDestacado;
-            const matchTexto = !texto || JSON.stringify(o).toLowerCase().includes(texto);
-            return matchGrupo && matchTipo && matchSub && matchDestaque && matchTexto;
-        });
-
-        const lista = document.getElementById('lista-ocorrencias');
-        if (!filtradas.length) {
-            lista.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">Nenhuma ocorrência encontrada.</p>`;
-            return;
-        }
-
-        lista.innerHTML = filtradas.map(o => {
-            const podeEditar = currentUser.role === 'admin' || o.criadoPor === currentUser.user;
-            const morada = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}${o.localidade ? ' - ' + o.localidade : ''}`;
-
-            const pessoasHtml = (o.pessoas && o.pessoas.length) ? `
-                <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:0.82rem;">
-                    <strong>Intervenientes:</strong>
-                    <ul style="margin:4px 0 0 18px; padding:0;">
-                        ${o.pessoas.map(p => `<li><strong>${p.papel}:</strong> ${p.nome} ${p.numDoc ? `| ${p.tipoDoc}: ${p.numDoc}` : ''} ${p.telemovel ? `| Tel: ${p.telemovel}` : ''} ${p.nip ? `| NIP (Civil): ${p.nip}` : ''}</li>`).join('')}
-                    </ul>
-                </div>` : '';
-
-            const historicoHtml = (o.historico && o.historico.length) ? `
-                <details class="history-box">
-                    <summary style="cursor:pointer; font-weight:600;">📜 Histórico de Alterações (${o.historico.length})</summary>
-                    ${o.historico.map((h, i) => `
-                        <div style="margin-top:6px; padding-top:6px; border-top:1px solid #fcd34d;">
-                            <div><strong>#${i+1} em ${h.dataRetificacao}</strong> por ${h.autorRetificacao}</div>
-                            <div><em>Motivo:</em> ${h.motivo}</div>
-                            <div style="color:#78350f; margin-top:2px;">
-                                <strong>Anterior:</strong> [${h.dadosAnteriores.tipo} / ${h.dadosAnteriores.subtipo || '-'}] ${h.dadosAnteriores.rua} — "${h.dadosAnteriores.resumo}"
-                            </div>
-                        </div>
-                    `).join('')}
-                </details>` : '';
-
-            return `
-                <div class="card occ-card">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                        <div>
-                            <span class="badge">${o.tipo}</span>
-                            ${o.subtipo ? `<span class="badge badge-sub">${o.subtipo}</span>` : ''}
-                            <span class="badge badge-group">Grupo ${o.grupo || 'A'}</span>
-                        </div>
-                        ${podeEditar ? `<button class="btn btn-secondary btn-sm" onclick="editarOcorrencia('${o.id}')">✏️ Alterar</button>` : ''}
-                    </div>
-                    <div class="occ-meta">
-                        <strong>🕒 Ocorrência:</strong> ${(o.dataHora || '').replace('T', ' ')} ${o.chegada ? `| <strong>Chegada:</strong> ${o.chegada.replace('T', ' ')}` : ''}<br>
-                        <strong>📍 Local:</strong> ${morada}<br>
-                        <strong>👮 Atuante:</strong> ${o.agenteNome || '-'} (${o.agentePosto || ''}) • Matrícula: ${o.agenteMat || '-'}
-                        ${(o.testemunhaNome || o.testemunhaMat) ? `<br><strong>👮 Testemunha Policial:</strong> ${o.testemunhaNome || '-'} (${o.testemunhaPosto || ''}) • Matrícula: ${o.testemunhaMat || '-'}` : ''}
-                    </div>
-                    <p style="margin:8px 0; font-size:0.9rem; white-space:pre-line;">${o.resumo}</p>
-                    ${pessoasHtml}
-                    ${historicoHtml}
-                    <div style="font-size:0.72rem; color:#94a3b8; margin-top:8px;">Registado por ${o.criadoPorNome} em ${o.dataRegisto}</div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    function desenharGraficoCircular(ocorrencias) {
-        const canvas = document.getElementById('pieChart');
-        const ctx = canvas.getContext('2d');
-        const legend = document.getElementById('chart-legend');
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const total = ocorrencias.length;
-        if (total === 0) {
-            ctx.fillStyle = "#e2e8f0";
-            ctx.beginPath();
-            ctx.arc(105, 105, 84, 0, Math.PI * 2);
-            ctx.fill();
-            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no período selecionado.</p>`;
-            return;
-        }
-
-        const contagem = {};
-        ocorrencias.forEach(o => contagem[o.tipo] = (contagem[o.tipo] || 0) + 1);
-        const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
-        const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d'];
-        let anguloInicial = -Math.PI / 2;
-
-        legend.innerHTML = ordenado.map(([tipo, qtd], i) => {
-            const cor = cores[i % cores.length];
-            const pct = ((qtd / total) * 100).toFixed(1);
-            const fatia = (qtd / total) * Math.PI * 2;
-            const ativo = tipoDestacado === tipo;
-
-            ctx.beginPath();
-            ctx.moveTo(105, 105);
-            ctx.arc(105, 105, ativo ? 90 : 84, anguloInicial, anguloInicial + fatia);
-            ctx.closePath();
-            ctx.fillStyle = cor;
-            ctx.fill();
-            anguloInicial += fatia;
-
-            return `
-                <div class="legend-item ${ativo ? 'active' : ''}" onclick="toggleDestaqueTipo('${tipo.replace(/'/g, "\\'")}')">
-                    <span><span class="legend-color" style="background:${cor}"></span>${tipo}</span>
-                    <span><strong>${pct}%</strong> (${qtd})</span>
-                </div>
-            `;
-        }).join('') + `<div style="text-align:right; font-size:0.78rem; color:var(--muted); margin-top:6px;">
-            ${tipoDestacado ? `<a href="#" onclick="toggleDestaqueTipo(null); return false;">Limpar destaque</a> • ` : ''}Total: <strong>${total}</strong>
-        </div>`;
-
-        ctx.beginPath();
-        ctx.arc(105, 105, 44, 0, Math.PI * 2);
-        ctx.fillStyle = "#ffffff";
-        ctx.fill();
-    }
-
-    function toggleDestaqueTipo(tipo) {
-        tipoDestacado = (tipoDestacado === tipo) ? null : tipo;
-        renderizarResumo();
     }
 
     // --- CONTACTOS ÚTEIS ---
@@ -1391,6 +1697,14 @@
 
     // --- ADMINISTRAÇÃO ---
     function renderizarAdmin() {
+        const adminObj = appData.users.find(u => u.role === 'admin') || currentUser;
+        document.getElementById('admin-edit-user').value = adminObj.user || "";
+        document.getElementById('admin-edit-pass').value = adminObj.pass || "";
+        document.getElementById('admin-edit-grupo').value = adminObj.grupo || "A";
+        document.getElementById('admin-edit-nome').value = adminObj.nome || "";
+        document.getElementById('admin-edit-mat').value = adminObj.mat || "";
+        if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
+
         document.getElementById('admin-nome-esquadra').value = appData.esquadra;
 
         document.getElementById('lista-utilizadores').innerHTML = appData.users.map((u, idx) => `
@@ -1454,6 +1768,43 @@
         `).join('');
     }
 
+    function guardarDadosAdmin() {
+        const novoUser = document.getElementById('admin-edit-user').value.trim();
+        const novaPass = document.getElementById('admin-edit-pass').value.trim();
+        const novoGrupo = document.getElementById('admin-edit-grupo').value;
+        const novoNome = document.getElementById('admin-edit-nome').value.trim();
+        const novaMat = document.getElementById('admin-edit-mat').value.trim();
+        const novoPosto = document.getElementById('admin-edit-posto').value;
+
+        if (!novoUser || !novaPass || !novoNome) {
+            alert("Preenche o utilizador, palavra-passe e nome do administrador.");
+            return;
+        }
+
+        const idx = appData.users.findIndex(u => u.role === 'admin');
+        if (idx !== -1) {
+            const antigoUser = appData.users[idx].user;
+            appData.users[idx] = {
+                ...appData.users[idx],
+                user: novoUser,
+                pass: novaPass,
+                grupo: novoGrupo,
+                nome: novoNome,
+                mat: novaMat,
+                posto: novoPosto
+            };
+            if (currentUser.role === 'admin' || currentUser.user === antigoUser) {
+                currentUser = appData.users[idx];
+                sessionStorage.setItem(SESSION_KEY, currentUser.user);
+            }
+        }
+
+        salvarBD();
+        atualizarBarraUtilizador();
+        renderizarAdmin();
+        alert("Dados do administrador atualizados.");
+    }
+
     function alterarGrupoNaLista(idx, novoGrupo) {
         appData.users[idx].grupo = novoGrupo;
         if (currentUser.user === appData.users[idx].user) {
@@ -1470,7 +1821,7 @@
             appData.esquadra = val;
             document.getElementById('header-esquadra').textContent = val;
             salvarBD();
-            alert("Nome da esquadra atualizado.");
+            alert("Nome atualizado.");
         }
     }
 
@@ -1587,6 +1938,8 @@
         salvarBD();
         renderizarAdmin();
     }
+
+    restaurarSessaoSeExistir();
 </script>
 </body>
 </html>
