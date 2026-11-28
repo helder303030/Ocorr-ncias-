@@ -151,6 +151,9 @@
             align-items: center;
             cursor: pointer;
             user-select: none;
+            padding-bottom: 4px;
+        }
+        .collapse-header:not(.is-collapsed) {
             border-bottom: 2px solid #f1f5f9;
             padding-bottom: 8px;
             margin-bottom: 12px;
@@ -470,13 +473,50 @@
             margin-bottom: 7px;
             font-size: 0.83rem;
         }
+        .comentario-item.resposta-comentario {
+            margin-left: 16px;
+            border-left: 3px solid var(--accent);
+            background: #f8fafc;
+        }
+        .reply-target-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 3px 9px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        /* Feedback / Suporte */
+        .feedback-item-box {
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+        }
+        .resposta-admin-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            color: #1e3a8a;
+        }
 
         /* Calendário de Turnos */
         .turno-day-card {
             border: 1px solid #cbd5e1;
             border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 10px;
+            padding: 11px 12px;
+            margin-bottom: 8px;
             background: #f8fafc;
         }
         .turno-day-card.meu-grupo {
@@ -722,14 +762,13 @@
             <div class="card">
                 <h2>🗓️ Calendário de Turnos (Ciclo 6 Trabalho / 4 Folgas)</h2>
                 <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
-                    Padrão contínuo de 10 dias: <strong>2 Noites (00:00–08:00)</strong>, <strong>2 Manhãs (08:00–16:00)</strong>, <strong>2 Tardes (16:00–00:00)</strong> e <strong>4 Folgas</strong>. Base calibrada em <strong>01/01/2027</strong>.
+                    Padrão contínuo de 10 dias: <strong>2 Noites (00:00–08:00)</strong>, <strong>2 Manhãs (08:00–16:00)</strong>, <strong>2 Tardes (16:00–00:00)</strong> e <strong>4 Folgas</strong>.
                 </p>
 
                 <div class="day-toolbar">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('ontem')">Ontem</button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('hoje')">Hoje</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('mais14')">+ 2 Semanas</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('menos14')">- 2 Semanas</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('2027-01-01')">01/01/2027</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('amanha')">Amanhã</button>
                     <div style="display:flex; align-items:center; gap:6px;">
                         <label for="turno-data-input" style="margin:0; font-size:0.78rem;">Data:</label>
                         <input type="date" id="turno-data-input" onchange="renderizarCalendarioTurnos()" style="width:auto; padding:5px 8px; font-size:0.84rem;">
@@ -1038,19 +1077,74 @@
                 </div>
                 <button type="button" class="btn btn-warning" onclick="alterarSenhaAreaPessoal()">Atualizar Palavra-Passe</button>
             </div>
+
+            <div class="card">
+                <h2>💡 Erros, Problemas, Sugestões ou Dicas</h2>
+                <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+                    Envia uma mensagem para o Administrador. Podes acompanhar o estado e a resposta aqui ou apagar da tua lista quando quiseres.
+                </p>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Tipo *</label>
+                        <select id="fb-tipo">
+                            <option value="Erro / Problema">Erro / Problema</option>
+                            <option value="Sugestão">Sugestão</option>
+                            <option value="Dica">Dica</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Assunto *</label>
+                        <input type="text" id="fb-assunto" placeholder="Ex: Ajuste no calendário ou erro num campo">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descrição *</label>
+                    <textarea id="fb-mensagem" placeholder="Descreve o problema, sugestão ou dica..."></textarea>
+                </div>
+                <button type="button" class="btn btn-primary" style="margin-bottom:14px;" onclick="enviarFeedbackUtilizador()">Enviar para o Administrador</button>
+
+                <h3>As minhas mensagens</h3>
+                <div id="lista-feedback-utilizador"></div>
+            </div>
         </div>
 
-        <!-- ABA 6: ADMINISTRAÇÃO (SÓ ADMIN, COM SECÇÕES EXPANSÍVEIS/RECOLHÍVEIS) -->
+        <!-- ABA 6: ADMINISTRAÇÃO (SÓ ADMIN, TODAS AS SECÇÕES RECOLHIDAS POR DEFEITO) -->
         <div id="tab-admin" class="hidden">
             <div id="admin-feedback-msg"></div>
 
-            <!-- 1. DADOS ADMIN -->
+            <!-- 1. ERROS, PROBLEMAS, SUGESTÕES E DICAS (SÓ ADMIN) -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-conta')">
-                    <h2>🔐 Alterar Dados da Conta Administrador</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-conta">▼</span>
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-suporte')">
+                    <h2>💡 Erros, Sugestões, Problemas e Dicas</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-suporte">▶</span>
                 </div>
-                <div id="sec-admin-conta">
+                <div id="sec-admin-suporte" class="hidden">
+                    <div id="admin-lista-feedback"></div>
+                </div>
+            </div>
+
+            <!-- 2. CALIBRAGEM DE ESCALAS POR GRUPO (1 DIA DE REFERÊNCIA POR GRUPO) -->
+            <div class="card">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-turnos')">
+                    <h2>🗓️ Calibrar Escalas e Grupos (1 Dia de Referência por Grupo)</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-turnos">▶</span>
+                </div>
+                <div id="sec-admin-turnos" class="hidden">
+                    <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+                        Define apenas <strong>1 data de referência</strong> e o <strong>estado desse grupo nesse dia</strong>. O ciclo de 10 dias passa a calcular automaticamente todas as datas anteriores e seguintes.
+                    </p>
+                    <div id="admin-turnos-grupos-form"></div>
+                    <button type="button" class="btn btn-primary" onclick="guardarCalibragemTurnosAdmin()">Guardar Referências de Turnos</button>
+                </div>
+            </div>
+
+            <!-- 3. DADOS ADMIN -->
+            <div class="card">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-conta')">
+                    <h2>🔐 Alterar Dados da Conta Administrador</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-conta">▶</span>
+                </div>
+                <div id="sec-admin-conta" class="hidden">
                     <div class="grid-2">
                         <div class="form-group">
                             <label>Utilizador Admin *</label>
@@ -1079,13 +1173,13 @@
                 </div>
             </div>
 
-            <!-- 2. GESTÃO DE ALERTAS (ADMIN) -->
+            <!-- 4. GESTÃO DE ALERTAS (ADMIN) -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-alertas')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-alertas')">
                     <h2>🚨 Gestão de Alertas e Comentários</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-alertas">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-alertas">▶</span>
                 </div>
-                <div id="sec-admin-alertas">
+                <div id="sec-admin-alertas" class="hidden">
                     <div class="grid-2">
                         <div class="form-group">
                             <label>Tempo Padrão de Atividade (horas)</label>
@@ -1104,13 +1198,13 @@
                 </div>
             </div>
 
-            <!-- 3. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
+            <!-- 5. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-fora-grupo')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-fora-grupo')">
                     <h2>🎖️ Estrutura de Comando, Escriturário e MIPP</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-fora-grupo">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-fora-grupo">▶</span>
                 </div>
-                <div id="sec-admin-fora-grupo">
+                <div id="sec-admin-fora-grupo" class="hidden">
                     <input type="hidden" id="edit-fora-id" value="">
                     <div class="grid-2">
                         <div class="form-group">
@@ -1158,13 +1252,13 @@
                 </div>
             </div>
 
-            <!-- 4. ESQUADRA -->
+            <!-- 6. ESQUADRA -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-esquadra')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-esquadra')">
                     <h2>🏢 Esquadra</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-esquadra">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-esquadra">▶</span>
                 </div>
-                <div id="sec-admin-esquadra">
+                <div id="sec-admin-esquadra" class="hidden">
                     <div class="form-group" style="margin-bottom:0;">
                         <label>Nome da Esquadra / Subunidade</label>
                         <div style="display:flex; gap:8px;">
@@ -1175,13 +1269,13 @@
                 </div>
             </div>
 
-            <!-- 5. UTILIZADORES -->
+            <!-- 7. UTILIZADORES -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-users')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-users')">
                     <h2>👮 Utilizadores, Grupos (A–E) e Reposição de Senha</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-users">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-users">▶</span>
                 </div>
-                <div id="sec-admin-users">
+                <div id="sec-admin-users" class="hidden">
                     <input type="hidden" id="edit-u-original-user" value="">
                     <div class="grid-3">
                         <div class="form-group">
@@ -1231,13 +1325,13 @@
                 </div>
             </div>
 
-            <!-- 6. POSTOS -->
+            <!-- 8. POSTOS -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-postos')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-postos')">
                     <h2>🎖️ Postos Policiais</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-postos">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-postos">▶</span>
                 </div>
-                <div id="sec-admin-postos">
+                <div id="sec-admin-postos" class="hidden">
                     <div style="display:flex; gap:8px; margin-bottom:8px;">
                         <input type="text" id="novo-posto" placeholder="Ex: Superintendente">
                         <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('postos', 'novo-posto')">Adicionar</button>
@@ -1246,13 +1340,13 @@
                 </div>
             </div>
 
-            <!-- 7. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
+            <!-- 9. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-tipos')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-tipos')">
                     <h2>🗂️ Tipos, Subtipos, Intervenientes e Documentos</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-tipos">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-tipos">▶</span>
                 </div>
-                <div id="sec-admin-tipos">
+                <div id="sec-admin-tipos" class="hidden">
                     <div class="form-group">
                         <label>Novo Tipo de Ocorrência</label>
                         <div style="display:flex; gap:8px; margin-bottom:8px;">
@@ -1292,13 +1386,13 @@
                 </div>
             </div>
 
-            <!-- 8. CAMPOS EXTRA -->
+            <!-- 10. CAMPOS EXTRA -->
             <div class="card">
-                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-extras')">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-extras')">
                     <h2>➕ Campos Extra Personalizados</h2>
-                    <span class="collapse-arrow" id="arrow-sec-admin-extras">▼</span>
+                    <span class="collapse-arrow" id="arrow-sec-admin-extras">▶</span>
                 </div>
-                <div id="sec-admin-extras">
+                <div id="sec-admin-extras" class="hidden">
                     <div style="display:flex; gap:8px; margin-bottom:8px;">
                         <input type="text" id="novo-campo-extra" placeholder="Nome do novo campo">
                         <button class="btn btn-primary" style="width:auto;" onclick="adicionarCampoExtra()">Adicionar</button>
@@ -1315,38 +1409,33 @@
     const SENHA_PADRAO = "0000";
     const SESSION_KEY = "sentinela_sessao_ativa";
 
-    // Referência 01/01/2027:
-    // 0: 1.ª Noite (00:00–08:00), 1: 2.ª Noite (00:00–08:00),
-    // 2: 1.ª Manhã (08:00–16:00), 3: 2.ª Manhã (08:00–16:00),
-    // 4: 1.ª Tarde (16:00–00:00), 5: 2.ª Tarde (16:00–00:00),
-    // 6: 1.ª Folga, 7: 2.ª Folga, 8: 3.ª Folga, 9: 4.ª Folga.
-    const TURNO_REF_DATA = "2027-01-01";
-    const TURNO_OFFSET_2027_01_01 = {
-        A: 6, // 1.ª Folga
-        B: 0, // 1.ª Noite
-        C: 2, // 1.ª Manhã
-        D: 4, // 1.ª Tarde
-        E: 8  // 3.ª Folga
-    };
-
     const CICLO_10_DIAS = [
-        { codigo: "N1", label: "1.ª Noite", horario: "00:00–08:00", tipo: "noite" },
-        { codigo: "N2", label: "2.ª Noite", horario: "00:00–08:00", tipo: "noite" },
-        { codigo: "M1", label: "1.ª Manhã", horario: "08:00–16:00", tipo: "manha" },
-        { codigo: "M2", label: "2.ª Manhã", horario: "08:00–16:00", tipo: "manha" },
-        { codigo: "T1", label: "1.ª Tarde", horario: "16:00–00:00", tipo: "tarde" },
-        { codigo: "T2", label: "2.ª Tarde", horario: "16:00–00:00", tipo: "tarde" },
-        { codigo: "F1", label: "1.ª Folga", horario: "Folga", tipo: "folga" },
-        { codigo: "F2", label: "2.ª Folga", horario: "Folga", tipo: "folga" },
-        { codigo: "F3", label: "3.ª Folga", horario: "Folga", tipo: "folga" },
-        { codigo: "F4", label: "4.ª Folga", horario: "Folga", tipo: "folga" }
+        { pos: 0, ordemPrioridade: 1, codigo: "N1", label: "1.ª Noite", horario: "00:00–08:00", tipo: "noite" },
+        { pos: 1, ordemPrioridade: 1, codigo: "N2", label: "2.ª Noite", horario: "00:00–08:00", tipo: "noite" },
+        { pos: 2, ordemPrioridade: 2, codigo: "M1", label: "1.ª Manhã", horario: "08:00–16:00", tipo: "manha" },
+        { pos: 3, ordemPrioridade: 2, codigo: "M2", label: "2.ª Manhã", horario: "08:00–16:00", tipo: "manha" },
+        { pos: 4, ordemPrioridade: 3, codigo: "T1", label: "1.ª Tarde", horario: "16:00–00:00", tipo: "tarde" },
+        { pos: 5, ordemPrioridade: 3, codigo: "T2", label: "2.ª Tarde", horario: "16:00–00:00", tipo: "tarde" },
+        { pos: 6, ordemPrioridade: 4, codigo: "F1", label: "1.ª Folga", horario: "Folga", tipo: "folga" },
+        { pos: 7, ordemPrioridade: 5, codigo: "F2", label: "2.ª Folga", horario: "Folga", tipo: "folga" },
+        { pos: 8, ordemPrioridade: 6, codigo: "F3", label: "3.ª Folga", horario: "Folga", tipo: "folga" },
+        { pos: 9, ordemPrioridade: 7, codigo: "F4", label: "4.ª Folga", horario: "Folga", tipo: "folga" }
     ];
+
+    const DEFAULT_TURNO_REF_POR_GRUPO = {
+        A: { dataRef: "2027-01-01", posRef: 6 },
+        B: { dataRef: "2027-01-01", posRef: 0 },
+        C: { dataRef: "2027-01-01", posRef: 2 },
+        D: { dataRef: "2027-01-01", posRef: 4 },
+        E: { dataRef: "2027-01-01", posRef: 8 }
+    };
 
     const DEFAULT_DATA = {
         esquadra: "Sentinela",
         users: [
             { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "", contacto: "", posto: "Chefe Principal", grupo: null, role: "admin", mustChangePassword: false }
         ],
+        turnosPorGrupo: JSON.parse(JSON.stringify(DEFAULT_TURNO_REF_POR_GRUPO)),
         foraGrupo: {
             comando: [
                 { id: "CMD-1", posto: "Superintendente", cargo: "Comandante da divisão", funcao: "Comando de Divisão", nome: "", mat: "", contacto: "" },
@@ -1389,6 +1478,7 @@
             comentariosAtivos: true
         },
         alertas: [],
+        feedbacks: [],
         ocorrencias: []
     };
 
@@ -1397,7 +1487,14 @@
     ['comando', 'escriturario', 'mipp'].forEach(cat => {
         if (!Array.isArray(appData.foraGrupo[cat])) appData.foraGrupo[cat] = DEFAULT_DATA.foraGrupo[cat];
     });
+    if (!appData.turnosPorGrupo) appData.turnosPorGrupo = JSON.parse(JSON.stringify(DEFAULT_TURNO_REF_POR_GRUPO));
+    GRUPOS.forEach(g => {
+        if (!appData.turnosPorGrupo[g]) {
+            appData.turnosPorGrupo[g] = JSON.parse(JSON.stringify(DEFAULT_TURNO_REF_POR_GRUPO[g]));
+        }
+    });
     if (!Array.isArray(appData.alertas)) appData.alertas = [];
+    if (!Array.isArray(appData.feedbacks)) appData.feedbacks = [];
     if (!appData.alertasConfig) appData.alertasConfig = { duracaoPadraoHoras: 24, comentariosAtivos: true };
     appData.users.forEach(u => {
         if (u.role === 'admin') {
@@ -1415,13 +1512,32 @@
     let dataTurnoISO = dataISOHoje();
     let occExpandidas = {};
     let grupoSelecionadoDetalhe = null;
+    let respostaAtivaPorAlerta = {};
     let _modalOnCancel = null;
 
     function salvarBD() {
         localStorage.setItem("sentinela_db_v5", JSON.stringify(appData));
     }
 
-    // --- MODAL INTERNO SEM CAIXAS DO NAVEGADOR COM URL ---
+    function formatarAssinaturaUtilizador(userObj, fallbackNome = "", fallbackPosto = "", fallbackMat = "") {
+        if (userObj && userObj.role === 'admin') {
+            const p = userObj.posto || "Administrador";
+            return `${p} ${userObj.nome || "Administrador"}`.trim();
+        }
+
+        const nomeFinal = (userObj ? userObj.nome : fallbackNome) || "Utilizador";
+        const postoFinal = (userObj ? userObj.posto : fallbackPosto) || "Agente";
+        const matFinal = (userObj ? userObj.mat : fallbackMat) || "";
+
+        const mesmoNomeCount = appData.users.filter(u =>
+            u.role !== 'admin' && (u.nome || '').trim().toLowerCase() === nomeFinal.trim().toLowerCase()
+        ).length;
+
+        const sufixoMat = (mesmoNomeCount > 1 && matFinal) ? ` • Mat. ${matFinal}` : "";
+        return `${postoFinal} ${nomeFinal}${sufixoMat}`.trim();
+    }
+
+    // --- MODAL INTERNO ---
     function abrirAvisoInterno(titulo, mensagem, onOk = null) {
         const backdrop = document.getElementById('app-modal-backdrop');
         document.getElementById('app-modal-title').textContent = titulo;
@@ -1459,13 +1575,13 @@
         backdrop.classList.remove('hidden');
     }
 
-    function abrirEdicaoTextoInterna(titulo, rotuloCampo, valorInicial, onSave) {
+    function abrirEdicaoTextoInterna(titulo, rotuloCampo, valorInicial, onSave, permitirVazio = false) {
         const backdrop = document.getElementById('app-modal-backdrop');
         document.getElementById('app-modal-title').textContent = titulo;
         document.getElementById('app-modal-body').innerHTML = `
             <div class="form-group" style="margin-bottom:0;">
                 <label>${rotuloCampo}</label>
-                <textarea id="modal-edit-textarea" style="min-height:90px;">${valorInicial.replace(/</g, '&lt;')}</textarea>
+                <textarea id="modal-edit-textarea" style="min-height:90px;">${(valorInicial || "").replace(/</g, '&lt;')}</textarea>
             </div>
         `;
         _modalOnCancel = null;
@@ -1478,7 +1594,7 @@
         document.getElementById('modal-btn-cancelar').onclick = () => fecharModalInterno(false);
         document.getElementById('modal-btn-guardar').onclick = () => {
             const val = document.getElementById('modal-edit-textarea').value.trim();
-            if (!val) return;
+            if (!val && !permitirVazio) return;
             fecharModalInterno(true);
             if (typeof onSave === 'function') onSave(val);
         };
@@ -1521,6 +1637,13 @@
     function dataISOOntem() {
         const d = new Date();
         d.setDate(d.getDate() - 1);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+    }
+
+    function dataISOAmanha() {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
         d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
         return d.toISOString().slice(0, 10);
     }
@@ -1630,10 +1753,10 @@
     function atualizarBarraUtilizador() {
         if (currentUser.role === 'admin') {
             document.getElementById('current-user-info').textContent =
-                `👤 ${currentUser.nome} (${currentUser.posto || 'Administrador'})${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+                `👤 ${formatarAssinaturaUtilizador(currentUser)}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
         } else {
             document.getElementById('current-user-info').textContent =
-                `👤 ${currentUser.nome} (${currentUser.posto || 'Agente'}) • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+                `👤 ${formatarAssinaturaUtilizador(currentUser)} • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
         }
     }
 
@@ -1694,6 +1817,171 @@
         if (aba === 'admin' && currentUser.role === 'admin') renderizarAdmin();
     }
 
+    // --- FEEDBACK / SUPORTE (UTILIZADOR E ADMIN) ---
+    function enviarFeedbackUtilizador() {
+        const tipo = document.getElementById('fb-tipo').value;
+        const assunto = document.getElementById('fb-assunto').value.trim();
+        const mensagem = document.getElementById('fb-mensagem').value.trim();
+
+        if (!assunto || !mensagem) {
+            document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">Preenche o assunto e a descrição da mensagem.</div>`;
+            return;
+        }
+
+        appData.feedbacks.unshift({
+            id: "FB-" + Date.now(),
+            tipo,
+            assunto,
+            mensagem,
+            autorUser: currentUser.user,
+            autorAssinatura: formatarAssinaturaUtilizador(currentUser),
+            data: new Date().toLocaleString('pt-PT'),
+            estado: "Pendente",
+            respostaAdmin: "",
+            respondidoEm: "",
+            ocultoParaAutor: false
+        });
+
+        salvarBD();
+        document.getElementById('fb-assunto').value = "";
+        document.getElementById('fb-mensagem').value = "";
+        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-success">✅ Mensagem enviada para o Administrador.</div>`;
+        renderizarFeedbackUtilizador();
+        if (currentUser.role === 'admin') renderizarFeedbackAdmin();
+    }
+
+    function apagarFeedbackUtilizador(fbId) {
+        const fb = appData.feedbacks.find(x => x.id === fbId);
+        if (!fb || fb.autorUser !== currentUser.user) return;
+        abrirConfirmacaoInterna(
+            "Apagar Mensagem",
+            "Pretende remover esta mensagem da sua lista?",
+            () => {
+                fb.ocultoParaAutor = true;
+                salvarBD();
+                renderizarFeedbackUtilizador();
+            },
+            null,
+            "Apagar",
+            "btn-danger"
+        );
+    }
+
+    function renderizarFeedbackUtilizador() {
+        const box = document.getElementById('lista-feedback-utilizador');
+        if (!box || !currentUser) return;
+
+        const minhas = appData.feedbacks.filter(x => x.autorUser === currentUser.user && !x.ocultoParaAutor);
+        if (!minhas.length) {
+            box.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">Sem mensagens na tua lista.</p>`;
+            return;
+        }
+
+        box.innerHTML = minhas.map(fb => {
+            const badgeEstado = fb.estado === 'Resolvido'
+                ? 'badge-folga'
+                : (fb.estado === 'Em análise' ? 'badge-hier' : 'badge-alert');
+            return `
+                <div class="feedback-item-box">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                        <div>
+                            <span class="badge">${fb.tipo}</span>
+                            <span class="badge ${badgeEstado}">${fb.estado}</span>
+                            <strong style="font-size:0.9rem;">${fb.assunto}</strong>
+                            <div style="font-size:0.74rem; color:var(--muted); margin-top:2px;">${fb.data}</div>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="apagarFeedbackUtilizador('${fb.id}')">Apagar</button>
+                    </div>
+                    <div style="margin-top:6px; font-size:0.84rem; white-space:pre-line;">${fb.mensagem}</div>
+                    ${fb.respostaAdmin ? `
+                        <div class="resposta-admin-box">
+                            <strong>Resposta do Administrador${fb.respondidoEm ? ' (' + fb.respondidoEm + ')' : ''}:</strong><br>
+                            <span style="white-space:pre-line;">${fb.respostaAdmin}</span>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function responderFeedbackAdmin(fbId) {
+        if (currentUser.role !== 'admin') return;
+        const fb = appData.feedbacks.find(x => x.id === fbId);
+        if (!fb) return;
+
+        const respEl = document.getElementById(`admin-fb-resp-${fbId}`);
+        const estEl = document.getElementById(`admin-fb-est-${fbId}`);
+        if (respEl) fb.respostaAdmin = respEl.value.trim();
+        if (estEl) fb.estado = estEl.value;
+        fb.respondidoEm = new Date().toLocaleString('pt-PT');
+
+        salvarBD();
+        renderizarFeedbackAdmin();
+        mostrarAvisoAdmin("✅ Resposta e estado guardados.");
+    }
+
+    function apagarFeedbackDefinitivoAdmin(fbId) {
+        if (currentUser.role !== 'admin') return;
+        abrirConfirmacaoInterna(
+            "Eliminar Registo",
+            "Tem a certeza de que pretende eliminar este registo de feedback?",
+            () => {
+                appData.feedbacks = appData.feedbacks.filter(x => x.id !== fbId);
+                salvarBD();
+                renderizarFeedbackAdmin();
+                renderizarFeedbackUtilizador();
+                mostrarAvisoAdmin("✅ Registo eliminado.");
+            },
+            null,
+            "Eliminar",
+            "btn-danger"
+        );
+    }
+
+    function renderizarFeedbackAdmin() {
+        const box = document.getElementById('admin-lista-feedback');
+        if (!box) return;
+
+        if (!appData.feedbacks.length) {
+            box.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Sem erros, problemas, sugestões ou dicas recebidas.</p>`;
+            return;
+        }
+
+        box.innerHTML = appData.feedbacks.map(fb => `
+            <div class="feedback-item-box">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+                    <div>
+                        <span class="badge">${fb.tipo}</span>
+                        <strong>${fb.assunto}</strong>
+                        <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">
+                            Por <strong>${fb.autorAssinatura}</strong> • ${fb.data}
+                            ${fb.ocultoParaAutor ? ' • <em>(oculto na vista do autor)</em>' : ''}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="apagarFeedbackDefinitivoAdmin('${fb.id}')">Apagar</button>
+                </div>
+                <div style="margin-top:6px; font-size:0.84rem; white-space:pre-line;">${fb.mensagem}</div>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Estado</label>
+                        <select id="admin-fb-est-${fb.id}">
+                            <option value="Pendente" ${fb.estado === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                            <option value="Em análise" ${fb.estado === 'Em análise' ? 'selected' : ''}>Em análise</option>
+                            <option value="Resolvido" ${fb.estado === 'Resolvido' ? 'selected' : ''}>Resolvido</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Resposta do Administrador</label>
+                        <input type="text" id="admin-fb-resp-${fb.id}" value="${(fb.respostaAdmin || '').replace(/"/g, '&quot;')}" placeholder="Escrever resposta...">
+                    </div>
+                </div>
+                <div style="margin-top:8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="responderFeedbackAdmin('${fb.id}')">Guardar Resposta</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
     // --- ALERTAS E COMENTÁRIOS ---
     function toggleCaixaNovoAlertaHome(forcarEstado = null) {
         const card = document.getElementById('home-novo-alerta-card');
@@ -1742,7 +2030,7 @@
             titulo,
             texto,
             autorUser: currentUser.user,
-            autorNome: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (${currentUser.posto || 'Agente'})`,
+            autorNome: formatarAssinaturaUtilizador(currentUser),
             dataCriacao: new Date(agora).toLocaleString('pt-PT'),
             duracaoHoras: horas,
             expiraEm: agora + horas * 3600000,
@@ -1808,6 +2096,7 @@
             `Tem a certeza de que pretende apagar o alerta "<strong>${a.titulo}</strong>" e os respetivos comentários?`,
             () => {
                 appData.alertas = appData.alertas.filter(x => x.id !== alertaId);
+                delete respostaAtivaPorAlerta[alertaId];
                 salvarBD();
                 renderizarAlertasHomePendentes();
                 renderizarAbaAlertas();
@@ -1817,6 +2106,22 @@
             "Apagar",
             "btn-danger"
         );
+    }
+
+    function prepararRespostaComentario(alertaId, comentarioId, autorNome, inputId) {
+        respostaAtivaPorAlerta[alertaId] = { comentarioId, autorNome };
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+        setTimeout(() => {
+            const inp = document.getElementById(inputId);
+            if (inp) inp.focus();
+        }, 40);
+    }
+
+    function limparRespostaComentario(alertaId) {
+        delete respostaAtivaPorAlerta[alertaId];
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
     }
 
     function adicionarComentarioAlerta(alertaId, inputId) {
@@ -1830,13 +2135,19 @@
         const texto = inp ? inp.value.trim() : "";
         if (!texto) return;
 
+        const alvoResp = respostaAtivaPorAlerta[alertaId] || null;
+
         a.comentarios.push({
             id: "CMT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
             autorUser: currentUser.user,
-            autorNome: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (${currentUser.posto || 'Agente'})`,
+            autorNome: formatarAssinaturaUtilizador(currentUser),
             data: new Date().toLocaleString('pt-PT'),
-            texto
+            texto,
+            responderAId: alvoResp ? alvoResp.comentarioId : null,
+            responderANome: alvoResp ? alvoResp.autorNome : null
         });
+
+        delete respostaAtivaPorAlerta[alertaId];
         salvarBD();
         inp.value = "";
         renderizarAlertasHomePendentes();
@@ -1886,29 +2197,45 @@
 
     function renderizarBlocoComentarios(a, prefixoId) {
         const comentariosAtivos = appData.alertasConfig.comentariosAtivos && !a.comentariosBloqueados;
+        const inputElId = `${prefixoId}-${a.id}`;
+        const alvoResp = respostaAtivaPorAlerta[a.id];
+
         const listaHtml = (a.comentarios || []).map(c => {
             const pode = podeGerirComentario(c);
+            const ehResposta = !!c.responderANome;
             return `
-                <div class="comentario-item">
+                <div class="comentario-item ${ehResposta ? 'resposta-comentario' : ''}">
+                    ${ehResposta ? `<div style="font-size:0.73rem; color:var(--accent); font-weight:700; margin-bottom:3px;">↳ Em resposta a ${c.responderANome}</div>` : ''}
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
                         <strong>${c.autorNome}</strong>
                         <span style="font-size:0.74rem; color:var(--muted);">${c.data}${c.editadoEm ? ' • editado' : ''}</span>
                     </div>
                     <div style="margin-top:4px; white-space:pre-line;">${c.texto}</div>
-                    ${pode ? `
-                        <div style="display:flex; gap:6px; margin-top:6px;">
+                    <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                        ${comentariosAtivos ? `<button type="button" class="btn btn-secondary btn-sm" onclick="prepararRespostaComentario('${a.id}', '${c.id}', '${c.autorNome.replace(/'/g, "\\'")}', '${inputElId}')">Responder</button>` : ''}
+                        ${pode ? `
                             <button type="button" class="btn btn-secondary btn-sm" onclick="editarComentarioAlerta('${a.id}', '${c.id}')">Editar</button>
                             <button type="button" class="btn btn-danger btn-sm" onclick="eliminarComentarioAlerta('${a.id}', '${c.id}')">Eliminar</button>
-                        </div>
-                    ` : ''}
+                        ` : ''}
+                    </div>
                 </div>
             `;
         }).join('');
 
+        const indicadorResp = alvoResp ? `
+            <div style="margin-top:6px;">
+                <span class="reply-target-pill">
+                    ↳ A responder a ${alvoResp.autorNome}
+                    <strong style="cursor:pointer; margin-left:4px;" onclick="limparRespostaComentario('${a.id}')">×</strong>
+                </span>
+            </div>
+        ` : '';
+
         const formHtml = comentariosAtivos ? `
-            <div style="display:flex; gap:8px; margin-top:8px;">
-                <input type="text" id="${prefixoId}-${a.id}" placeholder="Escrever resposta / comentário..." style="flex:1; padding:8px 10px; font-size:0.86rem;">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarComentarioAlerta('${a.id}', '${prefixoId}-${a.id}')">Responder</button>
+            ${indicadorResp}
+            <div style="display:flex; gap:8px; margin-top:6px;">
+                <input type="text" id="${inputElId}" placeholder="${alvoResp ? 'Escrever resposta a ' + alvoResp.autorNome + '...' : 'Escrever resposta / comentário...'}" style="flex:1; padding:8px 10px; font-size:0.86rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarComentarioAlerta('${a.id}', '${inputElId}')">Enviar</button>
             </div>
         ` : `<div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Comentários desativados neste alerta.</div>`;
 
@@ -2058,10 +2385,11 @@
         }).join('');
     }
 
-    // --- CALENDÁRIO DE TURNOS (CICLO 10 DIAS CALIBRADO EM 01/01/2027) ---
+    // --- CALENDÁRIO DE TURNOS (POR TURNO E FOLGAS ORDENADAS, SEM LIMITE DE ANOS) ---
     function obterTurnoGrupoNaData(grupo, isoData) {
-        const diff = diferencaDiasISO(isoData, TURNO_REF_DATA);
-        const baseOffset = TURNO_OFFSET_2027_01_01[grupo] ?? 0;
+        const cfg = appData.turnosPorGrupo[grupo] || DEFAULT_TURNO_REF_POR_GRUPO[grupo] || { dataRef: "2027-01-01", posRef: 0 };
+        const diff = diferencaDiasISO(isoData, cfg.dataRef || "2027-01-01");
+        const baseOffset = Number(cfg.posRef) || 0;
         const pos = (((baseOffset + diff) % 10) + 10) % 10;
         return CICLO_10_DIAS[pos];
     }
@@ -2074,9 +2402,9 @@
     }
 
     function irDataTurno(modo) {
-        if (modo === 'hoje') dataTurnoISO = dataISOHoje();
-        else if (modo === 'mais14') dataTurnoISO = adicionarDiasISO(dataISOHoje(), 14);
-        else if (modo === 'menos14') dataTurnoISO = adicionarDiasISO(dataISOHoje(), -14);
+        if (modo === 'ontem') dataTurnoISO = dataISOOntem();
+        else if (modo === 'hoje') dataTurnoISO = dataISOHoje();
+        else if (modo === 'amanha') dataTurnoISO = dataISOAmanha();
         else dataTurnoISO = modo;
 
         document.getElementById('turno-data-input').value = dataTurnoISO;
@@ -2089,18 +2417,26 @@
         const grupoFiltro = document.getElementById('turno-grupo-filtro').value;
         const meuGrupo = currentUser && currentUser.role !== 'admin' ? currentUser.grupo : null;
 
-        const gruposMostrar = grupoFiltro ? [grupoFiltro] : GRUPOS;
+        const gruposBase = grupoFiltro ? [grupoFiltro] : GRUPOS;
+
+        const itensOrdenados = gruposBase
+            .map(g => ({ grupo: g, info: obterTurnoGrupoNaData(g, dataTurnoISO) }))
+            .sort((a, b) => {
+                if (a.info.ordemPrioridade !== b.info.ordemPrioridade) {
+                    return a.info.ordemPrioridade - b.info.ordemPrioridade;
+                }
+                return a.grupo.localeCompare(b.grupo);
+            });
 
         document.getElementById('turno-dia-resumo').innerHTML = `
-            <h3>Escala para o dia ${dataTurnoISO}</h3>
-            ${gruposMostrar.map(g => {
-                const info = obterTurnoGrupoNaData(g, dataTurnoISO);
-                const destaqueMeu = meuGrupo === g;
+            <h3>Escala do dia ${dataTurnoISO} (por turno e folgas)</h3>
+            ${itensOrdenados.map(({ grupo, info }) => {
+                const destaqueMeu = meuGrupo === grupo;
                 return `
                     <div class="turno-day-card ${destaqueMeu ? 'meu-grupo' : ''}">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                             <div>
-                                <strong>Grupo ${g}</strong>
+                                <strong>Grupo ${grupo}</strong>
                                 ${destaqueMeu ? `<span class="badge" style="margin-left:6px;">O teu grupo</span>` : ''}
                             </div>
                             <div>${badgeTurno(info)}</div>
@@ -2110,13 +2446,13 @@
             }).join('')}
         `;
 
-        let cabecalho = `<thead><tr><th>Data</th>${gruposMostrar.map(g => `<th>Grupo ${g}</th>`).join('')}</tr></thead>`;
+        let cabecalho = `<thead><tr><th>Data</th>${gruposBase.map(g => `<th>Grupo ${g}</th>`).join('')}</tr></thead>`;
         let linhas = "";
         for (let i = 0; i < 10; i++) {
             const dISO = adicionarDiasISO(dataTurnoISO, i);
             linhas += `<tr>
                 <td style="font-weight:700; white-space:nowrap;">${dISO}</td>
-                ${gruposMostrar.map(g => {
+                ${gruposBase.map(g => {
                     const t = obterTurnoGrupoNaData(g, dISO);
                     return `<td>${badgeTurno(t)}</td>`;
                 }).join('')}
@@ -2124,6 +2460,48 @@
         }
         document.getElementById('turno-sequencia-10dias').innerHTML =
             `<table class="turno-grid-table">${cabecalho}<tbody>${linhas}</tbody></table>`;
+    }
+
+    function renderizarCalibragemTurnosAdmin() {
+        const box = document.getElementById('admin-turnos-grupos-form');
+        box.innerHTML = GRUPOS.map(g => {
+            const cfg = appData.turnosPorGrupo[g] || DEFAULT_TURNO_REF_POR_GRUPO[g];
+            const opts = CICLO_10_DIAS.map(c =>
+                `<option value="${c.pos}" ${Number(cfg.posRef) === c.pos ? 'selected' : ''}>${c.label}${c.tipo !== 'folga' ? ' (' + c.horario + ')' : ''}</option>`
+            ).join('');
+
+            return `
+                <div class="contact-row">
+                    <div style="min-width:85px;"><strong>Grupo ${g}</strong></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1; align-items:center;">
+                        <div style="flex:1; min-width:140px;">
+                            <label style="font-size:0.72rem; margin-bottom:2px;">Data de referência</label>
+                            <input type="date" id="admin-turno-data-${g}" value="${cfg.dataRef || '2027-01-01'}" style="padding:7px 9px; font-size:0.84rem;">
+                        </div>
+                        <div style="flex:1; min-width:160px;">
+                            <label style="font-size:0.72rem; margin-bottom:2px;">Estado nesse dia</label>
+                            <select id="admin-turno-pos-${g}" style="padding:7px 9px; font-size:0.84rem;">
+                                ${opts}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function guardarCalibragemTurnosAdmin() {
+        if (currentUser.role !== 'admin') return;
+        GRUPOS.forEach(g => {
+            const dataVal = document.getElementById(`admin-turno-data-${g}`).value;
+            const posVal = parseInt(document.getElementById(`admin-turno-pos-${g}`).value, 10);
+            if (dataVal && !Number.isNaN(posVal)) {
+                appData.turnosPorGrupo[g] = { dataRef: dataVal, posRef: posVal };
+            }
+        });
+        salvarBD();
+        renderizarCalendarioTurnos();
+        mostrarAvisoAdmin("✅ Referências de turnos guardadas para os grupos A–E.");
     }
 
     function abrirNovaOcorrencia() {
@@ -2630,7 +3008,7 @@
             `).join('');
     }
 
-    // --- SUGESTÃO AUTOMÁTICA DE AGENTE E TESTEMUNHA (EXCLUI ADMIN) ---
+    // --- SUGESTÃO AUTOMÁTICA DE AGENTE E TESTEMUNHA ---
     function sugerirAgente(campoTipo, alvo) {
         const inputId = alvo === 'autuante'
             ? (campoTipo === 'nome' ? 'occ-agente-nome' : 'occ-agente-mat')
@@ -2881,7 +3259,7 @@
 
             occ.historico.push({
                 dataRetificacao: new Date().toLocaleString('pt-PT'),
-                autorRetificacao: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (Matrícula: ${currentUser.mat || '-'})`,
+                autorRetificacao: formatarAssinaturaUtilizador(currentUser),
                 motivo,
                 dadosAnteriores: versaoAnterior
             });
@@ -2890,7 +3268,7 @@
             appData.ocorrencias.unshift({
                 id: "OCC-" + Date.now(),
                 criadoPor: currentUser.user,
-                criadoPorNome: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (Matrícula: ${currentUser.mat || '-'})`,
+                criadoPorNome: formatarAssinaturaUtilizador(currentUser),
                 dataRegisto: new Date().toLocaleString('pt-PT'),
                 historico: [],
                 ...dadosAtuais
@@ -3066,6 +3444,7 @@
 
         document.getElementById('pessoal-nova-pass').value = "";
         document.getElementById('pessoal-conf-pass').value = "";
+        renderizarFeedbackUtilizador();
     }
 
     function guardarDadosPessoais() {
@@ -3129,8 +3508,10 @@
     function toggleSecaoAdmin(id) {
         const body = document.getElementById(id);
         const arrow = document.getElementById(`arrow-${id}`);
+        const header = arrow ? arrow.closest('.collapse-header') : null;
         const recolhido = body.classList.toggle('hidden');
         if (arrow) arrow.textContent = recolhido ? "▶" : "▼";
+        if (header) header.classList.toggle('is-collapsed', recolhido);
     }
 
     function mostrarAvisoAdmin(texto, tipo = "success") {
@@ -3240,6 +3621,9 @@
 
     // --- ADMINISTRAÇÃO ---
     function renderizarAdmin() {
+        renderizarFeedbackAdmin();
+        renderizarCalibragemTurnosAdmin();
+
         const adminObj = appData.users.find(u => u.role === 'admin') || currentUser;
         document.getElementById('admin-edit-user').value = adminObj.user || "";
         document.getElementById('admin-edit-pass').value = adminObj.pass || "";
