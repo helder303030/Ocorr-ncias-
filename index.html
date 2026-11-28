@@ -63,7 +63,6 @@
             flex-wrap: wrap;
         }
 
-        /* Barra de ferramentas sem sobreposições */
         nav {
             display: flex;
             flex-wrap: wrap;
@@ -146,6 +145,30 @@
         h2 { font-size: 1.08rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px; }
         h3 { font-size: 0.94rem; margin-bottom: 10px; color: #334155; }
 
+        .collapse-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+        }
+        .collapse-header h2 {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        .collapse-arrow {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #eff6ff;
+        }
+
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         @media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
@@ -192,6 +215,8 @@
         .btn-gps:hover { background: #0369a1; }
         .btn-secondary { background: #e2e8f0; color: var(--text); }
         .btn-secondary:hover { background: #cbd5e1; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-warning:hover { background: #b45309; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-danger:hover { background: #b91c1c; }
         .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
@@ -208,7 +233,6 @@
             color: #ffffff;
         }
 
-        /* Cores distintas por turno */
         .turno-block {
             border: 1px solid #cbd5e1;
             border-radius: 10px;
@@ -387,7 +411,7 @@
         }
         .group-card-box:hover { background: #eff6ff; }
 
-        #login-screen { max-width: 400px; margin: 56px auto; padding: 0 16px; }
+        #login-screen, #force-password-screen { max-width: 420px; margin: 48px auto; padding: 0 16px; }
         .hidden { display: none !important; }
     </style>
 </head>
@@ -403,7 +427,7 @@
         </div>
         <div class="form-group">
             <label>Utilizador</label>
-            <input type="text" id="login-user" placeholder="Ex: admin" autocomplete="username">
+            <input type="text" id="login-user" placeholder="Utilizador" autocomplete="username">
         </div>
         <div class="form-group">
             <label>Palavra-passe</label>
@@ -411,9 +435,27 @@
         </div>
         <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
         <p id="login-error" style="color:var(--danger); font-size:0.85rem; text-align:center; margin-top:10px;" class="hidden">Utilizador ou palavra-passe incorretos.</p>
-        <div style="margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0; font-size:0.75rem; color:var(--muted); text-align:center;">
-            Acesso inicial: <strong>admin</strong> | Passe: <strong>1234</strong>
+    </div>
+</div>
+
+<!-- DEFINIÇÃO OBRIGATÓRIA DE PALAVRA-PASSE -->
+<div id="force-password-screen" class="hidden">
+    <div class="card">
+        <h2>🔐 Definir Nova Palavra-Passe</h2>
+        <p style="font-size:0.85rem; color:var(--muted); margin-top:0;">
+            Por segurança, define a tua palavra-passe pessoal e repete-a para confirmar antes de prosseguir.
+        </p>
+        <div id="force-pass-msg"></div>
+        <div class="form-group">
+            <label>Nova Palavra-Passe *</label>
+            <input type="password" id="force-new-pass" placeholder="Nova palavra-passe">
         </div>
+        <div class="form-group">
+            <label>Repetir Nova Palavra-Passe *</label>
+            <input type="password" id="force-confirm-pass" placeholder="Repetir palavra-passe">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="confirmarNovaPalavraPasseObrigatoria()">Guardar Palavra-Passe</button>
+        <button type="button" class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="terminarSessao()">Sair</button>
     </div>
 </div>
 
@@ -435,6 +477,7 @@
         <button id="nav-grafico" onclick="mudarAba('grafico')">📈 Gráfico</button>
         <button id="nav-grupos" onclick="mudarAba('grupos')">👥 Grupos</button>
         <button id="nav-contactos" onclick="mudarAba('contactos')">📞 Contactos Úteis</button>
+        <button id="nav-pessoal" onclick="mudarAba('pessoal')">👤 Área Pessoal</button>
         <button id="nav-admin" class="hidden" onclick="mudarAba('admin')">⚙️ Administração</button>
     </nav>
 
@@ -530,21 +573,25 @@
             </div>
         </div>
 
-        <!-- ABA 3: GRUPOS (HIERARQUIA SEM GRUPO NO TOPO + GRUPOS A-E ABAIXO) -->
+        <!-- ABA 3: GRUPOS -->
         <div id="tab-grupos" class="hidden">
             <div class="card">
-                <h2>🎖️ Comando / Hierarquia / Escriturário (Sem Grupo)</h2>
-                <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
-                    Elementos sem grupo atribuído, apresentados por ordem de hierarquia acima dos grupos.
-                </p>
-                <div id="grupos-hierarquia-lista"></div>
+                <h2>🎖️ Estrutura de Comando</h2>
+                <div id="grupos-comando-lista"></div>
+            </div>
+
+            <div class="card">
+                <h2>📝 Escriturário</h2>
+                <div id="grupos-escriturario-lista"></div>
+            </div>
+
+            <div class="card">
+                <h2>🤝 MIPP</h2>
+                <div id="grupos-mipp-lista"></div>
             </div>
 
             <div class="card">
                 <h2>👥 Grupos de Trabalho (A–E)</h2>
-                <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
-                    Os elementos são agrupados automaticamente pelo grupo selecionado no seu registo. Clica num grupo para ver os elementos (nome, matrícula e contacto).
-                </p>
                 <div id="grupos-lista-resumo"></div>
                 <div id="grupo-detalhe-box" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0;"></div>
             </div>
@@ -559,7 +606,7 @@
                 <div id="msg-validacao-form"></div>
 
                 <div id="retificacao-aviso" class="history-box hidden" style="margin-bottom:14px;">
-                    <strong>⚠️ Retificação de Registo:</strong> Os dados anteriores mantêm-se guardados no histórico (visível apenas para o agente atuante e para o Administrador).
+                    <strong>⚠️ Retificação de Registo:</strong> Os dados anteriores mantêm-se guardados no histórico (visível apenas para o agente Autuante e para o Administrador).
                     <div class="form-group" style="margin-top:8px; margin-bottom:0;">
                         <label>Motivo da Retificação</label>
                         <input type="text" id="motivo-retificacao" placeholder="Ex: Correção de n.º de porta, subtipo ou interveniente">
@@ -614,22 +661,22 @@
                     </div>
                 </div>
 
-                <!-- EQUIPA POLICIAL COM SUGESTÃO AUTOMÁTICA -->
+                <!-- EQUIPA POLICIAL -->
                 <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px;">
-                    <label>👮 Elementos Policiais (Sugestão automática por nome ou matrícula)</label>
+                    <label>👮 Elementos Policiais</label>
                     <div class="grid-3">
                         <div class="form-group" style="margin-bottom:6px;">
-                            <label>Polícia Atuante (Nome)</label>
-                            <input type="text" id="occ-agente-nome" placeholder="Escreve nome..." oninput="sugerirAgente('nome', 'atuante')" autocomplete="off">
-                            <div id="sug-atuante-nome" class="autocomplete-list hidden"></div>
+                            <label>Polícia Autuante (Nome)</label>
+                            <input type="text" id="occ-agente-nome" placeholder="Escreve nome..." oninput="sugerirAgente('nome', 'autuante')" autocomplete="off">
+                            <div id="sug-autuante-nome" class="autocomplete-list hidden"></div>
                         </div>
                         <div class="form-group" style="margin-bottom:6px;">
-                            <label>Matrícula do Atuante</label>
-                            <input type="text" id="occ-agente-mat" placeholder="Escreve matrícula..." oninput="sugerirAgente('mat', 'atuante')" autocomplete="off">
-                            <div id="sug-atuante-mat" class="autocomplete-list hidden"></div>
+                            <label>Matrícula do Autuante</label>
+                            <input type="text" id="occ-agente-mat" placeholder="Escreve matrícula..." oninput="sugerirAgente('mat', 'autuante')" autocomplete="off">
+                            <div id="sug-autuante-mat" class="autocomplete-list hidden"></div>
                         </div>
                         <div class="form-group" style="margin-bottom:6px;">
-                            <label>Posto do Atuante</label>
+                            <label>Posto do Autuante</label>
                             <select id="occ-agente-posto"></select>
                         </div>
                     </div>
@@ -704,205 +751,288 @@
             </div>
         </div>
 
-        <!-- ABA 6: ADMINISTRAÇÃO (SÓ ADMIN) -->
-        <div id="tab-admin" class="hidden">
+        <!-- ABA ÁREA PESSOAL -->
+        <div id="tab-pessoal" class="hidden">
             <div class="card">
-                <h2>🔐 Alterar Dados da Conta Administrador</h2>
-                <div class="grid-3">
-                    <div class="form-group">
-                        <label>Utilizador Admin</label>
-                        <input type="text" id="admin-edit-user">
-                    </div>
-                    <div class="form-group">
-                        <label>Palavra-passe Admin</label>
-                        <input type="text" id="admin-edit-pass">
-                    </div>
-                    <div class="form-group">
-                        <label>Grupo Admin</label>
-                        <select id="admin-edit-grupo">
-                            <option value="A">Grupo A</option>
-                            <option value="B">Grupo B</option>
-                            <option value="C">Grupo C</option>
-                            <option value="D">Grupo D</option>
-                            <option value="E">Grupo E</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="grid-3">
-                    <div class="form-group">
-                        <label>Nome Completo Admin</label>
-                        <input type="text" id="admin-edit-nome">
-                    </div>
-                    <div class="form-group">
-                        <label>Matrícula Admin</label>
-                        <input type="text" id="admin-edit-mat">
-                    </div>
-                    <div class="form-group">
-                        <label>Contacto Admin</label>
-                        <input type="tel" id="admin-edit-contacto" placeholder="Ex: 9XXXXXXXX">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Posto Admin</label>
-                    <select id="admin-edit-posto"></select>
-                </div>
-                <button type="button" class="btn btn-primary" onclick="guardarDadosAdmin()">Guardar Dados do Administrador</button>
-            </div>
-
-            <div class="card">
-                <h2>🎖️ Elementos Fora de Grupo (Hierarquia / Comando / Escriturário)</h2>
-                <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
-                    Adiciona, edita, remove e define a ordem de hierarquia dos elementos sem grupo (aparecem no topo do separador Grupos, acima dos grupos A–E).
-                </p>
-                <input type="hidden" id="edit-hier-id" value="">
-                <div class="grid-3">
-                    <div class="form-group">
-                        <label>Posto *</label>
-                        <select id="hier-posto"></select>
-                    </div>
-                    <div class="form-group">
-                        <label>Cargo *</label>
-                        <input type="text" id="hier-cargo" placeholder="Ex: Comandante da divisão / Escriturário">
-                    </div>
-                    <div class="form-group">
-                        <label>Função *</label>
-                        <input type="text" id="hier-funcao" placeholder="Ex: Comando / Operações / Secretaria">
-                    </div>
-                </div>
-                <div class="grid-3">
-                    <div class="form-group">
-                        <label>Nome *</label>
-                        <input type="text" id="hier-nome" placeholder="Nome do elemento">
-                    </div>
-                    <div class="form-group">
-                        <label>Matrícula</label>
-                        <input type="text" id="hier-mat" placeholder="Matrícula">
-                    </div>
-                    <div class="form-group">
-                        <label>Contacto</label>
-                        <input type="tel" id="hier-contacto" placeholder="Telefone / Telemóvel">
-                    </div>
-                </div>
-                <div style="display:flex; gap:8px; margin-bottom:12px;">
-                    <button type="button" class="btn btn-primary" onclick="guardarElementoHierarquia()">Guardar Elemento sem Grupo</button>
-                    <button type="button" class="btn btn-secondary" onclick="limparFormHierarquia()">Limpar</button>
-                </div>
-                <div id="admin-hierarquia-lista"></div>
-            </div>
-
-            <div class="card">
-                <h2>⚙️ Esquadra</h2>
-                <div class="form-group">
-                    <label>Nome da Esquadra / Subunidade</label>
-                    <div style="display:flex; gap:8px;">
-                        <input type="text" id="admin-nome-esquadra">
-                        <button class="btn btn-primary" style="width:auto;" onclick="guardarNomeEsquadra()">Guardar</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2>👮 Utilizadores, Grupos (A–E), Matrícula, Contacto e Posto</h2>
-                <div class="grid-3">
-                    <div class="form-group">
-                        <label>Utilizador (Login)</label>
-                        <input type="text" id="new-u-user" placeholder="Ex: j.silva">
-                    </div>
-                    <div class="form-group">
-                        <label>Palavra-passe</label>
-                        <input type="text" id="new-u-pass" placeholder="Palavra-passe">
-                    </div>
-                    <div class="form-group">
-                        <label>Grupo de Trabalho *</label>
-                        <select id="new-u-grupo">
-                            <option value="A">Grupo A</option>
-                            <option value="B">Grupo B</option>
-                            <option value="C">Grupo C</option>
-                            <option value="D">Grupo D</option>
-                            <option value="E" selected>Grupo E</option>
-                        </select>
-                    </div>
-                </div>
+                <h2>👤 Área Pessoal</h2>
+                <div id="pessoal-msg"></div>
                 <div class="grid-2">
                     <div class="form-group">
-                        <label>Primeiro e Último Nome *</label>
-                        <input type="text" id="new-u-nome" placeholder="Ex: João Silva">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="pessoal-nome">
                     </div>
-                    <div class="form-group">
-                        <label>Matrícula *</label>
-                        <input type="text" id="new-u-mat" placeholder="Ex: 154321">
+                    <div class="form-group" id="pessoal-mat-group">
+                        <label>Matrícula</label>
+                        <input type="text" id="pessoal-mat">
                     </div>
                 </div>
                 <div class="grid-2">
                     <div class="form-group">
                         <label>Contacto (Telefone / Telemóvel)</label>
-                        <input type="tel" id="new-u-contacto" placeholder="Ex: 9XXXXXXXX">
+                        <input type="tel" id="pessoal-contacto">
                     </div>
                     <div class="form-group">
-                        <label>Posto *</label>
-                        <select id="new-u-posto"></select>
+                        <label>Posto</label>
+                        <select id="pessoal-posto"></select>
                     </div>
                 </div>
-                <button class="btn btn-primary" onclick="criarUtilizador()">+ Guardar Utilizador</button>
-                <div id="lista-utilizadores" style="margin-top:12px;"></div>
+                <button type="button" class="btn btn-primary" onclick="guardarDadosPessoais()">Guardar Dados Pessoais</button>
             </div>
 
             <div class="card">
-                <h2>🎖️ Postos Policiais (Editar / Acrescentar)</h2>
-                <div style="display:flex; gap:8px; margin-bottom:8px;">
-                    <input type="text" id="novo-posto" placeholder="Ex: Superintendente">
-                    <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('postos', 'novo-posto')">Adicionar</button>
-                </div>
-                <div id="lista-postos"></div>
-            </div>
-
-            <div class="card">
-                <h2>🗂️ Tipos e Subtipos de Ocorrência</h2>
-                <div class="form-group">
-                    <label>Novo Tipo de Ocorrência</label>
-                    <div style="display:flex; gap:8px; margin-bottom:8px;">
-                        <input type="text" id="novo-tipo-occ" placeholder="Ex: Furto">
-                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarTipoOcorrencia()">Adicionar Tipo</button>
+                <h2>🔑 Alterar Palavra-Passe</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nova Palavra-Passe *</label>
+                        <input type="password" id="pessoal-nova-pass" placeholder="Nova palavra-passe">
                     </div>
-                    <div id="lista-tipos-occ"></div>
+                    <div class="form-group">
+                        <label>Repetir Nova Palavra-Passe *</label>
+                        <input type="password" id="pessoal-conf-pass" placeholder="Repetir palavra-passe">
+                    </div>
                 </div>
+                <button type="button" class="btn btn-warning" onclick="alterarSenhaAreaPessoal()">Atualizar Palavra-Passe</button>
+            </div>
+        </div>
 
-                <div class="form-group" style="margin-top:14px;">
-                    <label>Adicionar Subtipo a um Tipo Existente</label>
+        <!-- ABA 6: ADMINISTRAÇÃO (SÓ ADMIN, COM SECÇÕES EXPANSÍVEIS/RECOLHÍVEIS) -->
+        <div id="tab-admin" class="hidden">
+            <!-- 1. DADOS ADMIN -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-conta')">
+                    <h2>🔐 Alterar Dados da Conta Administrador</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-conta">▼</span>
+                </div>
+                <div id="sec-admin-conta">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Utilizador Admin *</label>
+                            <input type="text" id="admin-edit-user">
+                        </div>
+                        <div class="form-group">
+                            <label>Palavra-Passe Admin *</label>
+                            <input type="text" id="admin-edit-pass">
+                        </div>
+                    </div>
                     <div class="grid-3">
-                        <select id="subtipo-tipo-alvo"></select>
-                        <input type="text" id="novo-subtipo-occ" placeholder="Ex: Furto no interior de viatura">
-                        <button class="btn btn-primary" onclick="adicionarSubtipo()">Adicionar Subtipo</button>
+                        <div class="form-group">
+                            <label>Nome Completo Admin *</label>
+                            <input type="text" id="admin-edit-nome">
+                        </div>
+                        <div class="form-group">
+                            <label>Contacto Admin</label>
+                            <input type="tel" id="admin-edit-contacto" placeholder="Ex: 9XXXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Posto Admin</label>
+                            <select id="admin-edit-posto"></select>
+                        </div>
                     </div>
-                    <div id="lista-subtipos-por-tipo" style="margin-top:8px;"></div>
-                </div>
-
-                <div class="form-group" style="margin-top:16px;">
-                    <label>Qualidade dos Intervenientes</label>
-                    <div style="display:flex; gap:8px; margin-bottom:8px;">
-                        <input type="text" id="novo-papel-pessoa" placeholder="Ex: Lesado / Ofendido">
-                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('papeisPessoa', 'novo-papel-pessoa')">Adicionar</button>
-                    </div>
-                    <div id="lista-papeis"></div>
-                </div>
-
-                <div class="form-group" style="margin-top:16px;">
-                    <label>Tipos de Documento (Civis)</label>
-                    <div style="display:flex; gap:8px; margin-bottom:8px;">
-                        <input type="text" id="novo-doc-tipo" placeholder="Ex: Título de Residência">
-                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('tiposDocumento', 'novo-doc-tipo')">Adicionar</button>
-                    </div>
-                    <div id="lista-docs"></div>
+                    <button type="button" class="btn btn-primary" onclick="guardarDadosAdmin()">Guardar Dados do Administrador</button>
                 </div>
             </div>
 
+            <!-- 2. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
             <div class="card">
-                <h2>➕ Campos Extra Personalizados</h2>
-                <div style="display:flex; gap:8px; margin-bottom:8px;">
-                    <input type="text" id="novo-campo-extra" placeholder="Nome do novo campo">
-                    <button class="btn btn-primary" style="width:auto;" onclick="adicionarCampoExtra()">Adicionar</button>
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-fora-grupo')">
+                    <h2>🎖️ Estrutura de Comando, Escriturário e MIPP</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-fora-grupo">▼</span>
                 </div>
-                <div id="lista-campos-extra"></div>
+                <div id="sec-admin-fora-grupo">
+                    <input type="hidden" id="edit-fora-id" value="">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Secção *</label>
+                            <select id="fora-categoria" onchange="renderizarListaForaGrupoAdmin()">
+                                <option value="comando">Estrutura de Comando</option>
+                                <option value="escriturario">Escriturário</option>
+                                <option value="mipp">MIPP</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Posto *</label>
+                            <select id="fora-posto"></select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Cargo *</label>
+                            <input type="text" id="fora-cargo" placeholder="Ex: Comandante da divisão / Escriturário / MIPP">
+                        </div>
+                        <div class="form-group">
+                            <label>Função *</label>
+                            <input type="text" id="fora-funcao" placeholder="Ex: Comando / Secretaria / Proximidade">
+                        </div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label>Nome *</label>
+                            <input type="text" id="fora-nome" placeholder="Nome do elemento">
+                        </div>
+                        <div class="form-group">
+                            <label>Matrícula</label>
+                            <input type="text" id="fora-mat" placeholder="Matrícula">
+                        </div>
+                        <div class="form-group">
+                            <label>Contacto</label>
+                            <input type="tel" id="fora-contacto" placeholder="Telefone / Telemóvel">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-bottom:12px;">
+                        <button type="button" class="btn btn-primary" onclick="guardarElementoForaGrupo()">Guardar Elemento</button>
+                        <button type="button" class="btn btn-secondary" onclick="limparFormForaGrupo()">Limpar</button>
+                    </div>
+                    <div id="admin-fora-grupo-lista"></div>
+                </div>
+            </div>
+
+            <!-- 3. ESQUADRA -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-esquadra')">
+                    <h2>🏢 Esquadra</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-esquadra">▼</span>
+                </div>
+                <div id="sec-admin-esquadra">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Nome da Esquadra / Subunidade</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="admin-nome-esquadra">
+                            <button class="btn btn-primary" style="width:auto;" onclick="guardarNomeEsquadra()">Guardar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. UTILIZADORES -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-users')">
+                    <h2>👮 Utilizadores, Grupos (A–E) e Reposição de Senha</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-users">▼</span>
+                </div>
+                <div id="sec-admin-users">
+                    <input type="hidden" id="edit-u-original-user" value="">
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label>Utilizador (Login) *</label>
+                            <input type="text" id="new-u-user" placeholder="Ex: j.silva">
+                        </div>
+                        <div class="form-group">
+                            <label>Palavra-Passe (padrão 0000)</label>
+                            <input type="text" id="new-u-pass" value="0000" placeholder="0000">
+                        </div>
+                        <div class="form-group">
+                            <label>Grupo de Trabalho *</label>
+                            <select id="new-u-grupo">
+                                <option value="A">Grupo A</option>
+                                <option value="B">Grupo B</option>
+                                <option value="C">Grupo C</option>
+                                <option value="D">Grupo D</option>
+                                <option value="E" selected>Grupo E</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Primeiro e Último Nome *</label>
+                            <input type="text" id="new-u-nome" placeholder="Ex: João Silva">
+                        </div>
+                        <div class="form-group">
+                            <label>Matrícula *</label>
+                            <input type="text" id="new-u-mat" placeholder="Ex: 154321">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Contacto (Telefone / Telemóvel)</label>
+                            <input type="tel" id="new-u-contacto" placeholder="Ex: 9XXXXXXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Posto *</label>
+                            <select id="new-u-posto"></select>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-primary" onclick="criarOuAtualizarUtilizador()">+ Guardar Utilizador</button>
+                        <button class="btn btn-secondary" onclick="limparFormUtilizador()">Limpar</button>
+                    </div>
+                    <div id="lista-utilizadores" style="margin-top:12px;"></div>
+                </div>
+            </div>
+
+            <!-- 5. POSTOS -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-postos')">
+                    <h2>🎖️ Postos Policiais</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-postos">▼</span>
+                </div>
+                <div id="sec-admin-postos">
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="novo-posto" placeholder="Ex: Superintendente">
+                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('postos', 'novo-posto')">Adicionar</button>
+                    </div>
+                    <div id="lista-postos"></div>
+                </div>
+            </div>
+
+            <!-- 6. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-tipos')">
+                    <h2>🗂️ Tipos, Subtipos, Intervenientes e Documentos</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-tipos">▼</span>
+                </div>
+                <div id="sec-admin-tipos">
+                    <div class="form-group">
+                        <label>Novo Tipo de Ocorrência</label>
+                        <div style="display:flex; gap:8px; margin-bottom:8px;">
+                            <input type="text" id="novo-tipo-occ" placeholder="Ex: Furto">
+                            <button class="btn btn-primary" style="width:auto;" onclick="adicionarTipoOcorrencia()">Adicionar Tipo</button>
+                        </div>
+                        <div id="lista-tipos-occ"></div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:14px;">
+                        <label>Adicionar Subtipo a um Tipo Existente</label>
+                        <div class="grid-3">
+                            <select id="subtipo-tipo-alvo"></select>
+                            <input type="text" id="novo-subtipo-occ" placeholder="Ex: Furto no interior de viatura">
+                            <button class="btn btn-primary" onclick="adicionarSubtipo()">Adicionar Subtipo</button>
+                        </div>
+                        <div id="lista-subtipos-por-tipo" style="margin-top:8px;"></div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>Qualidade dos Intervenientes</label>
+                        <div style="display:flex; gap:8px; margin-bottom:8px;">
+                            <input type="text" id="novo-papel-pessoa" placeholder="Ex: Lesado / Ofendido">
+                            <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('papeisPessoa', 'novo-papel-pessoa')">Adicionar</button>
+                        </div>
+                        <div id="lista-papeis"></div>
+                    </div>
+
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>Tipos de Documento (Civis)</label>
+                        <div style="display:flex; gap:8px; margin-bottom:8px;">
+                            <input type="text" id="novo-doc-tipo" placeholder="Ex: Título de Residência">
+                            <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('tiposDocumento', 'novo-doc-tipo')">Adicionar</button>
+                        </div>
+                        <div id="lista-docs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. CAMPOS EXTRA -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-extras')">
+                    <h2>➕ Campos Extra Personalizados</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-extras">▼</span>
+                </div>
+                <div id="sec-admin-extras">
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="novo-campo-extra" placeholder="Nome do novo campo">
+                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarCampoExtra()">Adicionar</button>
+                    </div>
+                    <div id="lista-campos-extra"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -910,20 +1040,32 @@
 
 <script>
     const GRUPOS = ["A", "B", "C", "D", "E"];
+    const SENHA_PADRAO = "0000";
     const SESSION_KEY = "sentinela_sessao_ativa";
+
     const DEFAULT_DATA = {
         esquadra: "Sentinela",
         users: [
-            { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "000000", contacto: "", posto: "Chefe Principal", grupo: "A", role: "admin" }
+            { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "", contacto: "", posto: "Chefe Principal", grupo: null, role: "admin", mustChangePassword: false }
         ],
-        hierarquiaSemGrupo: [
-            { id: "H-1", posto: "Superintendente", cargo: "Comandante da divisão", funcao: "Comando de Divisão", nome: "", mat: "", contacto: "" },
-            { id: "H-2", posto: "Intendente", cargo: "Segundo comandante", funcao: "Segunda Comando", nome: "", mat: "", contacto: "" },
-            { id: "H-3", posto: "Comissário", cargo: "Comandante das operações", funcao: "Operações", nome: "", mat: "", contacto: "" },
-            { id: "H-4", posto: "Comissário", cargo: "Comandante da esquadra", funcao: "Comando de Esquadra", nome: "", mat: "", contacto: "" },
-            { id: "H-5", posto: "Subcomissário", cargo: "Subcomandante da esquadra", funcao: "Subcomando de Esquadra", nome: "", mat: "", contacto: "" },
-            { id: "H-6", posto: "Agente Principal", cargo: "Escriturário", funcao: "Secretaria / Expediente", nome: "", mat: "", contacto: "" }
-        ],
+        foraGrupo: {
+            comando: [
+                { id: "CMD-1", posto: "Superintendente", cargo: "Comandante da divisão", funcao: "Comando de Divisão", nome: "", mat: "", contacto: "" },
+                { id: "CMD-2", posto: "Intendente", cargo: "Segundo comandante", funcao: "Segundo Comando", nome: "", mat: "", contacto: "" },
+                { id: "CMD-3", posto: "Comissário", cargo: "Comandante das operações", funcao: "Operações", nome: "", mat: "", contacto: "" },
+                { id: "CMD-4", posto: "Comissário", cargo: "Comandante da esquadra", funcao: "Comando de Esquadra", nome: "", mat: "", contacto: "" },
+                { id: "CMD-5", posto: "Subcomissário", cargo: "Subcomandante da esquadra", funcao: "Subcomando de Esquadra", nome: "", mat: "", contacto: "" }
+            ],
+            escriturario: [
+                { id: "ESC-1", posto: "Agente Principal", cargo: "Escriturário", funcao: "Secretaria / Expediente", nome: "", mat: "", contacto: "" }
+            ],
+            mipp: [
+                { id: "MIPP-1", posto: "Agente", cargo: "MIPP", funcao: "Policiamento de Proximidade", nome: "", mat: "", contacto: "" },
+                { id: "MIPP-2", posto: "Agente", cargo: "MIPP", funcao: "Policiamento de Proximidade", nome: "", mat: "", contacto: "" },
+                { id: "MIPP-3", posto: "Agente", cargo: "MIPP", funcao: "Policiamento de Proximidade", nome: "", mat: "", contacto: "" },
+                { id: "MIPP-4", posto: "Agente", cargo: "MIPP", funcao: "Policiamento de Proximidade", nome: "", mat: "", contacto: "" }
+            ]
+        },
         postos: [
             "Agente", "Agente Principal", "Agente Coordenador", "Chefe", "Chefe Principal", "Subcomissário", "Comissário", "Intendente", "Superintendente"
         ],
@@ -946,10 +1088,22 @@
         ocorrencias: []
     };
 
-    let appData = JSON.parse(localStorage.getItem("sentinela_db_v3")) || JSON.parse(localStorage.getItem("sentinela_db_v2")) || DEFAULT_DATA;
-    if (!Array.isArray(appData.hierarquiaSemGrupo)) {
-        appData.hierarquiaSemGrupo = DEFAULT_DATA.hierarquiaSemGrupo;
+    let appData = JSON.parse(localStorage.getItem("sentinela_db_v4")) || JSON.parse(localStorage.getItem("sentinela_db_v3")) || DEFAULT_DATA;
+    if (!appData.foraGrupo) {
+        appData.foraGrupo = DEFAULT_DATA.foraGrupo;
     }
+    ['comando', 'escriturario', 'mipp'].forEach(cat => {
+        if (!Array.isArray(appData.foraGrupo[cat])) appData.foraGrupo[cat] = DEFAULT_DATA.foraGrupo[cat];
+    });
+    appData.users.forEach(u => {
+        if (u.role === 'admin') {
+            u.grupo = null;
+            u.mat = "";
+        }
+        if (typeof u.mustChangePassword !== 'boolean') {
+            u.mustChangePassword = false;
+        }
+    });
 
     let currentUser = null;
     let tipoDestacado = null;
@@ -958,7 +1112,7 @@
     let grupoSelecionadoDetalhe = null;
 
     function salvarBD() {
-        localStorage.setItem("sentinela_db_v3", JSON.stringify(appData));
+        localStorage.setItem("sentinela_db_v4", JSON.stringify(appData));
     }
 
     function dataISOHoje() {
@@ -987,10 +1141,7 @@
         if (!savedUser) return;
         const found = appData.users.find(u => u.user === savedUser);
         if (found) {
-            currentUser = found;
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-            iniciarApp();
+            ativarSessaoUtilizador(found);
         }
     }
 
@@ -999,15 +1150,61 @@
         const p = document.getElementById('login-pass').value.trim();
         const found = appData.users.find(x => x.user === u && x.pass === p);
         if (found) {
-            currentUser = found;
-            sessionStorage.setItem(SESSION_KEY, found.user);
             document.getElementById('login-error').classList.add('hidden');
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-screen').classList.remove('hidden');
-            iniciarApp();
+            ativarSessaoUtilizador(found);
         } else {
             document.getElementById('login-error').classList.remove('hidden');
         }
+    }
+
+    function ativarSessaoUtilizador(userObj) {
+        currentUser = userObj;
+        sessionStorage.setItem(SESSION_KEY, userObj.user);
+        document.getElementById('login-screen').classList.add('hidden');
+
+        if (userObj.role !== 'admin' && userObj.mustChangePassword) {
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('force-new-pass').value = "";
+            document.getElementById('force-confirm-pass').value = "";
+            document.getElementById('force-pass-msg').innerHTML = "";
+            document.getElementById('force-password-screen').classList.remove('hidden');
+            return;
+        }
+
+        document.getElementById('force-password-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        iniciarApp();
+    }
+
+    function confirmarNovaPalavraPasseObrigatoria() {
+        const p1 = document.getElementById('force-new-pass').value.trim();
+        const p2 = document.getElementById('force-confirm-pass').value.trim();
+        const msgBox = document.getElementById('force-pass-msg');
+
+        if (!p1 || !p2) {
+            msgBox.innerHTML = `<div class="alert-box alert-error">Preenche a nova palavra-passe e a confirmação.</div>`;
+            return;
+        }
+        if (p1 !== p2) {
+            msgBox.innerHTML = `<div class="alert-box alert-error">As palavras-passe não coincidem.</div>`;
+            return;
+        }
+        if (p1 === SENHA_PADRAO) {
+            msgBox.innerHTML = `<div class="alert-box alert-error">Escolhe uma palavra-passe diferente da senha padrão (${SENHA_PADRAO}).</div>`;
+            return;
+        }
+
+        const idx = appData.users.findIndex(u => u.user === currentUser.user);
+        if (idx !== -1) {
+            appData.users[idx].pass = p1;
+            appData.users[idx].mustChangePassword = false;
+            currentUser = appData.users[idx];
+            salvarBD();
+        }
+
+        document.getElementById('force-password-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        iniciarApp();
     }
 
     function terminarSessao() {
@@ -1015,12 +1212,18 @@
         currentUser = null;
         document.getElementById('login-pass').value = "";
         document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('force-password-screen').classList.add('hidden');
         document.getElementById('login-screen').classList.remove('hidden');
     }
 
     function atualizarBarraUtilizador() {
-        document.getElementById('current-user-info').textContent =
-            `👤 ${currentUser.nome} (${currentUser.posto || 'Agente'}) • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+        if (currentUser.role === 'admin') {
+            document.getElementById('current-user-info').textContent =
+                `👤 ${currentUser.nome} (${currentUser.posto || 'Administrador'})${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+        } else {
+            document.getElementById('current-user-info').textContent =
+                `👤 ${currentUser.nome} (${currentUser.posto || 'Agente'}) • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+        }
     }
 
     function iniciarApp() {
@@ -1039,7 +1242,7 @@
     }
 
     function mudarAba(aba) {
-        ['ocorrencias', 'grafico', 'grupos', 'nova', 'contactos', 'admin'].forEach(t => {
+        ['ocorrencias', 'grafico', 'grupos', 'nova', 'contactos', 'pessoal', 'admin'].forEach(t => {
             document.getElementById(`tab-${t}`).classList.add('hidden');
             if (document.getElementById(`nav-${t}`)) {
                 document.getElementById(`nav-${t}`).classList.remove('active');
@@ -1050,7 +1253,6 @@
             document.getElementById(`nav-${aba}`).classList.add('active');
         }
 
-        // Motor de busca e botão Nova Ocorrência apenas na página principal (ocorrencias)
         const isMainPage = (aba === 'ocorrencias');
         document.getElementById('top-search-wrapper').classList.toggle('hidden', !isMainPage);
         document.getElementById('hero-bar').classList.toggle('hidden', !isMainPage);
@@ -1059,6 +1261,7 @@
         if (aba === 'grafico') renderizarGrafico();
         if (aba === 'grupos') renderizarGrupos();
         if (aba === 'contactos') renderizarContactosUteis();
+        if (aba === 'pessoal') renderizarAreaPessoal();
         if (aba === 'admin' && currentUser.role === 'admin') renderizarAdmin();
     }
 
@@ -1071,7 +1274,8 @@
         const postosOpts = appData.postos.map(p => `<option value="${p}">${p}</option>`).join('');
         document.getElementById('new-u-posto').innerHTML = postosOpts;
         document.getElementById('admin-edit-posto').innerHTML = postosOpts;
-        document.getElementById('hier-posto').innerHTML = postosOpts;
+        document.getElementById('fora-posto').innerHTML = postosOpts;
+        document.getElementById('pessoal-posto').innerHTML = postosOpts;
         document.getElementById('occ-agente-posto').innerHTML = postosOpts;
         document.getElementById('occ-testemunha-posto').innerHTML = postosOpts;
 
@@ -1116,9 +1320,17 @@
         document.getElementById('occ-fracao').value = "";
         document.getElementById('occ-localidade').value = "";
         document.getElementById('gps-status').textContent = "";
-        document.getElementById('occ-agente-nome').value = currentUser.nome;
-        document.getElementById('occ-agente-mat').value = currentUser.mat || "";
-        document.getElementById('occ-agente-posto').value = currentUser.posto || appData.postos[0];
+
+        if (currentUser.role === 'admin') {
+            document.getElementById('occ-agente-nome').value = "";
+            document.getElementById('occ-agente-mat').value = "";
+            document.getElementById('occ-agente-posto').value = appData.postos[0];
+        } else {
+            document.getElementById('occ-agente-nome').value = currentUser.nome;
+            document.getElementById('occ-agente-mat').value = currentUser.mat || "";
+            document.getElementById('occ-agente-posto').value = currentUser.posto || appData.postos[0];
+        }
+
         document.getElementById('occ-testemunha-nome').value = "";
         document.getElementById('occ-testemunha-mat').value = "";
         document.getElementById('occ-testemunha-posto').value = appData.postos[0];
@@ -1179,7 +1391,7 @@
                             ${o.tipo} • ${o.subtipo || ''} <span style="color:var(--muted); font-weight:500;">(${(o.dataHora || '').replace('T', ' ')})</span>
                         </div>
                         <div style="font-size:0.8rem; color:#334155; margin-top:2px;">
-                            👮 Atuante: <strong>${o.agenteNome || '-'}</strong> (Matrícula: ${o.agenteMat || '-'}) • 📍 ${moradaCurta}
+                            👮 Autuante: <strong>${o.agenteNome || '-'}</strong> (Matrícula: ${o.agenteMat || '-'}) • 📍 ${moradaCurta}
                             ${pessoasResumo ? ` • 👥 ${pessoasResumo}` : ''}
                         </div>
                     </div>
@@ -1201,7 +1413,7 @@
         }, 80);
     }
 
-    // --- SELECÇÃO DE DIA E 3 TURNOS COM CORES DISTINTAS ---
+    // --- SELECÇÃO DE DIA E 3 TURNOS ---
     function selecionarDiaRapido(qual) {
         diaSelecionadoISO = qual === 'ontem' ? dataISOOntem() : dataISOHoje();
         document.getElementById('dia-selecionado-input').value = diaSelecionadoISO;
@@ -1305,7 +1517,7 @@
                                 <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">${(o.dataHora || '').replace('T', ' ')}</span>
                             </div>
                             <div class="occ-compact-sub">
-                                👮 <strong>Agente atuante:</strong> ${o.agenteNome || '-'} (${o.agentePosto || ''}) • Matrícula: <strong>${o.agenteMat || '-'}</strong>
+                                👮 <strong>Agente Autuante:</strong> ${o.agenteNome || '-'} (${o.agentePosto || ''}) • Matrícula: <strong>${o.agenteMat || '-'}</strong>
                                 <span style="float:right; font-size:0.75rem; color:var(--accent); font-weight:700;">${aberta ? 'Fechar ▲' : 'Detalhes ▼'}</span>
                             </div>
 
@@ -1340,7 +1552,7 @@
         }).join('');
     }
 
-    // --- GRÁFICO POR TIPIFICAÇÃO E CALENDÁRIO DE X A X ---
+    // --- GRÁFICO ---
     function aplicarAtalhoGrafico() {
         const p = document.getElementById('graf-periodo').value;
         const calBox = document.getElementById('graf-calendario-box');
@@ -1447,37 +1659,41 @@
         renderizarGrafico();
     }
 
-    // --- SEPARADOR GRUPOS (HIERARQUIA SEM GRUPO NO TOPO + GRUPOS A-E ABAIXO) ---
-    function renderizarGrupos() {
-        const hierEl = document.getElementById('grupos-hierarquia-lista');
-        const listaHier = appData.hierarquiaSemGrupo || [];
-
-        if (!listaHier.length) {
-            hierEl.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Sem elementos na hierarquia sem grupo.</p>`;
-        } else {
-            hierEl.innerHTML = listaHier.map((item, idx) => `
-                <div class="contact-row">
+    // --- SEPARADOR GRUPOS ---
+    function renderizarListaForaGrupoVisual(lista, containerId, badgeLabel) {
+        const el = document.getElementById(containerId);
+        if (!lista || !lista.length) {
+            el.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Sem elementos registados.</p>`;
+            return;
+        }
+        el.innerHTML = lista.map((item, idx) => `
+            <div class="contact-row">
+                <div>
                     <div>
-                        <div>
-                            <span class="badge badge-hier">#${idx + 1} • Sem Grupo</span>
-                            <strong>${item.cargo || 'Cargo'}</strong>
-                            ${item.posto ? ` • <span style="font-weight:600; color:#334155;">${item.posto}</span>` : ''}
-                        </div>
-                        <div style="font-size:0.82rem; color:#334155; margin-top:4px;">
-                            ${item.funcao ? `Função: <strong>${item.funcao}</strong> • ` : ''}
-                            Nome: <strong>${item.nome || '-'}</strong> • Matrícula: <strong>${item.mat || '-'}</strong>
-                        </div>
+                        <span class="badge badge-hier">#${idx + 1} • ${badgeLabel}</span>
+                        <strong>${item.cargo || 'Cargo'}</strong>
+                        ${item.posto ? ` • <span style="font-weight:600; color:#334155;">${item.posto}</span>` : ''}
                     </div>
-                    <div style="font-size:0.85rem;">
-                        ${item.contacto ? `<a href="tel:${item.contacto.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${(item.nome || item.cargo || 'Elemento').replace(/'/g, "\\'")}', '${item.contacto}')">📞 ${item.contacto}</a>` : '<span style="color:var(--muted);">Sem contacto</span>'}
+                    <div style="font-size:0.82rem; color:#334155; margin-top:4px;">
+                        ${item.funcao ? `Função: <strong>${item.funcao}</strong> • ` : ''}
+                        Nome: <strong>${item.nome || '-'}</strong> • Matrícula: <strong>${item.mat || '-'}</strong>
                     </div>
                 </div>
-            `).join('');
-        }
+                <div style="font-size:0.85rem;">
+                    ${item.contacto ? `<a href="tel:${item.contacto.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${(item.nome || item.cargo || 'Elemento').replace(/'/g, "\\'")}', '${item.contacto}')">📞 ${item.contacto}</a>` : '<span style="color:var(--muted);">Sem contacto</span>'}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderizarGrupos() {
+        renderizarListaForaGrupoVisual(appData.foraGrupo.comando, 'grupos-comando-lista', 'Comando');
+        renderizarListaForaGrupoVisual(appData.foraGrupo.escriturario, 'grupos-escriturario-lista', 'Escriturário');
+        renderizarListaForaGrupoVisual(appData.foraGrupo.mipp, 'grupos-mipp-lista', 'MIPP');
 
         const resumoEl = document.getElementById('grupos-lista-resumo');
         resumoEl.innerHTML = GRUPOS.map(g => {
-            const elementos = appData.users.filter(u => (u.grupo || 'A') === g);
+            const elementos = appData.users.filter(u => u.role !== 'admin' && (u.grupo || 'A') === g);
             return `
                 <div class="group-card-box" onclick="abrirDetalheGrupo('${g}')">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1498,7 +1714,7 @@
     function abrirDetalheGrupo(grupo) {
         grupoSelecionadoDetalhe = grupo;
         const box = document.getElementById('grupo-detalhe-box');
-        const elementos = appData.users.filter(u => (u.grupo || 'A') === grupo);
+        const elementos = appData.users.filter(u => u.role !== 'admin' && (u.grupo || 'A') === grupo);
         box.classList.remove('hidden');
 
         if (!elementos.length) {
@@ -1520,9 +1736,9 @@
             `).join('');
     }
 
-    // --- SUGESTÃO AUTOMÁTICA DE AGENTE E TESTEMUNHA ---
+    // --- SUGESTÃO AUTOMÁTICA DE AGENTE E TESTEMUNHA (EXCLUI ADMIN) ---
     function sugerirAgente(campoTipo, alvo) {
-        const inputId = alvo === 'atuante'
+        const inputId = alvo === 'autuante'
             ? (campoTipo === 'nome' ? 'occ-agente-nome' : 'occ-agente-mat')
             : (campoTipo === 'nome' ? 'occ-testemunha-nome' : 'occ-testemunha-mat');
         const listId = `sug-${alvo}-${campoTipo}`;
@@ -1535,8 +1751,10 @@
         }
 
         const matches = appData.users.filter(u =>
-            (u.nome || '').toLowerCase().includes(termo) ||
-            (u.mat || '').toLowerCase().includes(termo)
+            u.role !== 'admin' && (
+                (u.nome || '').toLowerCase().includes(termo) ||
+                (u.mat || '').toLowerCase().includes(termo)
+            )
         );
 
         if (!matches.length) {
@@ -1561,7 +1779,7 @@
         const u = matches[idx];
         if (!u) return;
 
-        if (alvo === 'atuante') {
+        if (alvo === 'autuante') {
             document.getElementById('occ-agente-nome').value = u.nome || "";
             document.getElementById('occ-agente-mat').value = u.mat || "";
             if (u.posto) document.getElementById('occ-agente-posto').value = u.posto;
@@ -1729,7 +1947,7 @@
         const dadosAtuais = {
             tipo: document.getElementById('occ-tipo').value,
             subtipo: document.getElementById('occ-subtipo').value,
-            grupo: currentUser.grupo || "A",
+            grupo: currentUser.role === 'admin' ? "A" : (currentUser.grupo || "A"),
             dataHora: document.getElementById('occ-datahora').value,
             chegada: document.getElementById('occ-chegada').value,
             rua: document.getElementById('occ-rua').value.trim(),
@@ -1758,7 +1976,7 @@
 
             occ.historico.push({
                 dataRetificacao: new Date().toLocaleString('pt-PT'),
-                autorRetificacao: `${currentUser.nome} (Matrícula: ${currentUser.mat || '-'})`,
+                autorRetificacao: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (Matrícula: ${currentUser.mat || '-'})`,
                 motivo,
                 dadosAnteriores: versaoAnterior
             });
@@ -1767,7 +1985,7 @@
             appData.ocorrencias.unshift({
                 id: "OCC-" + Date.now(),
                 criadoPor: currentUser.user,
-                criadoPorNome: `${currentUser.nome} (Matrícula: ${currentUser.mat || '-'})`,
+                criadoPorNome: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (Matrícula: ${currentUser.mat || '-'})`,
                 dataRegisto: new Date().toLocaleString('pt-PT'),
                 historico: [],
                 ...dadosAtuais
@@ -1792,7 +2010,7 @@
         if (!occ) return;
 
         if (!podeGerirOcorrencia(occ)) {
-            alert("Apenas o agente que adicionou/atuante ou o Administrador podem alterar ou eliminar esta ocorrência.");
+            alert("Apenas o agente Autuante ou o Administrador podem alterar ou eliminar esta ocorrência.");
             return;
         }
 
@@ -1831,7 +2049,7 @@
         if (!occ) return;
 
         if (!podeGerirOcorrencia(occ)) {
-            alert("Apenas o agente atuante ou o Administrador podem eliminar esta ocorrência.");
+            alert("Apenas o agente Autuante ou o Administrador podem eliminar esta ocorrência.");
             return;
         }
 
@@ -1920,93 +2138,166 @@
         document.getElementById('contact-numero').value = "";
     }
 
-    // --- HIERARQUIA / ELEMENTOS SEM GRUPO ---
-    function limparFormHierarquia() {
-        document.getElementById('edit-hier-id').value = "";
-        document.getElementById('hier-posto').value = appData.postos[0] || "";
-        document.getElementById('hier-cargo').value = "";
-        document.getElementById('hier-funcao').value = "";
-        document.getElementById('hier-nome').value = "";
-        document.getElementById('hier-mat').value = "";
-        document.getElementById('hier-contacto').value = "";
+    // --- ÁREA PESSOAL ---
+    function renderizarAreaPessoal() {
+        document.getElementById('pessoal-msg').innerHTML = "";
+        document.getElementById('pessoal-nome').value = currentUser.nome || "";
+        document.getElementById('pessoal-contacto').value = currentUser.contacto || "";
+        if (currentUser.posto) document.getElementById('pessoal-posto').value = currentUser.posto;
+
+        const isAdmin = currentUser.role === 'admin';
+        document.getElementById('pessoal-mat-group').classList.toggle('hidden', isAdmin);
+        if (!isAdmin) {
+            document.getElementById('pessoal-mat').value = currentUser.mat || "";
+        }
+
+        document.getElementById('pessoal-nova-pass').value = "";
+        document.getElementById('pessoal-conf-pass').value = "";
     }
 
-    function guardarElementoHierarquia() {
+    function guardarDadosPessoais() {
+        const nome = document.getElementById('pessoal-nome').value.trim();
+        const contacto = document.getElementById('pessoal-contacto').value.trim();
+        const posto = document.getElementById('pessoal-posto').value;
+        const mat = currentUser.role === 'admin' ? "" : document.getElementById('pessoal-mat').value.trim();
+
+        if (!nome) {
+            document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">O nome completo é obrigatório.</div>`;
+            return;
+        }
+
+        const idx = appData.users.findIndex(u => u.user === currentUser.user);
+        if (idx !== -1) {
+            appData.users[idx].nome = nome;
+            appData.users[idx].contacto = contacto;
+            appData.users[idx].posto = posto;
+            appData.users[idx].mat = mat;
+            currentUser = appData.users[idx];
+            salvarBD();
+            atualizarBarraUtilizador();
+            if (currentUser.role === 'admin') renderizarAdmin();
+        }
+
+        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-success">✅ Dados pessoais guardados.</div>`;
+    }
+
+    function alterarSenhaAreaPessoal() {
+        const p1 = document.getElementById('pessoal-nova-pass').value.trim();
+        const p2 = document.getElementById('pessoal-conf-pass').value.trim();
+
+        if (!p1 || !p2) {
+            document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">Preenche a nova palavra-passe e a confirmação.</div>`;
+            return;
+        }
+        if (p1 !== p2) {
+            document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">As palavras-passe não coincidem.</div>`;
+            return;
+        }
+        if (currentUser.role !== 'admin' && p1 === SENHA_PADRAO) {
+            document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">A nova palavra-passe não pode ser ${SENHA_PADRAO}.</div>`;
+            return;
+        }
+
+        const idx = appData.users.findIndex(u => u.user === currentUser.user);
+        if (idx !== -1) {
+            appData.users[idx].pass = p1;
+            appData.users[idx].mustChangePassword = false;
+            currentUser = appData.users[idx];
+            salvarBD();
+            if (currentUser.role === 'admin') renderizarAdmin();
+        }
+
+        document.getElementById('pessoal-nova-pass').value = "";
+        document.getElementById('pessoal-conf-pass').value = "";
+        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-success">✅ Palavra-passe atualizada com sucesso.</div>`;
+    }
+
+    // --- SECÇÕES EXPANSÍVEIS / RECOLHÍVEIS NO ADMIN ---
+    function toggleSecaoAdmin(id) {
+        const body = document.getElementById(id);
+        const arrow = document.getElementById(`arrow-${id}`);
+        const recolhido = body.classList.toggle('hidden');
+        if (arrow) arrow.textContent = recolhido ? "▶" : "▼";
+    }
+
+    // --- COMANDO / ESCRITURÁRIO / MIPP (ADMIN) ---
+    function limparFormForaGrupo() {
+        document.getElementById('edit-fora-id').value = "";
+        document.getElementById('fora-posto').value = appData.postos[0] || "";
+        document.getElementById('fora-cargo').value = "";
+        document.getElementById('fora-funcao').value = "";
+        document.getElementById('fora-nome').value = "";
+        document.getElementById('fora-mat').value = "";
+        document.getElementById('fora-contacto').value = "";
+    }
+
+    function guardarElementoForaGrupo() {
         if (currentUser.role !== 'admin') return;
-        const editId = document.getElementById('edit-hier-id').value;
-        const posto = document.getElementById('hier-posto').value;
-        const cargo = document.getElementById('hier-cargo').value.trim();
-        const funcao = document.getElementById('hier-funcao').value.trim();
-        const nome = document.getElementById('hier-nome').value.trim();
-        const mat = document.getElementById('hier-mat').value.trim();
-        const contacto = document.getElementById('hier-contacto').value.trim();
+        const cat = document.getElementById('fora-categoria').value;
+        const editId = document.getElementById('edit-fora-id').value;
+        const posto = document.getElementById('fora-posto').value;
+        const cargo = document.getElementById('fora-cargo').value.trim();
+        const funcao = document.getElementById('fora-funcao').value.trim();
+        const nome = document.getElementById('fora-nome').value.trim();
+        const mat = document.getElementById('fora-mat').value.trim();
+        const contacto = document.getElementById('fora-contacto').value.trim();
 
         if (!cargo && !funcao && !nome) {
             alert("Preenche pelo menos o cargo, a função ou o nome.");
             return;
         }
 
+        const lista = appData.foraGrupo[cat];
         if (editId) {
-            const idx = appData.hierarquiaSemGrupo.findIndex(x => x.id === editId);
+            const idx = lista.findIndex(x => x.id === editId);
             if (idx !== -1) {
-                appData.hierarquiaSemGrupo[idx] = { id: editId, posto, cargo, funcao, nome, mat, contacto };
+                lista[idx] = { id: editId, posto, cargo, funcao, nome, mat, contacto };
             }
         } else {
-            appData.hierarquiaSemGrupo.push({
-                id: "H-" + Date.now(),
-                posto,
-                cargo,
-                funcao,
-                nome,
-                mat,
-                contacto
+            lista.push({
+                id: `${cat.toUpperCase()}-${Date.now()}`,
+                posto, cargo, funcao, nome, mat, contacto
             });
         }
 
         salvarBD();
-        limparFormHierarquia();
-        renderizarAdmin();
+        limparFormForaGrupo();
+        renderizarListaForaGrupoAdmin();
     }
 
-    function editarElementoHierarquia(id) {
-        const item = appData.hierarquiaSemGrupo.find(x => x.id === id);
+    function editarElementoForaGrupo(cat, id) {
+        const lista = appData.foraGrupo[cat] || [];
+        const item = lista.find(x => x.id === id);
         if (!item) return;
-        document.getElementById('edit-hier-id').value = item.id;
-        if (item.posto) document.getElementById('hier-posto').value = item.posto;
-        document.getElementById('hier-cargo').value = item.cargo || "";
-        document.getElementById('hier-funcao').value = item.funcao || "";
-        document.getElementById('hier-nome').value = item.nome || "";
-        document.getElementById('hier-mat').value = item.mat || "";
-        document.getElementById('hier-contacto').value = item.contacto || "";
+        document.getElementById('fora-categoria').value = cat;
+        document.getElementById('edit-fora-id').value = item.id;
+        if (item.posto) document.getElementById('fora-posto').value = item.posto;
+        document.getElementById('fora-cargo').value = item.cargo || "";
+        document.getElementById('fora-funcao').value = item.funcao || "";
+        document.getElementById('fora-nome').value = item.nome || "";
+        document.getElementById('fora-mat').value = item.mat || "";
+        document.getElementById('fora-contacto').value = item.contacto || "";
     }
 
-    function moverHierarquia(idx, direcao) {
+    function moverForaGrupo(cat, idx, direcao) {
+        const lista = appData.foraGrupo[cat];
         const novoIdx = idx + direcao;
-        if (novoIdx < 0 || novoIdx >= appData.hierarquiaSemGrupo.length) return;
-        const arr = appData.hierarquiaSemGrupo;
-        [arr[idx], arr[novoIdx]] = [arr[novoIdx], arr[idx]];
+        if (novoIdx < 0 || novoIdx >= lista.length) return;
+        [lista[idx], lista[novoIdx]] = [lista[novoIdx], lista[idx]];
         salvarBD();
-        renderizarAdmin();
+        renderizarListaForaGrupoAdmin();
     }
 
-    function removerElementoHierarquia(idx) {
-        appData.hierarquiaSemGrupo.splice(idx, 1);
+    function removerForaGrupo(cat, idx) {
+        appData.foraGrupo[cat].splice(idx, 1);
         salvarBD();
-        renderizarAdmin();
+        renderizarListaForaGrupoAdmin();
     }
 
-    // --- ADMINISTRAÇÃO ---
-    function renderizarAdmin() {
-        const adminObj = appData.users.find(u => u.role === 'admin') || currentUser;
-        document.getElementById('admin-edit-user').value = adminObj.user || "";
-        document.getElementById('admin-edit-pass').value = adminObj.pass || "";
-        document.getElementById('admin-edit-grupo').value = adminObj.grupo || "A";
-        document.getElementById('admin-edit-nome').value = adminObj.nome || "";
-        document.getElementById('admin-edit-mat').value = adminObj.mat || "";
-        document.getElementById('admin-edit-contacto').value = adminObj.contacto || "";
-        if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
-
-        document.getElementById('admin-hierarquia-lista').innerHTML = (appData.hierarquiaSemGrupo || []).map((item, idx) => `
+    function renderizarListaForaGrupoAdmin() {
+        const cat = document.getElementById('fora-categoria').value;
+        const lista = appData.foraGrupo[cat] || [];
+        document.getElementById('admin-fora-grupo-lista').innerHTML = lista.map((item, idx) => `
             <div class="contact-row">
                 <div>
                     <div>
@@ -2019,30 +2310,60 @@
                     </div>
                 </div>
                 <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverHierarquia(${idx}, -1)">↑</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverHierarquia(${idx}, 1)">↓</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="editarElementoHierarquia('${item.id}')">Editar</button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="removerElementoHierarquia(${idx})">Apagar</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverForaGrupo('${cat}', ${idx}, -1)">↑</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverForaGrupo('${cat}', ${idx}, 1)">↓</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="editarElementoForaGrupo('${cat}', '${item.id}')">Editar</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removerForaGrupo('${cat}', ${idx})">Apagar</button>
                 </div>
             </div>
         `).join('');
+    }
 
+    // --- ADMINISTRAÇÃO ---
+    function renderizarAdmin() {
+        const adminObj = appData.users.find(u => u.role === 'admin') || currentUser;
+        document.getElementById('admin-edit-user').value = adminObj.user || "";
+        document.getElementById('admin-edit-pass').value = adminObj.pass || "";
+        document.getElementById('admin-edit-nome').value = adminObj.nome || "";
+        document.getElementById('admin-edit-contacto').value = adminObj.contacto || "";
+        if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
+
+        renderizarListaForaGrupoAdmin();
         document.getElementById('admin-nome-esquadra').value = appData.esquadra;
 
-        document.getElementById('lista-utilizadores').innerHTML = appData.users.map((u, idx) => `
-            <div class="contact-row">
-                <div>
-                    <strong>${u.nome}</strong> (${u.user}) • <span class="badge badge-group">Grupo ${u.grupo || 'A'}</span><br>
-                    <span style="font-size:0.8rem; color:var(--muted);">Posto: ${u.posto || '-'} • Matrícula: ${u.mat || '-'} • Contacto: ${u.contacto || '-'} • Passe: <code>${u.pass}</code></span>
+        document.getElementById('lista-utilizadores').innerHTML = appData.users.map((u, idx) => {
+            if (u.role === 'admin') {
+                return `
+                    <div class="contact-row">
+                        <div>
+                            <strong>${u.nome}</strong> (${u.user}) • <span class="badge">Administrador</span><br>
+                            <span style="font-size:0.8rem; color:var(--muted);">Posto: ${u.posto || '-'} • Contacto: ${u.contacto || '-'} • Passe: <code>${u.pass}</code></span>
+                        </div>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="focarEdicaoAdmin()">Editar Admin</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="contact-row">
+                    <div>
+                        <strong>${u.nome}</strong> (${u.user}) • <span class="badge badge-group">Grupo ${u.grupo || 'A'}</span>
+                        ${u.mustChangePassword ? `<span class="badge badge-hier">Troca senha pendente (${u.pass})</span>` : ''}<br>
+                        <span style="font-size:0.8rem; color:var(--muted);">Posto: ${u.posto || '-'} • Matrícula: ${u.mat || '-'} • Contacto: ${u.contacto || '-'}</span>
+                    </div>
+                    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                        <select onchange="alterarGrupoNaLista(${idx}, this.value)" style="width:auto; padding:4px 6px; font-size:0.78rem;">
+                            ${GRUPOS.map(g => `<option value="${g}" ${(u.grupo || 'A') === g ? 'selected' : ''}>Grupo ${g}</option>`).join('')}
+                        </select>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="editarUtilizadorNaLista(${idx})">Editar</button>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="reporSenhaPadrao(${idx})">Repor Senha</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removerUtilizador(${idx})">Apagar</button>
+                    </div>
                 </div>
-                <div style="display:flex; gap:6px; align-items:center;">
-                    <select onchange="alterarGrupoNaLista(${idx}, this.value)" style="width:auto; padding:4px 6px; font-size:0.78rem;">
-                        ${GRUPOS.map(g => `<option value="${g}" ${(u.grupo || 'A') === g ? 'selected' : ''}>Grupo ${g}</option>`).join('')}
-                    </select>
-                    ${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="removerUtilizador(${idx})">Apagar</button>` : '<span class="badge">Admin</span>'}
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
 
         document.getElementById('lista-postos').innerHTML = appData.postos.map((p, idx) => `
             <span class="badge badge-group" style="padding:6px 10px; margin:3px;">
@@ -2090,12 +2411,16 @@
         `).join('');
     }
 
+    function focarEdicaoAdmin() {
+        document.getElementById('sec-admin-conta').classList.remove('hidden');
+        document.getElementById('arrow-sec-admin-conta').textContent = "▼";
+        document.getElementById('admin-edit-nome').focus();
+    }
+
     function guardarDadosAdmin() {
         const novoUser = document.getElementById('admin-edit-user').value.trim();
         const novaPass = document.getElementById('admin-edit-pass').value.trim();
-        const novoGrupo = document.getElementById('admin-edit-grupo').value;
         const novoNome = document.getElementById('admin-edit-nome').value.trim();
-        const novaMat = document.getElementById('admin-edit-mat').value.trim();
         const novoContacto = document.getElementById('admin-edit-contacto').value.trim();
         const novoPosto = document.getElementById('admin-edit-posto').value;
 
@@ -2111,11 +2436,13 @@
                 ...appData.users[idx],
                 user: novoUser,
                 pass: novaPass,
-                grupo: novoGrupo,
                 nome: novoNome,
-                mat: novaMat,
+                mat: "",
+                grupo: null,
                 contacto: novoContacto,
-                posto: novoPosto
+                posto: novoPosto,
+                role: "admin",
+                mustChangePassword: false
             };
             if (currentUser.role === 'admin' || currentUser.user === antigoUser) {
                 currentUser = appData.users[idx];
@@ -2130,6 +2457,7 @@
     }
 
     function alterarGrupoNaLista(idx, novoGrupo) {
+        if (appData.users[idx].role === 'admin') return;
         appData.users[idx].grupo = novoGrupo;
         if (currentUser.user === appData.users[idx].user) {
             currentUser.grupo = novoGrupo;
@@ -2137,6 +2465,44 @@
         }
         salvarBD();
         renderizarAdmin();
+    }
+
+    function editarUtilizadorNaLista(idx) {
+        const u = appData.users[idx];
+        if (!u || u.role === 'admin') return;
+        document.getElementById('edit-u-original-user').value = u.user;
+        document.getElementById('new-u-user').value = u.user;
+        document.getElementById('new-u-pass').value = u.pass;
+        document.getElementById('new-u-grupo').value = u.grupo || "A";
+        document.getElementById('new-u-nome').value = u.nome || "";
+        document.getElementById('new-u-mat').value = u.mat || "";
+        document.getElementById('new-u-contacto').value = u.contacto || "";
+        if (u.posto) document.getElementById('new-u-posto').value = u.posto;
+        document.getElementById('new-u-nome').focus();
+    }
+
+    function limparFormUtilizador() {
+        document.getElementById('edit-u-original-user').value = "";
+        document.getElementById('new-u-user').value = "";
+        document.getElementById('new-u-pass').value = SENHA_PADRAO;
+        document.getElementById('new-u-grupo').value = "E";
+        document.getElementById('new-u-nome').value = "";
+        document.getElementById('new-u-mat').value = "";
+        document.getElementById('new-u-contacto').value = "";
+        document.getElementById('new-u-posto').value = appData.postos[0] || "";
+    }
+
+    function reporSenhaPadrao(idx) {
+        const u = appData.users[idx];
+        if (!u || u.role === 'admin') return;
+        const confirmar = confirm(`Quer mesmo repor a senha padrão (${SENHA_PADRAO}) do utilizador ${u.user} (${u.nome})?`);
+        if (!confirmar) return;
+
+        u.pass = SENHA_PADRAO;
+        u.mustChangePassword = true;
+        salvarBD();
+        renderizarAdmin();
+        alert(`Senha padrão (${SENHA_PADRAO}) reposta para o utilizador ${u.user}.`);
     }
 
     function guardarNomeEsquadra() {
@@ -2149,38 +2515,66 @@
         }
     }
 
-    function criarUtilizador() {
+    function criarOuAtualizarUtilizador() {
+        const originalUser = document.getElementById('edit-u-original-user').value.trim();
         const user = document.getElementById('new-u-user').value.trim();
-        const pass = document.getElementById('new-u-pass').value.trim();
+        const pass = document.getElementById('new-u-pass').value.trim() || SENHA_PADRAO;
         const grupo = document.getElementById('new-u-grupo').value;
         const nome = document.getElementById('new-u-nome').value.trim();
         const mat = document.getElementById('new-u-mat').value.trim();
         const contacto = document.getElementById('new-u-contacto').value.trim();
         const posto = document.getElementById('new-u-posto').value;
 
-        if (!user || !pass || !nome || !mat) {
-            alert("Preenche utilizador, palavra-passe, primeiro e último nome e matrícula.");
+        if (!user || !nome || !mat) {
+            alert("Preenche utilizador, primeiro e último nome e matrícula.");
             return;
         }
 
-        const existente = appData.users.find(x => x.user === user);
-        if (existente) {
-            existente.pass = pass;
-            existente.grupo = grupo;
-            existente.nome = nome;
-            existente.mat = mat;
-            existente.contacto = contacto;
-            existente.posto = posto;
-        } else {
-            appData.users.push({ user, pass, grupo, nome, mat, contacto, posto, role: "user" });
+        const existenteIdx = originalUser
+            ? appData.users.findIndex(x => x.user === originalUser)
+            : appData.users.findIndex(x => x.user === user);
+
+        if (existenteIdx !== -1 && appData.users[existenteIdx].role === 'admin') {
+            alert("A conta de Administrador é gerida na secção própria.");
+            return;
         }
 
-        ['new-u-user', 'new-u-pass', 'new-u-nome', 'new-u-mat', 'new-u-contacto'].forEach(id => document.getElementById(id).value = "");
+        if (existenteIdx !== -1) {
+            const senhaAnterior = appData.users[existenteIdx].pass;
+            const senhaAlterada = pass !== senhaAnterior;
+            appData.users[existenteIdx] = {
+                ...appData.users[existenteIdx],
+                user,
+                pass,
+                grupo,
+                nome,
+                mat,
+                contacto,
+                posto,
+                role: "user",
+                mustChangePassword: senhaAlterada ? (pass === SENHA_PADRAO) : appData.users[existenteIdx].mustChangePassword
+            };
+        } else {
+            appData.users.push({
+                user,
+                pass,
+                grupo,
+                nome,
+                mat,
+                contacto,
+                posto,
+                role: "user",
+                mustChangePassword: pass === SENHA_PADRAO
+            });
+        }
+
+        limparFormUtilizador();
         salvarBD();
         renderizarAdmin();
     }
 
     function removerUtilizador(idx) {
+        if (appData.users[idx] && appData.users[idx].role === 'admin') return;
         appData.users.splice(idx, 1);
         salvarBD();
         renderizarAdmin();
