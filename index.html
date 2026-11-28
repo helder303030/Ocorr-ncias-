@@ -63,26 +63,27 @@
             flex-wrap: wrap;
         }
 
+        /* Barra de ferramentas sem sobreposições */
         nav {
             display: flex;
+            flex-wrap: wrap;
             background: #1e293b;
             padding: 6px;
             gap: 6px;
-            overflow-x: auto;
         }
         nav button {
-            flex: 1;
-            min-width: 96px;
+            flex: 1 1 auto;
+            min-width: 104px;
             background: transparent;
             color: #cbd5e1;
             border: none;
-            padding: 10px 8px;
-            font-size: 0.83rem;
+            padding: 9px 10px;
+            font-size: 0.82rem;
             font-weight: 600;
             border-radius: 8px;
             cursor: pointer;
             transition: 0.15s;
-            white-space: nowrap;
+            text-align: center;
         }
         nav button.active { background: var(--accent); color: white; }
 
@@ -337,6 +338,7 @@
         }
         .badge-sub { background: #e0e7ff; color: #3730a3; }
         .badge-group { background: #e2e8f0; color: #0f172a; }
+        .badge-hier { background: #fef3c7; color: #92400e; }
 
         .history-box {
             background: #fffbeb;
@@ -429,14 +431,15 @@
     </header>
 
     <nav>
-        <button id="nav-resumo" class="active" onclick="mudarAba('resumo')">📊 Turnos & Gráfico</button>
+        <button id="nav-ocorrencias" class="active" onclick="mudarAba('ocorrencias')">📋 Ocorrências</button>
+        <button id="nav-grafico" onclick="mudarAba('grafico')">📈 Gráfico</button>
         <button id="nav-grupos" onclick="mudarAba('grupos')">👥 Grupos</button>
         <button id="nav-contactos" onclick="mudarAba('contactos')">📞 Contactos Úteis</button>
         <button id="nav-admin" class="hidden" onclick="mudarAba('admin')">⚙️ Administração</button>
     </nav>
 
     <div class="container">
-        <!-- MOTOR DE BUSCA (APENAS NA PÁGINA INICIAL) -->
+        <!-- MOTOR DE BUSCA (APENAS NA PÁGINA INICIAL / OCORRÊNCIAS) -->
         <div id="top-search-wrapper" class="top-search-card">
             <label for="motor-busca-input">🔎 Motor de Busca (Agente por nome/matrícula, Pessoa por nome/n.º documento ou Morada)</label>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -452,14 +455,14 @@
             <div id="motor-busca-resultados" class="search-results-box hidden"></div>
         </div>
 
-        <!-- BOTÃO NOVA OCORRÊNCIA NO ECRÃ PRINCIPAL -->
+        <!-- BOTÃO NOVA OCORRÊNCIA (APENAS NA PÁGINA PRINCIPAL / OCORRÊNCIAS) -->
         <div id="hero-bar" class="hero-actions">
             <button type="button" class="btn-nova-destaque" onclick="abrirNovaOcorrencia()">➕ Nova Ocorrência</button>
             <div id="feedback-global" style="flex:1; min-width:220px;"></div>
         </div>
 
-        <!-- ABA 1: TURNOS DO DIA & GRÁFICO -->
-        <div id="tab-resumo">
+        <!-- ABA 1: OCORRÊNCIAS (DIA E TURNOS) -->
+        <div id="tab-ocorrencias">
             <div class="card">
                 <h2>🕒 Ocorrências do Dia por Turno (24H)</h2>
                 <div class="day-toolbar">
@@ -474,21 +477,24 @@
 
                 <div id="turnos-container"></div>
             </div>
+        </div>
 
+        <!-- ABA 2: GRÁFICO -->
+        <div id="tab-grafico" class="hidden">
             <div class="card">
-                <h2>📈 Gráfico por Tipificação (Recuo a partir do dia atual)</h2>
+                <h2>📈 Gráfico por Tipificação e Intervalo de Datas</h2>
                 <div class="grid-2" style="margin-bottom:10px;">
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Período Rápido (para trás a partir de hoje)</label>
+                        <label>Período Rápido (recuo a partir de hoje)</label>
                         <select id="graf-periodo" onchange="aplicarAtalhoGrafico()">
-                            <option value="1d" selected>Hoje</option>
+                            <option value="personalizado" selected>Calendário (De / Até)</option>
+                            <option value="1d">Hoje</option>
                             <option value="7d">7 dias</option>
                             <option value="30d">30 dias</option>
                             <option value="3m">3 meses</option>
                             <option value="6m">6 meses</option>
                             <option value="9m">9 meses</option>
                             <option value="1y">1 ano</option>
-                            <option value="personalizado">Calendário (De / Até)</option>
                         </select>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
@@ -504,13 +510,13 @@
                     </div>
                 </div>
 
-                <div id="graf-calendario-box" class="grid-2 hidden" style="margin-bottom:10px;">
+                <div id="graf-calendario-box" class="grid-2" style="margin-bottom:10px;">
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Data Inicial (Calendário)</label>
+                        <label>De (Data Inicial)</label>
                         <input type="date" id="graf-data-inicio" onchange="renderizarGrafico()">
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Data Final (Calendário)</label>
+                        <label>Até (Data Final)</label>
                         <input type="date" id="graf-data-fim" onchange="renderizarGrafico()">
                     </div>
                 </div>
@@ -524,8 +530,16 @@
             </div>
         </div>
 
-        <!-- ABA 2: GRUPOS -->
+        <!-- ABA 3: GRUPOS (HIERARQUIA SEM GRUPO NO TOPO + GRUPOS A-E ABAIXO) -->
         <div id="tab-grupos" class="hidden">
+            <div class="card">
+                <h2>🎖️ Comando / Hierarquia / Escriturário (Sem Grupo)</h2>
+                <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+                    Elementos sem grupo atribuído, apresentados por ordem de hierarquia acima dos grupos.
+                </p>
+                <div id="grupos-hierarquia-lista"></div>
+            </div>
+
             <div class="card">
                 <h2>👥 Grupos de Trabalho (A–E)</h2>
                 <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
@@ -536,7 +550,7 @@
             </div>
         </div>
 
-        <!-- ABA 3: NOVA / RETIFICAR OCORRÊNCIA -->
+        <!-- ABA 4: NOVA / RETIFICAR OCORRÊNCIA -->
         <div id="tab-nova" class="hidden">
             <div class="card">
                 <h2 id="form-title">➕ Nova Ocorrência</h2>
@@ -664,7 +678,7 @@
             </div>
         </div>
 
-        <!-- ABA 4: CONTACTOS ÚTEIS -->
+        <!-- ABA 5: CONTACTOS ÚTEIS -->
         <div id="tab-contactos" class="hidden">
             <div class="card">
                 <h2>📞 Contactos Úteis de Serviço</h2>
@@ -690,7 +704,7 @@
             </div>
         </div>
 
-        <!-- ABA 5: ADMINISTRAÇÃO (SÓ ADMIN) -->
+        <!-- ABA 6: ADMINISTRAÇÃO (SÓ ADMIN) -->
         <div id="tab-admin" class="hidden">
             <div class="card">
                 <h2>🔐 Alterar Dados da Conta Administrador</h2>
@@ -733,6 +747,47 @@
                     <select id="admin-edit-posto"></select>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="guardarDadosAdmin()">Guardar Dados do Administrador</button>
+            </div>
+
+            <div class="card">
+                <h2>🎖️ Elementos Fora de Grupo (Hierarquia / Comando / Escriturário)</h2>
+                <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+                    Adiciona, edita, remove e define a ordem de hierarquia dos elementos sem grupo (aparecem no topo do separador Grupos, acima dos grupos A–E).
+                </p>
+                <input type="hidden" id="edit-hier-id" value="">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Posto *</label>
+                        <select id="hier-posto"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cargo *</label>
+                        <input type="text" id="hier-cargo" placeholder="Ex: Comandante da divisão / Escriturário">
+                    </div>
+                    <div class="form-group">
+                        <label>Função *</label>
+                        <input type="text" id="hier-funcao" placeholder="Ex: Comando / Operações / Secretaria">
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Nome *</label>
+                        <input type="text" id="hier-nome" placeholder="Nome do elemento">
+                    </div>
+                    <div class="form-group">
+                        <label>Matrícula</label>
+                        <input type="text" id="hier-mat" placeholder="Matrícula">
+                    </div>
+                    <div class="form-group">
+                        <label>Contacto</label>
+                        <input type="tel" id="hier-contacto" placeholder="Telefone / Telemóvel">
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <button type="button" class="btn btn-primary" onclick="guardarElementoHierarquia()">Guardar Elemento sem Grupo</button>
+                    <button type="button" class="btn btn-secondary" onclick="limparFormHierarquia()">Limpar</button>
+                </div>
+                <div id="admin-hierarquia-lista"></div>
             </div>
 
             <div class="card">
@@ -795,7 +850,7 @@
             <div class="card">
                 <h2>🎖️ Postos Policiais (Editar / Acrescentar)</h2>
                 <div style="display:flex; gap:8px; margin-bottom:8px;">
-                    <input type="text" id="novo-posto" placeholder="Ex: Subcomissário">
+                    <input type="text" id="novo-posto" placeholder="Ex: Superintendente">
                     <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoSimples('postos', 'novo-posto')">Adicionar</button>
                 </div>
                 <div id="lista-postos"></div>
@@ -861,8 +916,16 @@
         users: [
             { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "000000", contacto: "", posto: "Chefe Principal", grupo: "A", role: "admin" }
         ],
+        hierarquiaSemGrupo: [
+            { id: "H-1", posto: "Superintendente", cargo: "Comandante da divisão", funcao: "Comando de Divisão", nome: "", mat: "", contacto: "" },
+            { id: "H-2", posto: "Intendente", cargo: "Segundo comandante", funcao: "Segunda Comando", nome: "", mat: "", contacto: "" },
+            { id: "H-3", posto: "Comissário", cargo: "Comandante das operações", funcao: "Operações", nome: "", mat: "", contacto: "" },
+            { id: "H-4", posto: "Comissário", cargo: "Comandante da esquadra", funcao: "Comando de Esquadra", nome: "", mat: "", contacto: "" },
+            { id: "H-5", posto: "Subcomissário", cargo: "Subcomandante da esquadra", funcao: "Subcomando de Esquadra", nome: "", mat: "", contacto: "" },
+            { id: "H-6", posto: "Agente Principal", cargo: "Escriturário", funcao: "Secretaria / Expediente", nome: "", mat: "", contacto: "" }
+        ],
         postos: [
-            "Agente", "Agente Principal", "Agente Coordenador", "Chefe", "Chefe Principal", "Comissário", "Subcomissário"
+            "Agente", "Agente Principal", "Agente Coordenador", "Chefe", "Chefe Principal", "Subcomissário", "Comissário", "Intendente", "Superintendente"
         ],
         tiposOcorrencia: ["Furto", "Roubo", "Abertura de Porta", "Violência Doméstica", "Acidente de Viação", "Desordem / Ruído", "Outro"],
         subtiposPorTipo: {
@@ -883,7 +946,11 @@
         ocorrencias: []
     };
 
-    let appData = JSON.parse(localStorage.getItem("sentinela_db_v2")) || JSON.parse(localStorage.getItem("sentinela_db_v1")) || DEFAULT_DATA;
+    let appData = JSON.parse(localStorage.getItem("sentinela_db_v3")) || JSON.parse(localStorage.getItem("sentinela_db_v2")) || DEFAULT_DATA;
+    if (!Array.isArray(appData.hierarquiaSemGrupo)) {
+        appData.hierarquiaSemGrupo = DEFAULT_DATA.hierarquiaSemGrupo;
+    }
+
     let currentUser = null;
     let tipoDestacado = null;
     let diaSelecionadoISO = dataISOHoje();
@@ -891,7 +958,7 @@
     let grupoSelecionadoDetalhe = null;
 
     function salvarBD() {
-        localStorage.setItem("sentinela_db_v2", JSON.stringify(appData));
+        localStorage.setItem("sentinela_db_v3", JSON.stringify(appData));
     }
 
     function dataISOHoje() {
@@ -967,12 +1034,12 @@
         document.getElementById('graf-data-fim').value = dataISOHoje();
 
         preencherListasGerais();
-        mudarAba('resumo');
+        mudarAba('ocorrencias');
         if (currentUser.role === 'admin') renderizarAdmin();
     }
 
     function mudarAba(aba) {
-        ['resumo', 'grupos', 'nova', 'contactos', 'admin'].forEach(t => {
+        ['ocorrencias', 'grafico', 'grupos', 'nova', 'contactos', 'admin'].forEach(t => {
             document.getElementById(`tab-${t}`).classList.add('hidden');
             if (document.getElementById(`nav-${t}`)) {
                 document.getElementById(`nav-${t}`).classList.remove('active');
@@ -983,14 +1050,13 @@
             document.getElementById(`nav-${aba}`).classList.add('active');
         }
 
-        // Motor de busca apenas na página inicial (resumo)
-        document.getElementById('top-search-wrapper').classList.toggle('hidden', aba !== 'resumo');
-        document.getElementById('hero-bar').classList.toggle('hidden', aba === 'nova');
+        // Motor de busca e botão Nova Ocorrência apenas na página principal (ocorrencias)
+        const isMainPage = (aba === 'ocorrencias');
+        document.getElementById('top-search-wrapper').classList.toggle('hidden', !isMainPage);
+        document.getElementById('hero-bar').classList.toggle('hidden', !isMainPage);
 
-        if (aba === 'resumo') {
-            renderizarTurnosDia();
-            aplicarAtalhoGrafico();
-        }
+        if (aba === 'ocorrencias') renderizarTurnosDia();
+        if (aba === 'grafico') renderizarGrafico();
         if (aba === 'grupos') renderizarGrupos();
         if (aba === 'contactos') renderizarContactosUteis();
         if (aba === 'admin' && currentUser.role === 'admin') renderizarAdmin();
@@ -1005,6 +1071,7 @@
         const postosOpts = appData.postos.map(p => `<option value="${p}">${p}</option>`).join('');
         document.getElementById('new-u-posto').innerHTML = postosOpts;
         document.getElementById('admin-edit-posto').innerHTML = postosOpts;
+        document.getElementById('hier-posto').innerHTML = postosOpts;
         document.getElementById('occ-agente-posto').innerHTML = postosOpts;
         document.getElementById('occ-testemunha-posto').innerHTML = postosOpts;
 
@@ -1062,7 +1129,7 @@
 
     function cancelarEdicao() {
         prepararNovoFormulario();
-        mudarAba('resumo');
+        mudarAba('ocorrencias');
     }
 
     // --- MOTOR DE BUSCA ---
@@ -1127,7 +1194,7 @@
         diaSelecionadoISO = iso;
         document.getElementById('dia-selecionado-input').value = iso;
         occExpandidas[id] = true;
-        mudarAba('resumo');
+        mudarAba('ocorrencias');
         setTimeout(() => {
             const el = document.getElementById(`occ-rect-${id}`);
             if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1273,7 +1340,7 @@
         }).join('');
     }
 
-    // --- GRÁFICO POR TIPIFICAÇÃO (RECUO AUTOMÁTICO A PARTIR DO DIA ATUAL) ---
+    // --- GRÁFICO POR TIPIFICAÇÃO E CALENDÁRIO DE X A X ---
     function aplicarAtalhoGrafico() {
         const p = document.getElementById('graf-periodo').value;
         const calBox = document.getElementById('graf-calendario-box');
@@ -1309,7 +1376,7 @@
         const grupo = document.getElementById('graf-grupo').value;
 
         document.getElementById('graf-resumo-janela').textContent =
-            `Intervalo analisado: ${dataIni || 'início'} até ${dataFim || dataISOHoje()}`;
+            `Intervalo selecionado: De ${dataIni || 'início'} até ${dataFim || 'hoje'}`;
 
         const filtradas = appData.ocorrencias.filter(o => {
             if (grupo && (o.grupo || 'A') !== grupo) return false;
@@ -1335,7 +1402,7 @@
             ctx.beginPath();
             ctx.arc(105, 105, 84, 0, Math.PI * 2);
             ctx.fill();
-            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no período selecionado.</p>`;
+            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no intervalo selecionado.</p>`;
             return;
         }
 
@@ -1380,8 +1447,34 @@
         renderizarGrafico();
     }
 
-    // --- SEPARADOR GRUPOS ---
+    // --- SEPARADOR GRUPOS (HIERARQUIA SEM GRUPO NO TOPO + GRUPOS A-E ABAIXO) ---
     function renderizarGrupos() {
+        const hierEl = document.getElementById('grupos-hierarquia-lista');
+        const listaHier = appData.hierarquiaSemGrupo || [];
+
+        if (!listaHier.length) {
+            hierEl.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Sem elementos na hierarquia sem grupo.</p>`;
+        } else {
+            hierEl.innerHTML = listaHier.map((item, idx) => `
+                <div class="contact-row">
+                    <div>
+                        <div>
+                            <span class="badge badge-hier">#${idx + 1} • Sem Grupo</span>
+                            <strong>${item.cargo || 'Cargo'}</strong>
+                            ${item.posto ? ` • <span style="font-weight:600; color:#334155;">${item.posto}</span>` : ''}
+                        </div>
+                        <div style="font-size:0.82rem; color:#334155; margin-top:4px;">
+                            ${item.funcao ? `Função: <strong>${item.funcao}</strong> • ` : ''}
+                            Nome: <strong>${item.nome || '-'}</strong> • Matrícula: <strong>${item.mat || '-'}</strong>
+                        </div>
+                    </div>
+                    <div style="font-size:0.85rem;">
+                        ${item.contacto ? `<a href="tel:${item.contacto.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${(item.nome || item.cargo || 'Elemento').replace(/'/g, "\\'")}', '${item.contacto}')">📞 ${item.contacto}</a>` : '<span style="color:var(--muted);">Sem contacto</span>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+
         const resumoEl = document.getElementById('grupos-lista-resumo');
         resumoEl.innerHTML = GRUPOS.map(g => {
             const elementos = appData.users.filter(u => (u.grupo || 'A') === g);
@@ -1686,7 +1779,7 @@
 
         salvarBD();
         prepararNovoFormulario();
-        mudarAba('resumo');
+        mudarAba('ocorrencias');
         document.getElementById('feedback-global').innerHTML = `
             <div class="alert-box alert-success" style="margin-bottom:0;">
                 ✅ A ocorrência foi gravada com sucesso.
@@ -1749,7 +1842,7 @@
         delete occExpandidas[editId];
         salvarBD();
         prepararNovoFormulario();
-        mudarAba('resumo');
+        mudarAba('ocorrencias');
         document.getElementById('feedback-global').innerHTML = `
             <div class="alert-box alert-success" style="margin-bottom:0;">
                 🗑️ A ocorrência foi eliminada com sucesso.
@@ -1827,6 +1920,81 @@
         document.getElementById('contact-numero').value = "";
     }
 
+    // --- HIERARQUIA / ELEMENTOS SEM GRUPO ---
+    function limparFormHierarquia() {
+        document.getElementById('edit-hier-id').value = "";
+        document.getElementById('hier-posto').value = appData.postos[0] || "";
+        document.getElementById('hier-cargo').value = "";
+        document.getElementById('hier-funcao').value = "";
+        document.getElementById('hier-nome').value = "";
+        document.getElementById('hier-mat').value = "";
+        document.getElementById('hier-contacto').value = "";
+    }
+
+    function guardarElementoHierarquia() {
+        if (currentUser.role !== 'admin') return;
+        const editId = document.getElementById('edit-hier-id').value;
+        const posto = document.getElementById('hier-posto').value;
+        const cargo = document.getElementById('hier-cargo').value.trim();
+        const funcao = document.getElementById('hier-funcao').value.trim();
+        const nome = document.getElementById('hier-nome').value.trim();
+        const mat = document.getElementById('hier-mat').value.trim();
+        const contacto = document.getElementById('hier-contacto').value.trim();
+
+        if (!cargo && !funcao && !nome) {
+            alert("Preenche pelo menos o cargo, a função ou o nome.");
+            return;
+        }
+
+        if (editId) {
+            const idx = appData.hierarquiaSemGrupo.findIndex(x => x.id === editId);
+            if (idx !== -1) {
+                appData.hierarquiaSemGrupo[idx] = { id: editId, posto, cargo, funcao, nome, mat, contacto };
+            }
+        } else {
+            appData.hierarquiaSemGrupo.push({
+                id: "H-" + Date.now(),
+                posto,
+                cargo,
+                funcao,
+                nome,
+                mat,
+                contacto
+            });
+        }
+
+        salvarBD();
+        limparFormHierarquia();
+        renderizarAdmin();
+    }
+
+    function editarElementoHierarquia(id) {
+        const item = appData.hierarquiaSemGrupo.find(x => x.id === id);
+        if (!item) return;
+        document.getElementById('edit-hier-id').value = item.id;
+        if (item.posto) document.getElementById('hier-posto').value = item.posto;
+        document.getElementById('hier-cargo').value = item.cargo || "";
+        document.getElementById('hier-funcao').value = item.funcao || "";
+        document.getElementById('hier-nome').value = item.nome || "";
+        document.getElementById('hier-mat').value = item.mat || "";
+        document.getElementById('hier-contacto').value = item.contacto || "";
+    }
+
+    function moverHierarquia(idx, direcao) {
+        const novoIdx = idx + direcao;
+        if (novoIdx < 0 || novoIdx >= appData.hierarquiaSemGrupo.length) return;
+        const arr = appData.hierarquiaSemGrupo;
+        [arr[idx], arr[novoIdx]] = [arr[novoIdx], arr[idx]];
+        salvarBD();
+        renderizarAdmin();
+    }
+
+    function removerElementoHierarquia(idx) {
+        appData.hierarquiaSemGrupo.splice(idx, 1);
+        salvarBD();
+        renderizarAdmin();
+    }
+
     // --- ADMINISTRAÇÃO ---
     function renderizarAdmin() {
         const adminObj = appData.users.find(u => u.role === 'admin') || currentUser;
@@ -1837,6 +2005,27 @@
         document.getElementById('admin-edit-mat').value = adminObj.mat || "";
         document.getElementById('admin-edit-contacto').value = adminObj.contacto || "";
         if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
+
+        document.getElementById('admin-hierarquia-lista').innerHTML = (appData.hierarquiaSemGrupo || []).map((item, idx) => `
+            <div class="contact-row">
+                <div>
+                    <div>
+                        <span class="badge badge-hier">#${idx + 1}</span>
+                        <strong>${item.cargo || 'Sem cargo'}</strong>
+                        ${item.posto ? ` • ${item.posto}` : ''}
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--muted);">
+                        Função: ${item.funcao || '-'} • Nome: ${item.nome || '-'} • Matrícula: ${item.mat || '-'} • Contacto: ${item.contacto || '-'}
+                    </div>
+                </div>
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverHierarquia(${idx}, -1)">↑</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverHierarquia(${idx}, 1)">↓</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="editarElementoHierarquia('${item.id}')">Editar</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removerElementoHierarquia(${idx})">Apagar</button>
+                </div>
+            </div>
+        `).join('');
 
         document.getElementById('admin-nome-esquadra').value = appData.esquadra;
 
