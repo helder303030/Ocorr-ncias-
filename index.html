@@ -208,6 +208,7 @@
             font-size: 0.9rem;
             cursor: pointer;
             transition: 0.15s;
+            text-decoration: none;
         }
         .btn-primary { background: var(--accent); color: white; width: 100%; }
         .btn-primary:hover { background: var(--accent-hover); }
@@ -219,6 +220,8 @@
         .btn-warning:hover { background: #b45309; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-danger:hover { background: #b91c1c; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #15803d; }
         .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
 
         .day-toolbar {
@@ -381,6 +384,7 @@
         }
         .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
         .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
 
         .contact-row {
             display: flex;
@@ -394,12 +398,19 @@
             gap: 8px;
             flex-wrap: wrap;
         }
-        .phone-link {
+        .phone-btn {
             font-weight: 700;
             color: var(--accent);
-            text-decoration: none;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
             font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
+        .phone-btn:hover { text-decoration: underline; }
 
         .group-card-box {
             border: 1px solid #cbd5e1;
@@ -411,11 +422,59 @@
         }
         .group-card-box:hover { background: #eff6ff; }
 
+        /* Modal interno profissional (sem caixas do navegador com URL) */
+        .app-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 999;
+        }
+        .app-modal-card {
+            background: #ffffff;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 420px;
+            padding: 18px;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.32);
+            border: 1px solid #cbd5e1;
+        }
+        .app-modal-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        .app-modal-body {
+            font-size: 0.88rem;
+            color: #334155;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+        .app-modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
         #login-screen, #force-password-screen { max-width: 420px; margin: 48px auto; padding: 0 16px; }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
+
+<!-- MODAL INTERNO DO SISTEMA -->
+<div id="app-modal-backdrop" class="app-modal-backdrop hidden" onclick="fecharModalInterno(false)">
+    <div class="app-modal-card" onclick="event.stopPropagation()">
+        <div id="app-modal-title" class="app-modal-title">Sentinela</div>
+        <div id="app-modal-body" class="app-modal-body"></div>
+        <div id="app-modal-actions" class="app-modal-actions"></div>
+    </div>
+</div>
 
 <!-- LOGIN -->
 <div id="login-screen">
@@ -525,7 +584,7 @@
         <!-- ABA 2: GRÁFICO -->
         <div id="tab-grafico" class="hidden">
             <div class="card">
-                <h2>📈 Gráfico por Tipificação e Intervalo de Datas</h2>
+                <h2>📈 Gráfico por Tipificação e Filtros</h2>
                 <div class="grid-2" style="margin-bottom:10px;">
                     <div class="form-group" style="margin-bottom:0;">
                         <label>Período Rápido (recuo a partir de hoje)</label>
@@ -541,7 +600,7 @@
                         </select>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Filtrar Grupo (Opcional)</label>
+                        <label>Filtrar Grupo</label>
                         <select id="graf-grupo" onchange="renderizarGrafico()">
                             <option value="">Todos os grupos (A–E)</option>
                             <option value="A">Grupo A</option>
@@ -550,6 +609,17 @@
                             <option value="D">Grupo D</option>
                             <option value="E">Grupo E</option>
                         </select>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Filtrar Tipo</label>
+                        <select id="graf-tipo" onchange="atualizarSubtiposGrafico(); renderizarGrafico();"></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Filtrar Subtipo</label>
+                        <select id="graf-subtipo" onchange="renderizarGrafico()"></select>
                     </div>
                 </div>
 
@@ -797,6 +867,8 @@
 
         <!-- ABA 6: ADMINISTRAÇÃO (SÓ ADMIN, COM SECÇÕES EXPANSÍVEIS/RECOLHÍVEIS) -->
         <div id="tab-admin" class="hidden">
+            <div id="admin-feedback-msg"></div>
+
             <!-- 1. DADOS ADMIN -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-conta')">
@@ -1110,9 +1182,75 @@
     let diaSelecionadoISO = dataISOHoje();
     let occExpandidas = {};
     let grupoSelecionadoDetalhe = null;
+    let _modalOnCancel = null;
 
     function salvarBD() {
         localStorage.setItem("sentinela_db_v4", JSON.stringify(appData));
+    }
+
+    // --- MODAL INTERNO SEM CAIXAS DO NAVEGADOR COM URL ---
+    function abrirAvisoInterno(titulo, mensagem, onOk = null) {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        document.getElementById('app-modal-title').textContent = titulo;
+        document.getElementById('app-modal-body').innerHTML = mensagem;
+        _modalOnCancel = onOk;
+
+        const actions = document.getElementById('app-modal-actions');
+        actions.innerHTML = `<button type="button" class="btn btn-primary btn-sm" style="width:auto;" id="modal-btn-ok">OK</button>`;
+        document.getElementById('modal-btn-ok').onclick = () => {
+            fecharModalInterno(false);
+            if (typeof onOk === 'function') onOk();
+        };
+        backdrop.classList.remove('hidden');
+    }
+
+    function abrirConfirmacaoInterna(titulo, mensagem, onConfirm, onCancel = null, textoConfirmar = "Confirmar", classeConfirmar = "btn-primary") {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        document.getElementById('app-modal-title').textContent = titulo;
+        document.getElementById('app-modal-body').innerHTML = mensagem;
+        _modalOnCancel = onCancel;
+
+        const actions = document.getElementById('app-modal-actions');
+        actions.innerHTML = `
+            <button type="button" class="btn btn-secondary btn-sm" id="modal-btn-cancelar">Cancelar</button>
+            <button type="button" class="btn ${classeConfirmar} btn-sm" id="modal-btn-confirmar">${textoConfirmar}</button>
+        `;
+        document.getElementById('modal-btn-cancelar').onclick = () => {
+            fecharModalInterno(false);
+            if (typeof onCancel === 'function') onCancel();
+        };
+        document.getElementById('modal-btn-confirmar').onclick = () => {
+            fecharModalInterno(true);
+            if (typeof onConfirm === 'function') onConfirm();
+        };
+        backdrop.classList.remove('hidden');
+    }
+
+    function fecharModalInterno(confirmed = false) {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        backdrop.classList.add('hidden');
+        if (!confirmed && typeof _modalOnCancel === 'function') {
+            const cb = _modalOnCancel;
+            _modalOnCancel = null;
+            cb();
+        } else {
+            _modalOnCancel = null;
+        }
+    }
+
+    function pedirLigacaoInterna(nome, numero) {
+        const limpo = (numero || "").replace(/\s+/g, '');
+        if (!limpo) return;
+        abrirConfirmacaoInterna(
+            "Chamada Telefónica",
+            `Pretende iniciar chamada para <strong>${nome}</strong> (${numero})?`,
+            () => {
+                window.location.href = `tel:${limpo}`;
+            },
+            null,
+            "Ligar",
+            "btn-success"
+        );
     }
 
     function dataISOHoje() {
@@ -1258,7 +1396,10 @@
         document.getElementById('hero-bar').classList.toggle('hidden', !isMainPage);
 
         if (aba === 'ocorrencias') renderizarTurnosDia();
-        if (aba === 'grafico') renderizarGrafico();
+        if (aba === 'grafico') {
+            atualizarSubtiposGrafico();
+            renderizarGrafico();
+        }
         if (aba === 'grupos') renderizarGrupos();
         if (aba === 'contactos') renderizarContactosUteis();
         if (aba === 'pessoal') renderizarAreaPessoal();
@@ -1282,7 +1423,33 @@
         document.getElementById('occ-tipo').innerHTML = appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
         document.getElementById('subtipo-tipo-alvo').innerHTML = appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
 
+        document.getElementById('graf-tipo').innerHTML =
+            `<option value="">Todos os tipos</option>` +
+            appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
+        atualizarSubtiposGrafico();
+
         preencherSubtiposForm();
+    }
+
+    function atualizarSubtiposGrafico() {
+        const tipoSel = document.getElementById('graf-tipo').value;
+        const subSel = document.getElementById('graf-subtipo');
+        const anterior = subSel.value;
+
+        let listaSubtipos = [];
+        if (tipoSel) {
+            listaSubtipos = appData.subtiposPorTipo[tipoSel] || [];
+        } else {
+            const setSubs = new Set();
+            appData.tiposOcorrencia.forEach(t => {
+                (appData.subtiposPorTipo[t] || []).forEach(s => setSubs.add(s));
+            });
+            listaSubtipos = Array.from(setSubs);
+        }
+
+        subSel.innerHTML =
+            `<option value="">Todos os subtipos</option>` +
+            listaSubtipos.map(s => `<option value="${s}" ${s === anterior ? 'selected' : ''}>${s}</option>`).join('');
     }
 
     function preencherSubtiposForm(selecionado = "") {
@@ -1586,12 +1753,16 @@
         const dataIni = document.getElementById('graf-data-inicio').value;
         const dataFim = document.getElementById('graf-data-fim').value;
         const grupo = document.getElementById('graf-grupo').value;
+        const tipoFiltro = document.getElementById('graf-tipo').value;
+        const subtipoFiltro = document.getElementById('graf-subtipo').value;
 
         document.getElementById('graf-resumo-janela').textContent =
-            `Intervalo selecionado: De ${dataIni || 'início'} até ${dataFim || 'hoje'}`;
+            `Intervalo: De ${dataIni || 'início'} até ${dataFim || 'hoje'} • Tipo: ${tipoFiltro || 'Todos'} • Subtipo: ${subtipoFiltro || 'Todos'}`;
 
         const filtradas = appData.ocorrencias.filter(o => {
             if (grupo && (o.grupo || 'A') !== grupo) return false;
+            if (tipoFiltro && o.tipo !== tipoFiltro) return false;
+            if (subtipoFiltro && (o.subtipo || '') !== subtipoFiltro) return false;
             const diaOcc = (o.dataHora || '').slice(0, 10);
             if (!diaOcc) return false;
             if (dataIni && diaOcc < dataIni) return false;
@@ -1614,21 +1785,24 @@
             ctx.beginPath();
             ctx.arc(105, 105, 84, 0, Math.PI * 2);
             ctx.fill();
-            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no intervalo selecionado.</p>`;
+            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências para os filtros selecionados.</p>`;
             return;
         }
 
         const contagem = {};
-        ocorrencias.forEach(o => contagem[o.tipo] = (contagem[o.tipo] || 0) + 1);
+        ocorrencias.forEach(o => {
+            const chave = o.subtipo ? `${o.tipo} — ${o.subtipo}` : o.tipo;
+            contagem[chave] = (contagem[chave] || 0) + 1;
+        });
         const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
         const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d'];
         let anguloInicial = -Math.PI / 2;
 
-        legend.innerHTML = ordenado.map(([tipo, qtd], i) => {
+        legend.innerHTML = ordenado.map(([rotulo, qtd], i) => {
             const cor = cores[i % cores.length];
             const pct = ((qtd / total) * 100).toFixed(1);
             const fatia = (qtd / total) * Math.PI * 2;
-            const ativo = tipoDestacado === tipo;
+            const ativo = tipoDestacado === rotulo;
 
             ctx.beginPath();
             ctx.moveTo(105, 105);
@@ -1639,8 +1813,8 @@
             anguloInicial += fatia;
 
             return `
-                <div class="legend-item ${ativo ? 'active' : ''}" onclick="toggleDestaqueTipo('${tipo.replace(/'/g, "\\'")}')">
-                    <span><span class="legend-color" style="background:${cor}"></span>${tipo}</span>
+                <div class="legend-item ${ativo ? 'active' : ''}" onclick="toggleDestaqueTipo('${rotulo.replace(/'/g, "\\'")}')">
+                    <span><span class="legend-color" style="background:${cor}"></span>${rotulo}</span>
                     <span><strong>${pct}%</strong> (${qtd})</span>
                 </div>
             `;
@@ -1680,7 +1854,7 @@
                     </div>
                 </div>
                 <div style="font-size:0.85rem;">
-                    ${item.contacto ? `<a href="tel:${item.contacto.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${(item.nome || item.cargo || 'Elemento').replace(/'/g, "\\'")}', '${item.contacto}')">📞 ${item.contacto}</a>` : '<span style="color:var(--muted);">Sem contacto</span>'}
+                    ${item.contacto ? `<button type="button" class="phone-btn" onclick="pedirLigacaoInterna('${(item.nome || item.cargo || 'Elemento').replace(/'/g, "\\'")}', '${item.contacto}')">📞 ${item.contacto}</button>` : '<span style="color:var(--muted);">Sem contacto</span>'}
                 </div>
             </div>
         `).join('');
@@ -1730,7 +1904,7 @@
                         <div style="font-size:0.82rem; color:#334155;">Matrícula: <strong>${el.mat || '-'}</strong></div>
                     </div>
                     <div style="font-size:0.85rem;">
-                        ${el.contacto ? `<a href="tel:${el.contacto.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${el.nome.replace(/'/g, "\\'")}', '${el.contacto}')">📞 ${el.contacto}</a>` : '<span style="color:var(--muted);">Sem contacto</span>'}
+                        ${el.contacto ? `<button type="button" class="phone-btn" onclick="pedirLigacaoInterna('${el.nome.replace(/'/g, "\\'")}', '${el.contacto}')">📞 ${el.contacto}</button>` : '<span style="color:var(--muted);">Sem contacto</span>'}
                     </div>
                 </div>
             `).join('');
@@ -1934,10 +2108,21 @@
         })).filter(p => p.nome !== "");
 
         if (pessoas.length === 0) {
-            const prosseguir = confirm("Deseja gravar a ocorrência sem adicionar interveniente?");
-            if (!prosseguir) return;
+            abrirConfirmacaoInterna(
+                "Registo de Ocorrência",
+                "Não foi adicionado qualquer interveniente. Pretende gravar a ocorrência mesmo assim?",
+                () => executarGravacaoOcorrencia(pessoas),
+                null,
+                "Gravar Ocorrência",
+                "btn-primary"
+            );
+            return;
         }
 
+        executarGravacaoOcorrencia(pessoas);
+    }
+
+    function executarGravacaoOcorrencia(pessoas) {
         const editId = document.getElementById('edit-occ-id').value;
         const extras = {};
         document.querySelectorAll('.campo-extra-input').forEach(inp => {
@@ -2010,7 +2195,10 @@
         if (!occ) return;
 
         if (!podeGerirOcorrencia(occ)) {
-            alert("Apenas o agente Autuante ou o Administrador podem alterar ou eliminar esta ocorrência.");
+            abrirAvisoInterno(
+                "Permissão Restrita",
+                "Apenas o agente Autuante ou o Administrador podem alterar ou eliminar esta ocorrência."
+            );
             return;
         }
 
@@ -2049,23 +2237,32 @@
         if (!occ) return;
 
         if (!podeGerirOcorrencia(occ)) {
-            alert("Apenas o agente Autuante ou o Administrador podem eliminar esta ocorrência.");
+            abrirAvisoInterno(
+                "Permissão Restrita",
+                "Apenas o agente Autuante ou o Administrador podem eliminar esta ocorrência."
+            );
             return;
         }
 
-        const confirmar = confirm("Tem a certeza de que pretende eliminar a totalidade desta ocorrência registada?");
-        if (!confirmar) return;
-
-        appData.ocorrencias = appData.ocorrencias.filter(o => o.id !== editId);
-        delete occExpandidas[editId];
-        salvarBD();
-        prepararNovoFormulario();
-        mudarAba('ocorrencias');
-        document.getElementById('feedback-global').innerHTML = `
-            <div class="alert-box alert-success" style="margin-bottom:0;">
-                🗑️ A ocorrência foi eliminada com sucesso.
-            </div>
-        `;
+        abrirConfirmacaoInterna(
+            "Eliminar Ocorrência",
+            "Tem a certeza de que pretende eliminar a totalidade desta ocorrência registada?",
+            () => {
+                appData.ocorrencias = appData.ocorrencias.filter(o => o.id !== editId);
+                delete occExpandidas[editId];
+                salvarBD();
+                prepararNovoFormulario();
+                mudarAba('ocorrencias');
+                document.getElementById('feedback-global').innerHTML = `
+                    <div class="alert-box alert-success" style="margin-bottom:0;">
+                        🗑️ A ocorrência foi eliminada com sucesso.
+                    </div>
+                `;
+            },
+            null,
+            "Eliminar",
+            "btn-danger"
+        );
     }
 
     // --- CONTACTOS ÚTEIS ---
@@ -2083,7 +2280,7 @@
             <div class="contact-row">
                 <div>
                     <div style="font-weight:700; font-size:0.92rem;">${c.nome}</div>
-                    <a href="tel:${c.numero.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${c.nome.replace(/'/g, "\\'")}', '${c.numero}')">📞 ${c.numero}</a>
+                    <button type="button" class="phone-btn" onclick="pedirLigacaoInterna('${c.nome.replace(/'/g, "\\'")}', '${c.numero}')">📞 ${c.numero}</button>
                 </div>
                 ${isAdmin ? `
                     <div style="display:flex; gap:6px;">
@@ -2095,17 +2292,13 @@
         `).join('');
     }
 
-    function confirmarLigacao(nome, numero) {
-        return confirm(`Deseja estabelecer ligação para ${nome} (${numero})?`);
-    }
-
     function guardarContactoUtil() {
         if (currentUser.role !== 'admin') return;
         const nome = document.getElementById('contact-nome').value.trim();
         const numero = document.getElementById('contact-numero').value.trim();
         const editIdx = document.getElementById('edit-contact-idx').value;
         if (!nome || !numero) {
-            alert("Preenche o nome e o número.");
+            abrirAvisoInterno("Campos Incompletos", "Preencha o nome do serviço e o número de telefone.");
             return;
         }
         if (editIdx !== "") {
@@ -2220,6 +2413,11 @@
         if (arrow) arrow.textContent = recolhido ? "▶" : "▼";
     }
 
+    function mostrarAvisoAdmin(texto, tipo = "success") {
+        const box = document.getElementById('admin-feedback-msg');
+        box.innerHTML = `<div class="alert-box alert-${tipo}">${texto}</div>`;
+    }
+
     // --- COMANDO / ESCRITURÁRIO / MIPP (ADMIN) ---
     function limparFormForaGrupo() {
         document.getElementById('edit-fora-id').value = "";
@@ -2243,7 +2441,7 @@
         const contacto = document.getElementById('fora-contacto').value.trim();
 
         if (!cargo && !funcao && !nome) {
-            alert("Preenche pelo menos o cargo, a função ou o nome.");
+            abrirAvisoInterno("Campos Incompletos", "Preencha pelo menos o cargo, a função ou o nome do elemento.");
             return;
         }
 
@@ -2263,6 +2461,7 @@
         salvarBD();
         limparFormForaGrupo();
         renderizarListaForaGrupoAdmin();
+        mostrarAvisoAdmin("✅ Elemento guardado com sucesso.");
     }
 
     function editarElementoForaGrupo(cat, id) {
@@ -2425,7 +2624,7 @@
         const novoPosto = document.getElementById('admin-edit-posto').value;
 
         if (!novoUser || !novaPass || !novoNome) {
-            alert("Preenche o utilizador, palavra-passe e nome do administrador.");
+            abrirAvisoInterno("Campos Obrigatórios", "Preencha o utilizador, palavra-passe e nome do administrador.");
             return;
         }
 
@@ -2453,7 +2652,7 @@
         salvarBD();
         atualizarBarraUtilizador();
         renderizarAdmin();
-        alert("Dados do administrador atualizados.");
+        mostrarAvisoAdmin("✅ Dados do administrador atualizados.");
     }
 
     function alterarGrupoNaLista(idx, novoGrupo) {
@@ -2495,14 +2694,20 @@
     function reporSenhaPadrao(idx) {
         const u = appData.users[idx];
         if (!u || u.role === 'admin') return;
-        const confirmar = confirm(`Quer mesmo repor a senha padrão (${SENHA_PADRAO}) do utilizador ${u.user} (${u.nome})?`);
-        if (!confirmar) return;
-
-        u.pass = SENHA_PADRAO;
-        u.mustChangePassword = true;
-        salvarBD();
-        renderizarAdmin();
-        alert(`Senha padrão (${SENHA_PADRAO}) reposta para o utilizador ${u.user}.`);
+        abrirConfirmacaoInterna(
+            "Reposição de Senha",
+            `Quer mesmo repor a senha padrão (<strong>${SENHA_PADRAO}</strong>) do utilizador <strong>${u.user}</strong> (${u.nome})?`,
+            () => {
+                u.pass = SENHA_PADRAO;
+                u.mustChangePassword = true;
+                salvarBD();
+                renderizarAdmin();
+                mostrarAvisoAdmin(`✅ Senha padrão (${SENHA_PADRAO}) reposta para o utilizador ${u.user}.`);
+            },
+            null,
+            "Repor Senha",
+            "btn-warning"
+        );
     }
 
     function guardarNomeEsquadra() {
@@ -2511,7 +2716,7 @@
             appData.esquadra = val;
             document.getElementById('header-esquadra').textContent = val;
             salvarBD();
-            alert("Nome atualizado.");
+            mostrarAvisoAdmin("✅ Nome da esquadra atualizado.");
         }
     }
 
@@ -2526,7 +2731,7 @@
         const posto = document.getElementById('new-u-posto').value;
 
         if (!user || !nome || !mat) {
-            alert("Preenche utilizador, primeiro e último nome e matrícula.");
+            abrirAvisoInterno("Campos Obrigatórios", "Preencha utilizador, primeiro e último nome e matrícula.");
             return;
         }
 
@@ -2535,7 +2740,7 @@
             : appData.users.findIndex(x => x.user === user);
 
         if (existenteIdx !== -1 && appData.users[existenteIdx].role === 'admin') {
-            alert("A conta de Administrador é gerida na secção própria.");
+            abrirAvisoInterno("Conta Reservada", "A conta de Administrador é gerida na secção própria.");
             return;
         }
 
@@ -2571,13 +2776,25 @@
         limparFormUtilizador();
         salvarBD();
         renderizarAdmin();
+        mostrarAvisoAdmin("✅ Utilizador guardado com sucesso.");
     }
 
     function removerUtilizador(idx) {
         if (appData.users[idx] && appData.users[idx].role === 'admin') return;
-        appData.users.splice(idx, 1);
-        salvarBD();
-        renderizarAdmin();
+        const alvo = appData.users[idx];
+        abrirConfirmacaoInterna(
+            "Remover Utilizador",
+            `Tem a certeza de que pretende remover o utilizador <strong>${alvo.nome}</strong> (${alvo.user})?`,
+            () => {
+                appData.users.splice(idx, 1);
+                salvarBD();
+                renderizarAdmin();
+                mostrarAvisoAdmin("✅ Utilizador removido.");
+            },
+            null,
+            "Remover",
+            "btn-danger"
+        );
     }
 
     function adicionarOpcaoSimples(chave, inputId) {
