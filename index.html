@@ -86,7 +86,7 @@
         }
         nav button.active { background: var(--accent); color: white; }
 
-        .container { max-width: 900px; margin: 14px auto; padding: 0 12px; }
+        .container { max-width: 920px; margin: 14px auto; padding: 0 12px; }
 
         .top-search-card {
             background: #ffffff;
@@ -366,6 +366,11 @@
         .badge-sub { background: #e0e7ff; color: #3730a3; }
         .badge-group { background: #e2e8f0; color: #0f172a; }
         .badge-hier { background: #fef3c7; color: #92400e; }
+        .badge-alert { background: #fee2e2; color: #991b1b; }
+        .badge-folga { background: #dcfce7; color: #166534; }
+        .badge-noite { background: #dbeafe; color: #1e40af; }
+        .badge-manha { background: #d1fae5; color: #065f46; }
+        .badge-tarde { background: #fef3c7; color: #92400e; }
 
         .history-box {
             background: #fffbeb;
@@ -422,7 +427,80 @@
         }
         .group-card-box:hover { background: #eff6ff; }
 
-        /* Modal interno profissional (sem caixas do navegador com URL) */
+        /* Alertas e Comentários */
+        .alerta-card {
+            border: 1px solid #fca5a5;
+            border-left: 5px solid var(--danger);
+            background: #fff5f5;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .alerta-card-arquivo {
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid var(--accent);
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .alerta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .alerta-texto {
+            margin: 8px 0;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+        .comentarios-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .comentario-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-bottom: 7px;
+            font-size: 0.83rem;
+        }
+
+        /* Calendário de Turnos */
+        .turno-day-card {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+        }
+        .turno-day-card.meu-grupo {
+            border: 2px solid var(--accent);
+            background: #eff6ff;
+        }
+        .turno-grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+        .turno-grid-table th, .turno-grid-table td {
+            border: 1px solid #cbd5e1;
+            padding: 7px 8px;
+            text-align: center;
+        }
+        .turno-grid-table th {
+            background: #e2e8f0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .table-scroll { overflow-x: auto; }
+
+        /* Modal interno profissional */
         .app-modal-backdrop {
             position: fixed;
             inset: 0;
@@ -437,7 +515,7 @@
             background: #ffffff;
             border-radius: var(--radius);
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             padding: 18px;
             box-shadow: 0 18px 36px rgba(15, 23, 42, 0.32);
             border: 1px solid #cbd5e1;
@@ -533,6 +611,8 @@
 
     <nav>
         <button id="nav-ocorrencias" class="active" onclick="mudarAba('ocorrencias')">📋 Ocorrências</button>
+        <button id="nav-alertas" onclick="mudarAba('alertas')">🚨 Alertas</button>
+        <button id="nav-turnos" onclick="mudarAba('turnos')">🗓️ Turnos</button>
         <button id="nav-grafico" onclick="mudarAba('grafico')">📈 Gráfico</button>
         <button id="nav-grupos" onclick="mudarAba('grupos')">👥 Grupos</button>
         <button id="nav-contactos" onclick="mudarAba('contactos')">📞 Contactos Úteis</button>
@@ -557,11 +637,40 @@
             <div id="motor-busca-resultados" class="search-results-box hidden"></div>
         </div>
 
-        <!-- BOTÃO NOVA OCORRÊNCIA (APENAS NA PÁGINA PRINCIPAL / OCORRÊNCIAS) -->
+        <!-- BOTÃO NOVA OCORRÊNCIA E NOVO ALERTA (APENAS NA PÁGINA PRINCIPAL) -->
         <div id="hero-bar" class="hero-actions">
-            <button type="button" class="btn-nova-destaque" onclick="abrirNovaOcorrencia()">➕ Nova Ocorrência</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-nova-destaque" onclick="abrirNovaOcorrencia()">➕ Nova Ocorrência</button>
+                <button type="button" class="btn btn-danger" onclick="toggleCaixaNovoAlertaHome()">🚨 Novo Alerta</button>
+            </div>
             <div id="feedback-global" style="flex:1; min-width:220px;"></div>
         </div>
+
+        <!-- CAIXA RÁPIDA PARA PUBLICAR ALERTA NA PÁGINA INICIAL -->
+        <div id="home-novo-alerta-card" class="card hidden" style="border-left:5px solid var(--danger);">
+            <h2>🚨 Publicar Alerta Importante</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Assunto / Motivo *</label>
+                    <input type="text" id="home-alerta-titulo" placeholder="Ex: Pessoa desaparecida / Suspeito em fuga">
+                </div>
+                <div class="form-group">
+                    <label>Duração Ativa (horas)</label>
+                    <input type="number" id="home-alerta-horas" min="1" max="720" value="24">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Mensagem do Alerta *</label>
+                <textarea id="home-alerta-texto" placeholder="Descreve os dados relevantes, local, sinais ou indicações operacionais..."></textarea>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-danger" onclick="publicarAlerta('home')">Publicar Alerta</button>
+                <button type="button" class="btn btn-secondary" onclick="toggleCaixaNovoAlertaHome(false)">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- ALERTAS NÃO VISUALIZADOS NA PÁGINA INICIAL -->
+        <div id="home-alertas-pendentes-wrap" class="hidden"></div>
 
         <!-- ABA 1: OCORRÊNCIAS (DIA E TURNOS) -->
         <div id="tab-ocorrencias">
@@ -578,6 +687,72 @@
                 </div>
 
                 <div id="turnos-container"></div>
+            </div>
+        </div>
+
+        <!-- ABA ALERTAS (HISTÓRICO / ACOMPANHAMENTO COM COMENTÁRIOS) -->
+        <div id="tab-alertas" class="hidden">
+            <div class="card">
+                <h2>🚨 Novo Alerta Importante</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Assunto / Motivo *</label>
+                        <input type="text" id="aba-alerta-titulo" placeholder="Ex: Pessoa desaparecida / Suspeito em fuga">
+                    </div>
+                    <div class="form-group">
+                        <label>Duração Ativa (horas)</label>
+                        <input type="number" id="aba-alerta-horas" min="1" max="720" value="24">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mensagem do Alerta *</label>
+                    <textarea id="aba-alerta-texto" placeholder="Escreve a mensagem para todos os utilizadores..."></textarea>
+                </div>
+                <button type="button" class="btn btn-danger" onclick="publicarAlerta('aba')">Publicar Alerta</button>
+            </div>
+
+            <div class="card">
+                <h2>📢 Alertas e Acompanhamento (Comentários)</h2>
+                <div id="lista-alertas-completa"></div>
+            </div>
+        </div>
+
+        <!-- ABA CALENDÁRIO DE TURNOS -->
+        <div id="tab-turnos" class="hidden">
+            <div class="card">
+                <h2>🗓️ Calendário de Turnos (Ciclo 6 Trabalho / 4 Folgas)</h2>
+                <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+                    Padrão contínuo de 10 dias: <strong>2 Noites (00:00–08:00)</strong>, <strong>2 Manhãs (08:00–16:00)</strong>, <strong>2 Tardes (16:00–00:00)</strong> e <strong>4 Folgas</strong>. Base calibrada em <strong>01/01/2027</strong>.
+                </p>
+
+                <div class="day-toolbar">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('hoje')">Hoje</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('mais14')">+ 2 Semanas</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('menos14')">- 2 Semanas</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="irDataTurno('2027-01-01')">01/01/2027</button>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <label for="turno-data-input" style="margin:0; font-size:0.78rem;">Data:</label>
+                        <input type="date" id="turno-data-input" onchange="renderizarCalendarioTurnos()" style="width:auto; padding:5px 8px; font-size:0.84rem;">
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <label for="turno-grupo-filtro" style="margin:0; font-size:0.78rem;">Grupo:</label>
+                        <select id="turno-grupo-filtro" onchange="renderizarCalendarioTurnos()" style="width:auto; padding:5px 8px; font-size:0.84rem;">
+                            <option value="">Todos (A–E)</option>
+                            <option value="A">Grupo A</option>
+                            <option value="B">Grupo B</option>
+                            <option value="C">Grupo C</option>
+                            <option value="D">Grupo D</option>
+                            <option value="E">Grupo E</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="turno-dia-resumo"></div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Sequência de 10 Dias a partir da Data Selecionada</h2>
+                <div class="table-scroll" id="turno-sequencia-10dias"></div>
             </div>
         </div>
 
@@ -904,7 +1079,32 @@
                 </div>
             </div>
 
-            <!-- 2. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
+            <!-- 2. GESTÃO DE ALERTAS (ADMIN) -->
+            <div class="card">
+                <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-alertas')">
+                    <h2>🚨 Gestão de Alertas e Comentários</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-alertas">▼</span>
+                </div>
+                <div id="sec-admin-alertas">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Tempo Padrão de Atividade (horas)</label>
+                            <input type="number" id="admin-alerta-duracao" min="1" max="720" value="24">
+                        </div>
+                        <div class="form-group">
+                            <label>Comentários nos Alertas</label>
+                            <select id="admin-alerta-comentarios-ativos">
+                                <option value="true">Ativados</option>
+                                <option value="false">Desativados (apenas leitura)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="margin-bottom:12px;" onclick="guardarConfigAlertasAdmin()">Guardar Regras de Alertas</button>
+                    <div id="admin-lista-alertas"></div>
+                </div>
+            </div>
+
+            <!-- 3. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-fora-grupo')">
                     <h2>🎖️ Estrutura de Comando, Escriturário e MIPP</h2>
@@ -958,7 +1158,7 @@
                 </div>
             </div>
 
-            <!-- 3. ESQUADRA -->
+            <!-- 4. ESQUADRA -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-esquadra')">
                     <h2>🏢 Esquadra</h2>
@@ -975,7 +1175,7 @@
                 </div>
             </div>
 
-            <!-- 4. UTILIZADORES -->
+            <!-- 5. UTILIZADORES -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-users')">
                     <h2>👮 Utilizadores, Grupos (A–E) e Reposição de Senha</h2>
@@ -1031,7 +1231,7 @@
                 </div>
             </div>
 
-            <!-- 5. POSTOS -->
+            <!-- 6. POSTOS -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-postos')">
                     <h2>🎖️ Postos Policiais</h2>
@@ -1046,7 +1246,7 @@
                 </div>
             </div>
 
-            <!-- 6. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
+            <!-- 7. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-tipos')">
                     <h2>🗂️ Tipos, Subtipos, Intervenientes e Documentos</h2>
@@ -1092,7 +1292,7 @@
                 </div>
             </div>
 
-            <!-- 7. CAMPOS EXTRA -->
+            <!-- 8. CAMPOS EXTRA -->
             <div class="card">
                 <div class="collapse-header" onclick="toggleSecaoAdmin('sec-admin-extras')">
                     <h2>➕ Campos Extra Personalizados</h2>
@@ -1114,6 +1314,33 @@
     const GRUPOS = ["A", "B", "C", "D", "E"];
     const SENHA_PADRAO = "0000";
     const SESSION_KEY = "sentinela_sessao_ativa";
+
+    // Referência 01/01/2027:
+    // 0: 1.ª Noite (00:00–08:00), 1: 2.ª Noite (00:00–08:00),
+    // 2: 1.ª Manhã (08:00–16:00), 3: 2.ª Manhã (08:00–16:00),
+    // 4: 1.ª Tarde (16:00–00:00), 5: 2.ª Tarde (16:00–00:00),
+    // 6: 1.ª Folga, 7: 2.ª Folga, 8: 3.ª Folga, 9: 4.ª Folga.
+    const TURNO_REF_DATA = "2027-01-01";
+    const TURNO_OFFSET_2027_01_01 = {
+        A: 6, // 1.ª Folga
+        B: 0, // 1.ª Noite
+        C: 2, // 1.ª Manhã
+        D: 4, // 1.ª Tarde
+        E: 8  // 3.ª Folga
+    };
+
+    const CICLO_10_DIAS = [
+        { codigo: "N1", label: "1.ª Noite", horario: "00:00–08:00", tipo: "noite" },
+        { codigo: "N2", label: "2.ª Noite", horario: "00:00–08:00", tipo: "noite" },
+        { codigo: "M1", label: "1.ª Manhã", horario: "08:00–16:00", tipo: "manha" },
+        { codigo: "M2", label: "2.ª Manhã", horario: "08:00–16:00", tipo: "manha" },
+        { codigo: "T1", label: "1.ª Tarde", horario: "16:00–00:00", tipo: "tarde" },
+        { codigo: "T2", label: "2.ª Tarde", horario: "16:00–00:00", tipo: "tarde" },
+        { codigo: "F1", label: "1.ª Folga", horario: "Folga", tipo: "folga" },
+        { codigo: "F2", label: "2.ª Folga", horario: "Folga", tipo: "folga" },
+        { codigo: "F3", label: "3.ª Folga", horario: "Folga", tipo: "folga" },
+        { codigo: "F4", label: "4.ª Folga", horario: "Folga", tipo: "folga" }
+    ];
 
     const DEFAULT_DATA = {
         esquadra: "Sentinela",
@@ -1157,16 +1384,21 @@
         contactosUteis: [
             { nome: "Emergência Nacional", numero: "112" }
         ],
+        alertasConfig: {
+            duracaoPadraoHoras: 24,
+            comentariosAtivos: true
+        },
+        alertas: [],
         ocorrencias: []
     };
 
-    let appData = JSON.parse(localStorage.getItem("sentinela_db_v4")) || JSON.parse(localStorage.getItem("sentinela_db_v3")) || DEFAULT_DATA;
-    if (!appData.foraGrupo) {
-        appData.foraGrupo = DEFAULT_DATA.foraGrupo;
-    }
+    let appData = JSON.parse(localStorage.getItem("sentinela_db_v5")) || JSON.parse(localStorage.getItem("sentinela_db_v4")) || DEFAULT_DATA;
+    if (!appData.foraGrupo) appData.foraGrupo = DEFAULT_DATA.foraGrupo;
     ['comando', 'escriturario', 'mipp'].forEach(cat => {
         if (!Array.isArray(appData.foraGrupo[cat])) appData.foraGrupo[cat] = DEFAULT_DATA.foraGrupo[cat];
     });
+    if (!Array.isArray(appData.alertas)) appData.alertas = [];
+    if (!appData.alertasConfig) appData.alertasConfig = { duracaoPadraoHoras: 24, comentariosAtivos: true };
     appData.users.forEach(u => {
         if (u.role === 'admin') {
             u.grupo = null;
@@ -1180,12 +1412,13 @@
     let currentUser = null;
     let tipoDestacado = null;
     let diaSelecionadoISO = dataISOHoje();
+    let dataTurnoISO = dataISOHoje();
     let occExpandidas = {};
     let grupoSelecionadoDetalhe = null;
     let _modalOnCancel = null;
 
     function salvarBD() {
-        localStorage.setItem("sentinela_db_v4", JSON.stringify(appData));
+        localStorage.setItem("sentinela_db_v5", JSON.stringify(appData));
     }
 
     // --- MODAL INTERNO SEM CAIXAS DO NAVEGADOR COM URL ---
@@ -1222,6 +1455,32 @@
         document.getElementById('modal-btn-confirmar').onclick = () => {
             fecharModalInterno(true);
             if (typeof onConfirm === 'function') onConfirm();
+        };
+        backdrop.classList.remove('hidden');
+    }
+
+    function abrirEdicaoTextoInterna(titulo, rotuloCampo, valorInicial, onSave) {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        document.getElementById('app-modal-title').textContent = titulo;
+        document.getElementById('app-modal-body').innerHTML = `
+            <div class="form-group" style="margin-bottom:0;">
+                <label>${rotuloCampo}</label>
+                <textarea id="modal-edit-textarea" style="min-height:90px;">${valorInicial.replace(/</g, '&lt;')}</textarea>
+            </div>
+        `;
+        _modalOnCancel = null;
+
+        const actions = document.getElementById('app-modal-actions');
+        actions.innerHTML = `
+            <button type="button" class="btn btn-secondary btn-sm" id="modal-btn-cancelar">Cancelar</button>
+            <button type="button" class="btn btn-primary btn-sm" style="width:auto;" id="modal-btn-guardar">Guardar</button>
+        `;
+        document.getElementById('modal-btn-cancelar').onclick = () => fecharModalInterno(false);
+        document.getElementById('modal-btn-guardar').onclick = () => {
+            const val = document.getElementById('modal-edit-textarea').value.trim();
+            if (!val) return;
+            fecharModalInterno(true);
+            if (typeof onSave === 'function') onSave(val);
         };
         backdrop.classList.remove('hidden');
     }
@@ -1264,6 +1523,20 @@
         d.setDate(d.getDate() - 1);
         d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
         return d.toISOString().slice(0, 10);
+    }
+
+    function adicionarDiasISO(isoStr, deltaDias) {
+        const [y, m, d] = isoStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + deltaDias));
+        return dt.toISOString().slice(0, 10);
+    }
+
+    function diferencaDiasISO(isoA, isoB) {
+        const [y1, m1, d1] = isoA.split('-').map(Number);
+        const [y2, m2, d2] = isoB.split('-').map(Number);
+        const utcA = Date.UTC(y1, m1 - 1, d1);
+        const utcB = Date.UTC(y2, m2 - 1, d2);
+        return Math.round((utcA - utcB) / 86400000);
     }
 
     function atualizarRelogio() {
@@ -1370,9 +1643,15 @@
         document.getElementById('nav-admin').classList.toggle('hidden', currentUser.role !== 'admin');
 
         diaSelecionadoISO = dataISOHoje();
+        dataTurnoISO = dataISOHoje();
         document.getElementById('dia-selecionado-input').value = diaSelecionadoISO;
+        document.getElementById('turno-data-input').value = dataTurnoISO;
         document.getElementById('graf-data-inicio').value = dataISOHoje();
         document.getElementById('graf-data-fim').value = dataISOHoje();
+
+        const durPadrao = appData.alertasConfig.duracaoPadraoHoras || 24;
+        document.getElementById('home-alerta-horas').value = durPadrao;
+        document.getElementById('aba-alerta-horas').value = durPadrao;
 
         preencherListasGerais();
         mudarAba('ocorrencias');
@@ -1380,7 +1659,7 @@
     }
 
     function mudarAba(aba) {
-        ['ocorrencias', 'grafico', 'grupos', 'nova', 'contactos', 'pessoal', 'admin'].forEach(t => {
+        ['ocorrencias', 'alertas', 'turnos', 'grafico', 'grupos', 'nova', 'contactos', 'pessoal', 'admin'].forEach(t => {
             document.getElementById(`tab-${t}`).classList.add('hidden');
             if (document.getElementById(`nav-${t}`)) {
                 document.getElementById(`nav-${t}`).classList.remove('active');
@@ -1394,8 +1673,17 @@
         const isMainPage = (aba === 'ocorrencias');
         document.getElementById('top-search-wrapper').classList.toggle('hidden', !isMainPage);
         document.getElementById('hero-bar').classList.toggle('hidden', !isMainPage);
+        document.getElementById('home-alertas-pendentes-wrap').classList.toggle('hidden', !isMainPage);
+        if (!isMainPage) {
+            document.getElementById('home-novo-alerta-card').classList.add('hidden');
+        }
 
-        if (aba === 'ocorrencias') renderizarTurnosDia();
+        if (aba === 'ocorrencias') {
+            renderizarAlertasHomePendentes();
+            renderizarTurnosDia();
+        }
+        if (aba === 'alertas') renderizarAbaAlertas();
+        if (aba === 'turnos') renderizarCalendarioTurnos();
         if (aba === 'grafico') {
             atualizarSubtiposGrafico();
             renderizarGrafico();
@@ -1404,6 +1692,438 @@
         if (aba === 'contactos') renderizarContactosUteis();
         if (aba === 'pessoal') renderizarAreaPessoal();
         if (aba === 'admin' && currentUser.role === 'admin') renderizarAdmin();
+    }
+
+    // --- ALERTAS E COMENTÁRIOS ---
+    function toggleCaixaNovoAlertaHome(forcarEstado = null) {
+        const card = document.getElementById('home-novo-alerta-card');
+        if (typeof forcarEstado === 'boolean') {
+            card.classList.toggle('hidden', !forcarEstado);
+        } else {
+            card.classList.toggle('hidden');
+        }
+    }
+
+    function alertaEstaAtivo(alerta) {
+        if (!alerta || alerta.encerrado) return false;
+        if (!alerta.expiraEm) return true;
+        return Date.now() < alerta.expiraEm;
+    }
+
+    function podeGerirAlerta(alerta) {
+        if (!currentUser || !alerta) return false;
+        if (currentUser.role === 'admin') return true;
+        return alerta.autorUser === currentUser.user;
+    }
+
+    function podeGerirComentario(comentario) {
+        if (!currentUser || !comentario) return false;
+        if (currentUser.role === 'admin') return true;
+        return comentario.autorUser === currentUser.user;
+    }
+
+    function publicarAlerta(origem) {
+        const tituloEl = document.getElementById(`${origem}-alerta-titulo`);
+        const textoEl = document.getElementById(`${origem}-alerta-texto`);
+        const horasEl = document.getElementById(`${origem}-alerta-horas`);
+
+        const titulo = tituloEl.value.trim();
+        const texto = textoEl.value.trim();
+        const horas = Math.max(1, Math.min(720, parseInt(horasEl.value, 10) || appData.alertasConfig.duracaoPadraoHoras || 24));
+
+        if (!titulo || !texto) {
+            abrirAvisoInterno("Campos Obrigatórios", "Preencha o assunto e a mensagem do alerta.");
+            return;
+        }
+
+        const agora = Date.now();
+        const novoAlerta = {
+            id: "ALT-" + agora,
+            titulo,
+            texto,
+            autorUser: currentUser.user,
+            autorNome: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (${currentUser.posto || 'Agente'})`,
+            dataCriacao: new Date(agora).toLocaleString('pt-PT'),
+            duracaoHoras: horas,
+            expiraEm: agora + horas * 3600000,
+            encerrado: false,
+            comentariosBloqueados: false,
+            visualizadoPor: [],
+            comentarios: []
+        };
+
+        appData.alertas.unshift(novoAlerta);
+        salvarBD();
+
+        tituloEl.value = "";
+        textoEl.value = "";
+        if (origem === 'home') toggleCaixaNovoAlertaHome(false);
+
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+        if (currentUser.role === 'admin') renderizarAdmin();
+
+        document.getElementById('feedback-global').innerHTML = `
+            <div class="alert-box alert-success" style="margin-bottom:0;">
+                🚨 Alerta publicado para todos os utilizadores.
+            </div>
+        `;
+    }
+
+    function marcarAlertaVisualizado(alertaId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a || !currentUser) return;
+        if (!Array.isArray(a.visualizadoPor)) a.visualizadoPor = [];
+        if (!a.visualizadoPor.includes(currentUser.user)) {
+            a.visualizadoPor.push(currentUser.user);
+            salvarBD();
+        }
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+    }
+
+    function editarAlerta(alertaId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a || !podeGerirAlerta(a)) return;
+        abrirEdicaoTextoInterna(
+            "Editar Alerta",
+            "Mensagem do Alerta",
+            a.texto,
+            (novoTexto) => {
+                a.texto = novoTexto;
+                a.editadoEm = new Date().toLocaleString('pt-PT');
+                salvarBD();
+                renderizarAlertasHomePendentes();
+                renderizarAbaAlertas();
+                if (currentUser.role === 'admin') renderizarAdmin();
+            }
+        );
+    }
+
+    function apagarAlerta(alertaId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a || !podeGerirAlerta(a)) return;
+        abrirConfirmacaoInterna(
+            "Apagar Alerta",
+            `Tem a certeza de que pretende apagar o alerta "<strong>${a.titulo}</strong>" e os respetivos comentários?`,
+            () => {
+                appData.alertas = appData.alertas.filter(x => x.id !== alertaId);
+                salvarBD();
+                renderizarAlertasHomePendentes();
+                renderizarAbaAlertas();
+                if (currentUser.role === 'admin') renderizarAdmin();
+            },
+            null,
+            "Apagar",
+            "btn-danger"
+        );
+    }
+
+    function adicionarComentarioAlerta(alertaId, inputId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a) return;
+        if (!appData.alertasConfig.comentariosAtivos || a.comentariosBloqueados) {
+            abrirAvisoInterno("Comentários Desativados", "Os comentários estão desativados para este alerta.");
+            return;
+        }
+        const inp = document.getElementById(inputId);
+        const texto = inp ? inp.value.trim() : "";
+        if (!texto) return;
+
+        a.comentarios.push({
+            id: "CMT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+            autorUser: currentUser.user,
+            autorNome: currentUser.role === 'admin' ? `${currentUser.nome} (Admin)` : `${currentUser.nome} (${currentUser.posto || 'Agente'})`,
+            data: new Date().toLocaleString('pt-PT'),
+            texto
+        });
+        salvarBD();
+        inp.value = "";
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+    }
+
+    function editarComentarioAlerta(alertaId, comentarioId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a) return;
+        const c = a.comentarios.find(x => x.id === comentarioId);
+        if (!c || !podeGerirComentario(c)) return;
+
+        abrirEdicaoTextoInterna(
+            "Editar Comentário",
+            "O seu comentário",
+            c.texto,
+            (novoTexto) => {
+                c.texto = novoTexto;
+                c.editadoEm = new Date().toLocaleString('pt-PT');
+                salvarBD();
+                renderizarAlertasHomePendentes();
+                renderizarAbaAlertas();
+            }
+        );
+    }
+
+    function eliminarComentarioAlerta(alertaId, comentarioId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a) return;
+        const c = a.comentarios.find(x => x.id === comentarioId);
+        if (!c || !podeGerirComentario(c)) return;
+
+        abrirConfirmacaoInterna(
+            "Eliminar Comentário",
+            "Tem a certeza de que pretende eliminar este comentário?",
+            () => {
+                a.comentarios = a.comentarios.filter(x => x.id !== comentarioId);
+                salvarBD();
+                renderizarAlertasHomePendentes();
+                renderizarAbaAlertas();
+            },
+            null,
+            "Eliminar",
+            "btn-danger"
+        );
+    }
+
+    function renderizarBlocoComentarios(a, prefixoId) {
+        const comentariosAtivos = appData.alertasConfig.comentariosAtivos && !a.comentariosBloqueados;
+        const listaHtml = (a.comentarios || []).map(c => {
+            const pode = podeGerirComentario(c);
+            return `
+                <div class="comentario-item">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <strong>${c.autorNome}</strong>
+                        <span style="font-size:0.74rem; color:var(--muted);">${c.data}${c.editadoEm ? ' • editado' : ''}</span>
+                    </div>
+                    <div style="margin-top:4px; white-space:pre-line;">${c.texto}</div>
+                    ${pode ? `
+                        <div style="display:flex; gap:6px; margin-top:6px;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="editarComentarioAlerta('${a.id}', '${c.id}')">Editar</button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarComentarioAlerta('${a.id}', '${c.id}')">Eliminar</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+
+        const formHtml = comentariosAtivos ? `
+            <div style="display:flex; gap:8px; margin-top:8px;">
+                <input type="text" id="${prefixoId}-${a.id}" placeholder="Escrever resposta / comentário..." style="flex:1; padding:8px 10px; font-size:0.86rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarComentarioAlerta('${a.id}', '${prefixoId}-${a.id}')">Responder</button>
+            </div>
+        ` : `<div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Comentários desativados neste alerta.</div>`;
+
+        return `
+            <div class="comentarios-box">
+                <div style="font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:6px;">💬 Comentários (${(a.comentarios || []).length})</div>
+                ${listaHtml}
+                ${formHtml}
+            </div>
+        `;
+    }
+
+    function renderizarAlertasHomePendentes() {
+        const wrap = document.getElementById('home-alertas-pendentes-wrap');
+        if (!currentUser) return;
+
+        const pendentes = appData.alertas.filter(a =>
+            alertaEstaAtivo(a) && !(a.visualizadoPor || []).includes(currentUser.user)
+        );
+
+        if (!pendentes.length) {
+            wrap.innerHTML = "";
+            wrap.classList.add('hidden');
+            return;
+        }
+
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = pendentes.map(a => {
+            const pode = podeGerirAlerta(a);
+            const expTexto = a.expiraEm ? ` • Válido até ${new Date(a.expiraEm).toLocaleString('pt-PT')}` : '';
+            return `
+                <div class="alerta-card">
+                    <div class="alerta-header">
+                        <div>
+                            <span class="badge badge-alert">🚨 ALERTA</span>
+                            <strong style="font-size:0.98rem; color:#991b1b;">${a.titulo}</strong>
+                            <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">Por ${a.autorNome} • ${a.dataCriacao}${expTexto}</div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-success btn-sm" onclick="marcarAlertaVisualizado('${a.id}')">✓ Visualizado</button>
+                            ${pode ? `
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="editarAlerta('${a.id}')">Alterar</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="apagarAlerta('${a.id}')">Apagar</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="alerta-texto">${a.texto}</div>
+                    ${renderizarBlocoComentarios(a, 'cmt-home')}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderizarAbaAlertas() {
+        const lista = document.getElementById('lista-alertas-completa');
+        if (!appData.alertas.length) {
+            lista.innerHTML = `<p style="font-size:0.85rem; color:var(--muted);">Sem alertas registados.</p>`;
+            return;
+        }
+
+        lista.innerHTML = appData.alertas.map(a => {
+            const ativo = alertaEstaAtivo(a);
+            const pode = podeGerirAlerta(a);
+            const jaViu = (a.visualizadoPor || []).includes(currentUser.user);
+            const estadoBadge = !ativo
+                ? `<span class="badge badge-group">Expirado / Encerrado</span>`
+                : (jaViu ? `<span class="badge badge-folga">Visualizado</span>` : `<span class="badge badge-alert">Por visualizar</span>`);
+
+            return `
+                <div class="${ativo ? 'alerta-card' : 'alerta-card-arquivo'}">
+                    <div class="alerta-header">
+                        <div>
+                            ${estadoBadge}
+                            <strong style="font-size:0.96rem;">${a.titulo}</strong>
+                            <div style="font-size:0.76rem; color:#64748b; margin-top:2px;">Por ${a.autorNome} • ${a.dataCriacao}${a.editadoEm ? ' • editado' : ''}</div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            ${!jaViu && ativo ? `<button type="button" class="btn btn-success btn-sm" onclick="marcarAlertaVisualizado('${a.id}')">✓ Visualizado</button>` : ''}
+                            ${pode ? `
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="editarAlerta('${a.id}')">Alterar</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="apagarAlerta('${a.id}')">Apagar</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="alerta-texto">${a.texto}</div>
+                    ${renderizarBlocoComentarios(a, 'cmt-aba')}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function guardarConfigAlertasAdmin() {
+        if (currentUser.role !== 'admin') return;
+        const horas = Math.max(1, Math.min(720, parseInt(document.getElementById('admin-alerta-duracao').value, 10) || 24));
+        const ativos = document.getElementById('admin-alerta-comentarios-ativos').value === 'true';
+        appData.alertasConfig = { duracaoPadraoHoras: horas, comentariosAtivos: ativos };
+        salvarBD();
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+        mostrarAvisoAdmin("✅ Regras de alertas atualizadas.");
+    }
+
+    function alternarBloqueioComentariosAlerta(alertaId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a) return;
+        a.comentariosBloqueados = !a.comentariosBloqueados;
+        salvarBD();
+        renderizarAdmin();
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+    }
+
+    function alternarEncerrarAlertaAdmin(alertaId) {
+        const a = appData.alertas.find(x => x.id === alertaId);
+        if (!a) return;
+        a.encerrado = !a.encerrado;
+        if (!a.encerrado && (!a.expiraEm || Date.now() >= a.expiraEm)) {
+            a.expiraEm = Date.now() + (a.duracaoHoras || appData.alertasConfig.duracaoPadraoHoras || 24) * 3600000;
+        }
+        salvarBD();
+        renderizarAdmin();
+        renderizarAlertasHomePendentes();
+        renderizarAbaAlertas();
+    }
+
+    function renderizarListaAlertasAdmin() {
+        const box = document.getElementById('admin-lista-alertas');
+        if (!appData.alertas.length) {
+            box.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Sem alertas publicados.</p>`;
+            return;
+        }
+        box.innerHTML = appData.alertas.map(a => {
+            const ativo = alertaEstaAtivo(a);
+            return `
+                <div class="contact-row">
+                    <div>
+                        <strong>${a.titulo}</strong> • <span class="badge ${ativo ? 'badge-alert' : 'badge-group'}">${ativo ? 'Ativo' : 'Encerrado/Expirado'}</span><br>
+                        <span style="font-size:0.78rem; color:var(--muted);">Por ${a.autorNome} • ${a.dataCriacao} • ${(a.comentarios || []).length} comentário(s)</span>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="alternarBloqueioComentariosAlerta('${a.id}')">${a.comentariosBloqueados ? 'Ativar Comentários' : 'Desativar Comentários'}</button>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="alternarEncerrarAlertaAdmin('${a.id}')">${a.encerrado ? 'Reativar' : 'Encerrar'}</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="apagarAlerta('${a.id}')">Apagar</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // --- CALENDÁRIO DE TURNOS (CICLO 10 DIAS CALIBRADO EM 01/01/2027) ---
+    function obterTurnoGrupoNaData(grupo, isoData) {
+        const diff = diferencaDiasISO(isoData, TURNO_REF_DATA);
+        const baseOffset = TURNO_OFFSET_2027_01_01[grupo] ?? 0;
+        const pos = (((baseOffset + diff) % 10) + 10) % 10;
+        return CICLO_10_DIAS[pos];
+    }
+
+    function badgeTurno(turnoObj) {
+        if (turnoObj.tipo === 'folga') return `<span class="badge badge-folga">${turnoObj.label}</span>`;
+        if (turnoObj.tipo === 'noite') return `<span class="badge badge-noite">${turnoObj.label} (${turnoObj.horario})</span>`;
+        if (turnoObj.tipo === 'manha') return `<span class="badge badge-manha">${turnoObj.label} (${turnoObj.horario})</span>`;
+        return `<span class="badge badge-tarde">${turnoObj.label} (${turnoObj.horario})</span>`;
+    }
+
+    function irDataTurno(modo) {
+        if (modo === 'hoje') dataTurnoISO = dataISOHoje();
+        else if (modo === 'mais14') dataTurnoISO = adicionarDiasISO(dataISOHoje(), 14);
+        else if (modo === 'menos14') dataTurnoISO = adicionarDiasISO(dataISOHoje(), -14);
+        else dataTurnoISO = modo;
+
+        document.getElementById('turno-data-input').value = dataTurnoISO;
+        renderizarCalendarioTurnos();
+    }
+
+    function renderizarCalendarioTurnos() {
+        const inputVal = document.getElementById('turno-data-input').value;
+        if (inputVal) dataTurnoISO = inputVal;
+        const grupoFiltro = document.getElementById('turno-grupo-filtro').value;
+        const meuGrupo = currentUser && currentUser.role !== 'admin' ? currentUser.grupo : null;
+
+        const gruposMostrar = grupoFiltro ? [grupoFiltro] : GRUPOS;
+
+        document.getElementById('turno-dia-resumo').innerHTML = `
+            <h3>Escala para o dia ${dataTurnoISO}</h3>
+            ${gruposMostrar.map(g => {
+                const info = obterTurnoGrupoNaData(g, dataTurnoISO);
+                const destaqueMeu = meuGrupo === g;
+                return `
+                    <div class="turno-day-card ${destaqueMeu ? 'meu-grupo' : ''}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <div>
+                                <strong>Grupo ${g}</strong>
+                                ${destaqueMeu ? `<span class="badge" style="margin-left:6px;">O teu grupo</span>` : ''}
+                            </div>
+                            <div>${badgeTurno(info)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('')}
+        `;
+
+        let cabecalho = `<thead><tr><th>Data</th>${gruposMostrar.map(g => `<th>Grupo ${g}</th>`).join('')}</tr></thead>`;
+        let linhas = "";
+        for (let i = 0; i < 10; i++) {
+            const dISO = adicionarDiasISO(dataTurnoISO, i);
+            linhas += `<tr>
+                <td style="font-weight:700; white-space:nowrap;">${dISO}</td>
+                ${gruposMostrar.map(g => {
+                    const t = obterTurnoGrupoNaData(g, dISO);
+                    return `<td>${badgeTurno(t)}</td>`;
+                }).join('')}
+            </tr>`;
+        }
+        document.getElementById('turno-sequencia-10dias').innerHTML =
+            `<table class="turno-grid-table">${cabecalho}<tbody>${linhas}</tbody></table>`;
     }
 
     function abrirNovaOcorrencia() {
@@ -2526,6 +3246,10 @@
         document.getElementById('admin-edit-nome').value = adminObj.nome || "";
         document.getElementById('admin-edit-contacto').value = adminObj.contacto || "";
         if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
+
+        document.getElementById('admin-alerta-duracao').value = appData.alertasConfig.duracaoPadraoHoras || 24;
+        document.getElementById('admin-alerta-comentarios-ativos').value = String(!!appData.alertasConfig.comentariosAtivos);
+        renderizarListaAlertasAdmin();
 
         renderizarListaForaGrupoAdmin();
         document.getElementById('admin-nome-esquadra').value = appData.esquadra;
