@@ -199,6 +199,38 @@
         }
         textarea { resize: vertical; min-height: 84px; }
 
+        .processo-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .processo-prefix {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 62px;
+            padding: 10px 10px;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 0.84rem;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
+        }
+        .processo-num-input {
+            flex: 1;
+            min-width: 110px;
+        }
+        .processo-sufixo-input {
+            width: 106px;
+            text-align: center;
+            font-weight: 700;
+            background: #f8fafc;
+            flex-shrink: 0;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -897,14 +929,41 @@
                     </div>
                 </div>
 
+                <!-- NUIPC / NPP POR CIMA DO TIPO DE OCORRÊNCIA (LADO ESQUERDO) -->
+                <div class="grid-2">
+                    <div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>Identificação Processual (NUIPC / NPP)</label>
+                            <div class="processo-row">
+                                <span class="processo-prefix">NUIPC</span>
+                                <input type="text" id="occ-nuipc-num" class="processo-num-input" placeholder="Ex: XXX/XX.X">
+                                <input type="text" id="occ-nuipc-sufixo" class="processo-sufixo-input" value="SELSB" title="Letras/Sufixo NUIPC">
+                            </div>
+                            <div class="processo-row" style="margin-bottom:0;">
+                                <span class="processo-prefix">NPP</span>
+                                <input type="text" id="occ-npp-num" class="processo-num-input" placeholder="Ex: xxxxxx">
+                                <input type="text" id="occ-npp-ano" class="processo-sufixo-input" placeholder="2026" title="Ano NPP">
+                            </div>
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+
+                <!-- TIPO E SUBTIPO DE OCORRÊNCIA -->
                 <div class="grid-2">
                     <div class="form-group">
                         <label>Tipo de Ocorrência *</label>
-                        <select id="occ-tipo" onchange="preencherSubtiposForm()"></select>
+                        <select id="occ-tipo" onchange="aoMudarTipoForm()"></select>
+                        <div id="occ-tipo-outro-wrap" class="hidden" style="margin-top:8px;">
+                            <input type="text" id="occ-tipo-outro-texto" placeholder="Escreve a tipificação do tipo de ocorrência...">
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>Subtipo de Ocorrência *</label>
-                        <select id="occ-subtipo"></select>
+                        <select id="occ-subtipo" onchange="aoMudarSubtipoForm()"></select>
+                        <div id="occ-subtipo-outro-wrap" class="hidden" style="margin-top:8px;">
+                            <input type="text" id="occ-subtipo-outro-texto" placeholder="Escreve o subtipo de ocorrência...">
+                        </div>
                     </div>
                 </div>
 
@@ -1123,7 +1182,34 @@
                 </div>
             </div>
 
-            <!-- 2. CALIBRAGEM DE ESCALAS POR GRUPO (1 DIA DE REFERÊNCIA POR GRUPO) -->
+            <!-- 2. NUIPC E NPP (SUFIXO E ANO) -->
+            <div class="card">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-processos')">
+                    <h2>📁 NUIPC e NPP (Letras / Sufixo e Ano)</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-processos">▶</span>
+                </div>
+                <div id="sec-admin-processos" class="hidden">
+                    <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">
+                        Altera as letras/sufixo padrão do NUIPC (ex.: <strong>SELSB</strong>) ou o ano do NPP (por defeito acompanha automaticamente o ano civil atual).
+                    </p>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Letras / Sufixo NUIPC *</label>
+                            <input type="text" id="admin-nuipc-sufixo" placeholder="Ex: SELSB">
+                        </div>
+                        <div class="form-group">
+                            <label>Ano NPP *</label>
+                            <input type="text" id="admin-npp-ano" placeholder="Ex: 2026">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" style="flex:1; min-width:180px;" onclick="guardarConfigProcessosAdmin()">Guardar NUIPC / NPP</button>
+                        <button type="button" class="btn btn-secondary" onclick="reporAnoCivilNppAdmin()">Usar Ano Civil Atual</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. CALIBRAGEM DE ESCALAS POR GRUPO (1 DIA DE REFERÊNCIA POR GRUPO) -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-turnos')">
                     <h2>🗓️ Calibrar Escalas e Grupos (1 Dia de Referência por Grupo)</h2>
@@ -1138,7 +1224,7 @@
                 </div>
             </div>
 
-            <!-- 3. DADOS ADMIN -->
+            <!-- 4. DADOS ADMIN -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-conta')">
                     <h2>🔐 Alterar Dados da Conta Administrador</h2>
@@ -1173,7 +1259,7 @@
                 </div>
             </div>
 
-            <!-- 4. GESTÃO DE ALERTAS (ADMIN) -->
+            <!-- 5. GESTÃO DE ALERTAS (ADMIN) -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-alertas')">
                     <h2>🚨 Gestão de Alertas e Comentários</h2>
@@ -1198,7 +1284,7 @@
                 </div>
             </div>
 
-            <!-- 5. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
+            <!-- 6. ESTRUTURA DE COMANDO / ESCRITURÁRIO / MIPP -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-fora-grupo')">
                     <h2>🎖️ Estrutura de Comando, Escriturário e MIPP</h2>
@@ -1252,7 +1338,7 @@
                 </div>
             </div>
 
-            <!-- 6. ESQUADRA -->
+            <!-- 7. ESQUADRA -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-esquadra')">
                     <h2>🏢 Esquadra</h2>
@@ -1269,10 +1355,10 @@
                 </div>
             </div>
 
-            <!-- 7. UTILIZADORES -->
+            <!-- 8. UTILIZADORES -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-users')">
-                    <h2>👮 Utilizadores, Grupos (A–E) e Reposição de Senha</h2>
+                    <h2>👮 Utilizadores, Grupos / Enquadramento e Reposição de Senha</h2>
                     <span class="collapse-arrow" id="arrow-sec-admin-users">▶</span>
                 </div>
                 <div id="sec-admin-users" class="hidden">
@@ -1287,14 +1373,22 @@
                             <input type="text" id="new-u-pass" value="0000" placeholder="0000">
                         </div>
                         <div class="form-group">
-                            <label>Grupo de Trabalho *</label>
-                            <select id="new-u-grupo">
+                            <label>Grupo / Enquadramento *</label>
+                            <select id="new-u-grupo" onchange="aoMudarGrupoUtilizadorForm()">
+                                <option value="" selected disabled>-- Selecionar --</option>
                                 <option value="A">Grupo A</option>
                                 <option value="B">Grupo B</option>
                                 <option value="C">Grupo C</option>
                                 <option value="D">Grupo D</option>
-                                <option value="E" selected>Grupo E</option>
+                                <option value="E">Grupo E</option>
+                                <option value="Estrutura de Comando">Estrutura de Comando</option>
+                                <option value="Escriturário">Escriturário</option>
+                                <option value="MIPP">MIPP</option>
+                                <option value="Outro">Outro</option>
                             </select>
+                            <div id="new-u-grupo-outro-wrap" class="hidden" style="margin-top:8px;">
+                                <input type="text" id="new-u-grupo-outro-texto" placeholder="Escreve qual é o grupo / secção...">
+                            </div>
                         </div>
                     </div>
                     <div class="grid-2">
@@ -1325,7 +1419,7 @@
                 </div>
             </div>
 
-            <!-- 8. POSTOS -->
+            <!-- 9. POSTOS -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-postos')">
                     <h2>🎖️ Postos Policiais</h2>
@@ -1340,7 +1434,7 @@
                 </div>
             </div>
 
-            <!-- 9. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
+            <!-- 10. TIPOS, SUBTIPOS, PAPÉIS E DOCUMENTOS -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-tipos')">
                     <h2>🗂️ Tipos, Subtipos, Intervenientes e Documentos</h2>
@@ -1386,7 +1480,7 @@
                 </div>
             </div>
 
-            <!-- 10. CAMPOS EXTRA -->
+            <!-- 11. CAMPOS EXTRA -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-extras')">
                     <h2>➕ Campos Extra Personalizados</h2>
@@ -1406,6 +1500,7 @@
 
 <script>
     const GRUPOS = ["A", "B", "C", "D", "E"];
+    const OPCOES_GRUPO_UTILIZADOR = ["A", "B", "C", "D", "E", "Estrutura de Comando", "Escriturário", "MIPP", "Outro"];
     const SENHA_PADRAO = "0000";
     const SESSION_KEY = "sentinela_sessao_ativa";
 
@@ -1430,8 +1525,18 @@
         E: { dataRef: "2027-01-01", posRef: 8 }
     };
 
+    function obterAnoCivilAtual() {
+        return String(new Date().getFullYear());
+    }
+
     const DEFAULT_DATA = {
         esquadra: "Sentinela",
+        processosConfig: {
+            nuipcSufixo: "SELSB",
+            nppAno: obterAnoCivilAtual(),
+            nppAnoManual: false,
+            ultimoAnoCivilVisto: obterAnoCivilAtual()
+        },
         users: [
             { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "", contacto: "", posto: "Chefe Principal", grupo: null, role: "admin", mustChangePassword: false }
         ],
@@ -1459,13 +1564,13 @@
         ],
         tiposOcorrencia: ["Furto", "Roubo", "Abertura de Porta", "Violência Doméstica", "Acidente de Viação", "Desordem / Ruído", "Outro"],
         subtiposPorTipo: {
-            "Furto": ["Furto no interior de viatura", "Furto no interior de estabelecimento", "Furto em residência", "Furto na via pública"],
-            "Roubo": ["Roubo na via pública", "Roubo em estabelecimento", "Roubo em residência"],
-            "Abertura de Porta": ["Abertura de porta - emergência médica/social", "Abertura de porta - ordem judicial/autoridade"],
-            "Violência Doméstica": ["Ocorrência em contexto familiar/conjugal"],
-            "Acidente de Viação": ["Acidente com feridos", "Acidente com danos materiais"],
-            "Desordem / Ruído": ["Ruído de vizinhança", "Alteração da ordem pública"],
-            "Outro": ["Situação diversa"]
+            "Furto": ["Furto no interior de viatura", "Furto no interior de estabelecimento", "Furto em residência", "Furto na via pública", "Outro"],
+            "Roubo": ["Roubo na via pública", "Roubo em estabelecimento", "Roubo em residência", "Outro"],
+            "Abertura de Porta": ["Abertura de porta - emergência médica/social", "Abertura de porta - ordem judicial/autoridade", "Outro"],
+            "Violência Doméstica": ["Ocorrência em contexto familiar/conjugal", "Outro"],
+            "Acidente de Viação": ["Acidente com feridos", "Acidente com danos materiais", "Outro"],
+            "Desordem / Ruído": ["Ruído de vizinhança", "Alteração da ordem pública", "Outro"],
+            "Outro": ["Situação diversa", "Outro"]
         },
         papeisPessoa: ["Participante", "Vítima", "Lesado / Ofendido", "Suspeito", "Testemunha"],
         tiposDocumento: ["Cartão de Cidadão (CC)", "Passaporte", "Título de Residência", "Outro / Sem Doc."],
@@ -1496,6 +1601,18 @@
     if (!Array.isArray(appData.alertas)) appData.alertas = [];
     if (!Array.isArray(appData.feedbacks)) appData.feedbacks = [];
     if (!appData.alertasConfig) appData.alertasConfig = { duracaoPadraoHoras: 24, comentariosAtivos: true };
+    if (!appData.processosConfig) {
+        appData.processosConfig = {
+            nuipcSufixo: "SELSB",
+            nppAno: obterAnoCivilAtual(),
+            nppAnoManual: false,
+            ultimoAnoCivilVisto: obterAnoCivilAtual()
+        };
+    }
+    appData.tiposOcorrencia.forEach(t => {
+        if (!Array.isArray(appData.subtiposPorTipo[t])) appData.subtiposPorTipo[t] = ["Geral", "Outro"];
+        if (!appData.subtiposPorTipo[t].includes("Outro")) appData.subtiposPorTipo[t].push("Outro");
+    });
     appData.users.forEach(u => {
         if (u.role === 'admin') {
             u.grupo = null;
@@ -1514,6 +1631,22 @@
     let grupoSelecionadoDetalhe = null;
     let respostaAtivaPorAlerta = {};
     let _modalOnCancel = null;
+
+    function sincronizarAnoCivilAutomatico() {
+        const anoAtual = obterAnoCivilAtual();
+        if (!appData.processosConfig) {
+            appData.processosConfig = { nuipcSufixo: "SELSB", nppAno: anoAtual, nppAnoManual: false, ultimoAnoCivilVisto: anoAtual };
+        }
+        if (appData.processosConfig.ultimoAnoCivilVisto !== anoAtual) {
+            appData.processosConfig.ultimoAnoCivilVisto = anoAtual;
+            if (!appData.processosConfig.nppAnoManual) {
+                appData.processosConfig.nppAno = anoAtual;
+            }
+            salvarBD();
+        } else if (!appData.processosConfig.nppAno) {
+            appData.processosConfig.nppAno = anoAtual;
+        }
+    }
 
     function salvarBD() {
         localStorage.setItem("sentinela_db_v5", JSON.stringify(appData));
@@ -1663,6 +1796,7 @@
     }
 
     function atualizarRelogio() {
+        sincronizarAnoCivilAutomatico();
         const agora = new Date();
         document.getElementById('live-clock').textContent =
             `${agora.toLocaleDateString('pt-PT')} | ${agora.toLocaleTimeString('pt-PT')}`;
@@ -1756,11 +1890,12 @@
                 `👤 ${formatarAssinaturaUtilizador(currentUser)}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
         } else {
             document.getElementById('current-user-info').textContent =
-                `👤 ${formatarAssinaturaUtilizador(currentUser)} • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+                `👤 ${formatarAssinaturaUtilizador(currentUser)} • Matrícula: ${currentUser.mat || '-'} • ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
         }
     }
 
     function iniciarApp() {
+        sincronizarAnoCivilAutomatico();
         document.getElementById('header-esquadra').textContent = appData.esquadra;
         atualizarBarraUtilizador();
         document.getElementById('nav-admin').classList.toggle('hidden', currentUser.role !== 'admin');
@@ -1980,6 +2115,45 @@
                 </div>
             </div>
         `).join('');
+    }
+
+    // --- NUIPC E NPP (ADMIN) ---
+    function guardarConfigProcessosAdmin() {
+        if (currentUser.role !== 'admin') return;
+        const sufixo = document.getElementById('admin-nuipc-sufixo').value.trim();
+        const ano = document.getElementById('admin-npp-ano').value.trim();
+
+        if (!sufixo || !ano) {
+            abrirAvisoInterno("Campos Obrigatórios", "Preencha as letras/sufixo do NUIPC e o ano do NPP.");
+            return;
+        }
+
+        const anoAtualCivil = obterAnoCivilAtual();
+        appData.processosConfig.nuipcSufixo = sufixo;
+        appData.processosConfig.nppAno = ano;
+        appData.processosConfig.nppAnoManual = (ano !== anoAtualCivil);
+        appData.processosConfig.ultimoAnoCivilVisto = anoAtualCivil;
+
+        salvarBD();
+        if (!document.getElementById('edit-occ-id').value) {
+            document.getElementById('occ-nuipc-sufixo').value = sufixo;
+            document.getElementById('occ-npp-ano').value = ano;
+        }
+        mostrarAvisoAdmin("✅ Configuração de NUIPC e NPP guardada.");
+    }
+
+    function reporAnoCivilNppAdmin() {
+        if (currentUser.role !== 'admin') return;
+        const anoAtualCivil = obterAnoCivilAtual();
+        appData.processosConfig.nppAno = anoAtualCivil;
+        appData.processosConfig.nppAnoManual = false;
+        appData.processosConfig.ultimoAnoCivilVisto = anoAtualCivil;
+        document.getElementById('admin-npp-ano').value = anoAtualCivil;
+        if (!document.getElementById('edit-occ-id').value) {
+            document.getElementById('occ-npp-ano').value = anoAtualCivil;
+        }
+        salvarBD();
+        mostrarAvisoAdmin(`✅ Ano do NPP reposto para o ano civil atual (${anoAtualCivil}).`);
     }
 
     // --- ALERTAS E COMENTÁRIOS ---
@@ -2550,11 +2724,35 @@
             listaSubtipos.map(s => `<option value="${s}" ${s === anterior ? 'selected' : ''}>${s}</option>`).join('');
     }
 
+    function aoMudarTipoForm() {
+        const tipo = document.getElementById('occ-tipo').value;
+        const outroWrap = document.getElementById('occ-tipo-outro-wrap');
+        if (tipo === 'Outro') {
+            outroWrap.classList.remove('hidden');
+        } else {
+            outroWrap.classList.add('hidden');
+            document.getElementById('occ-tipo-outro-texto').value = "";
+        }
+        preencherSubtiposForm();
+    }
+
+    function aoMudarSubtipoForm() {
+        const sub = document.getElementById('occ-subtipo').value;
+        const outroWrap = document.getElementById('occ-subtipo-outro-wrap');
+        if (sub === 'Outro') {
+            outroWrap.classList.remove('hidden');
+        } else {
+            outroWrap.classList.add('hidden');
+            document.getElementById('occ-subtipo-outro-texto').value = "";
+        }
+    }
+
     function preencherSubtiposForm(selecionado = "") {
         const tipo = document.getElementById('occ-tipo').value;
-        const subs = appData.subtiposPorTipo[tipo] || ["Geral"];
+        const subs = appData.subtiposPorTipo[tipo] || ["Geral", "Outro"];
         const sel = document.getElementById('occ-subtipo');
         sel.innerHTML = subs.map(s => `<option value="${s}" ${s === selecionado ? 'selected' : ''}>${s}</option>`).join('');
+        aoMudarSubtipoForm();
     }
 
     function dataHoraLocalAtual() {
@@ -2565,19 +2763,31 @@
 
     function limparErrosValidacao() {
         document.getElementById('msg-validacao-form').innerHTML = "";
-        ['occ-tipo', 'occ-datahora', 'occ-chegada', 'occ-rua', 'occ-resumo'].forEach(id => {
-            document.getElementById(id).classList.remove('campo-erro');
+        ['occ-tipo', 'occ-tipo-outro-texto', 'occ-subtipo-outro-texto', 'occ-datahora', 'occ-chegada', 'occ-rua', 'occ-resumo'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('campo-erro');
         });
     }
 
     function prepararNovoFormulario() {
+        sincronizarAnoCivilAutomatico();
         limparErrosValidacao();
         document.getElementById('edit-occ-id').value = "";
         document.getElementById('form-title').textContent = "➕ Nova Ocorrência";
         document.getElementById('retificacao-aviso').classList.add('hidden');
         document.getElementById('btn-eliminar-editar-wrap').classList.add('hidden');
         document.getElementById('motivo-retificacao').value = "";
-        preencherSubtiposForm();
+
+        document.getElementById('occ-nuipc-num').value = "";
+        document.getElementById('occ-nuipc-sufixo').value = appData.processosConfig.nuipcSufixo || "SELSB";
+        document.getElementById('occ-npp-num').value = "";
+        document.getElementById('occ-npp-ano').value = appData.processosConfig.nppAno || obterAnoCivilAtual();
+
+        document.getElementById('occ-tipo').value = appData.tiposOcorrencia[0] || "Outro";
+        document.getElementById('occ-tipo-outro-texto').value = "";
+        document.getElementById('occ-subtipo-outro-texto').value = "";
+        aoMudarTipoForm();
+
         document.getElementById('occ-datahora').value = dataHoraLocalAtual();
         document.getElementById('occ-chegada').value = dataHoraLocalAtual();
         document.getElementById('occ-rua').value = "";
@@ -2726,6 +2936,23 @@
         return false;
     }
 
+    function formatarResumoProcessos(occ) {
+        const partes = [];
+        const nuipcNum = (occ.nuipcNum || "").trim();
+        const nuipcSuf = (occ.nuipcSufixo || "").trim();
+        const nppNum = (occ.nppNum || "").trim();
+        const nppAno = (occ.nppAno || "").trim();
+
+        if (nuipcNum || nuipcSuf) {
+            partes.push(`<strong>NUIPC:</strong> ${[nuipcNum, nuipcSuf].filter(Boolean).join(" ")}`);
+        }
+        if (nppNum || nppAno) {
+            const nppFmt = (nppNum && nppAno) ? `${nppNum}/${nppAno}` : (nppNum || nppAno);
+            partes.push(`<strong>NPP:</strong> ${nppFmt}`);
+        }
+        return partes.join(" • ");
+    }
+
     function renderizarTurnosDia() {
         const hojeISO = dataISOHoje();
         const ontemISO = dataISOOntem();
@@ -2749,6 +2976,7 @@
                     const aberta = !!occExpandidas[o.id];
                     const moradaCompleta = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}${o.localidade ? ' - ' + o.localidade : ''}`;
                     const autorizado = podeGerirOcorrencia(o);
+                    const procHtml = formatarResumoProcessos(o);
 
                     const pessoasHtml = (o.pessoas && o.pessoas.length) ? `
                         <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
@@ -2788,6 +3016,7 @@
 
                             ${aberta ? `
                                 <div class="occ-details-expanded" onclick="event.stopPropagation()">
+                                    ${procHtml ? `<div>${procHtml}</div>` : ''}
                                     <div><strong>🕒 Chegada ao local:</strong> ${(o.chegada || '').replace('T', ' ') || '-'}</div>
                                     <div><strong>📍 Local:</strong> ${moradaCompleta}</div>
                                     ${(o.testemunhaNome || o.testemunhaMat) ? `<div><strong>👮 Testemunha Policial:</strong> ${o.testemunhaNome || '-'} (${o.testemunhaPosto || ''}) • Matrícula: ${o.testemunhaMat || '-'}</div>` : ''}
@@ -3166,6 +3395,11 @@
     function guardarOcorrencia() {
         limparErrosValidacao();
 
+        const tipoSel = document.getElementById('occ-tipo').value;
+        const subtipoSel = document.getElementById('occ-subtipo').value;
+        const tipoOutroTexto = document.getElementById('occ-tipo-outro-texto').value.trim();
+        const subtipoOutroTexto = document.getElementById('occ-subtipo-outro-texto').value.trim();
+
         const obrigacoes = [
             { id: 'occ-tipo', label: 'Tipo de ocorrência' },
             { id: 'occ-datahora', label: 'Data e hora da ocorrência' },
@@ -3173,6 +3407,13 @@
             { id: 'occ-rua', label: 'Local da ocorrência (Rua)' },
             { id: 'occ-resumo', label: 'Resumo da ocorrência' }
         ];
+
+        if (tipoSel === 'Outro') {
+            obrigacoes.push({ id: 'occ-tipo-outro-texto', label: 'Tipificação do Tipo (Outro)' });
+        }
+        if (subtipoSel === 'Outro') {
+            obrigacoes.push({ id: 'occ-subtipo-outro-texto', label: 'Subtipo de ocorrência (Outro)' });
+        }
 
         const emFalta = [];
         let primeiroErroEl = null;
@@ -3227,9 +3468,22 @@
             extras[inp.dataset.campo] = inp.value.trim();
         });
 
+        const tipoSel = document.getElementById('occ-tipo').value;
+        const subtipoSel = document.getElementById('occ-subtipo').value;
+        const tipoFinal = tipoSel === 'Outro' ? document.getElementById('occ-tipo-outro-texto').value.trim() : tipoSel;
+        const subtipoFinal = subtipoSel === 'Outro' ? document.getElementById('occ-subtipo-outro-texto').value.trim() : subtipoSel;
+
         const dadosAtuais = {
-            tipo: document.getElementById('occ-tipo').value,
-            subtipo: document.getElementById('occ-subtipo').value,
+            nuipcNum: document.getElementById('occ-nuipc-num').value.trim(),
+            nuipcSufixo: document.getElementById('occ-nuipc-sufixo').value.trim(),
+            nppNum: document.getElementById('occ-npp-num').value.trim(),
+            nppAno: document.getElementById('occ-npp-ano').value.trim(),
+            tipo: tipoFinal,
+            tipoSelecionado: tipoSel,
+            tipoOutroTexto: tipoSel === 'Outro' ? tipoFinal : "",
+            subtipo: subtipoFinal,
+            subtipoSelecionado: subtipoSel,
+            subtipoOutroTexto: subtipoSel === 'Outro' ? subtipoFinal : "",
             grupo: currentUser.role === 'admin' ? "A" : (currentUser.grupo || "A"),
             dataHora: document.getElementById('occ-datahora').value,
             chegada: document.getElementById('occ-chegada').value,
@@ -3306,8 +3560,30 @@
         document.getElementById('retificacao-aviso').classList.remove('hidden');
         document.getElementById('btn-eliminar-editar-wrap').classList.remove('hidden');
 
-        document.getElementById('occ-tipo').value = occ.tipo;
-        preencherSubtiposForm(occ.subtipo);
+        document.getElementById('occ-nuipc-num').value = occ.nuipcNum || "";
+        document.getElementById('occ-nuipc-sufixo').value = occ.nuipcSufixo || (appData.processosConfig.nuipcSufixo || "SELSB");
+        document.getElementById('occ-npp-num').value = occ.nppNum || "";
+        document.getElementById('occ-npp-ano').value = occ.nppAno || (appData.processosConfig.nppAno || obterAnoCivilAtual());
+
+        if (occ.tipoSelecionado === 'Outro' || !appData.tiposOcorrencia.includes(occ.tipo)) {
+            document.getElementById('occ-tipo').value = 'Outro';
+            aoMudarTipoForm();
+            document.getElementById('occ-tipo-outro-texto').value = occ.tipoOutroTexto || occ.tipo || "";
+        } else {
+            document.getElementById('occ-tipo').value = occ.tipo;
+            aoMudarTipoForm();
+        }
+
+        const subsDoTipo = appData.subtiposPorTipo[document.getElementById('occ-tipo').value] || [];
+        if (occ.subtipoSelecionado === 'Outro' || (occ.subtipo && !subsDoTipo.includes(occ.subtipo))) {
+            document.getElementById('occ-subtipo').value = 'Outro';
+            aoMudarSubtipoForm();
+            document.getElementById('occ-subtipo-outro-texto').value = occ.subtipoOutroTexto || occ.subtipo || "";
+        } else {
+            document.getElementById('occ-subtipo').value = occ.subtipo || subsDoTipo[0] || "";
+            aoMudarSubtipoForm();
+        }
+
         document.getElementById('occ-datahora').value = occ.dataHora;
         document.getElementById('occ-chegada').value = occ.chegada || "";
         document.getElementById('occ-rua').value = occ.rua;
@@ -3620,8 +3896,24 @@
     }
 
     // --- ADMINISTRAÇÃO ---
+    function aoMudarGrupoUtilizadorForm() {
+        const val = document.getElementById('new-u-grupo').value;
+        const wrap = document.getElementById('new-u-grupo-outro-wrap');
+        if (val === 'Outro') {
+            wrap.classList.remove('hidden');
+        } else {
+            wrap.classList.add('hidden');
+            document.getElementById('new-u-grupo-outro-texto').value = "";
+        }
+    }
+
     function renderizarAdmin() {
+        sincronizarAnoCivilAutomatico();
         renderizarFeedbackAdmin();
+
+        document.getElementById('admin-nuipc-sufixo').value = appData.processosConfig.nuipcSufixo || "SELSB";
+        document.getElementById('admin-npp-ano').value = appData.processosConfig.nppAno || obterAnoCivilAtual();
+
         renderizarCalibragemTurnosAdmin();
 
         const adminObj = appData.users.find(u => u.role === 'admin') || currentUser;
@@ -3638,6 +3930,8 @@
         renderizarListaForaGrupoAdmin();
         document.getElementById('admin-nome-esquadra').value = appData.esquadra;
 
+        const opcoesGrupoSelect = GRUPOS.concat(["Estrutura de Comando", "Escriturário", "MIPP", "Outro"]);
+
         document.getElementById('lista-utilizadores').innerHTML = appData.users.map((u, idx) => {
             if (u.role === 'admin') {
                 return `
@@ -3653,16 +3947,19 @@
                 `;
             }
 
+            const grupoAtual = u.grupo || 'A';
+            const selectVal = opcoesGrupoSelect.includes(grupoAtual) ? grupoAtual : 'Outro';
+
             return `
                 <div class="contact-row">
                     <div>
-                        <strong>${u.nome}</strong> (${u.user}) • <span class="badge badge-group">Grupo ${u.grupo || 'A'}</span>
+                        <strong>${u.nome}</strong> (${u.user}) • <span class="badge badge-group">${grupoAtual}</span>
                         ${u.mustChangePassword ? `<span class="badge badge-hier">Troca senha pendente (${u.pass})</span>` : ''}<br>
                         <span style="font-size:0.8rem; color:var(--muted);">Posto: ${u.posto || '-'} • Matrícula: ${u.mat || '-'} • Contacto: ${u.contacto || '-'}</span>
                     </div>
                     <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                         <select onchange="alterarGrupoNaLista(${idx}, this.value)" style="width:auto; padding:4px 6px; font-size:0.78rem;">
-                            ${GRUPOS.map(g => `<option value="${g}" ${(u.grupo || 'A') === g ? 'selected' : ''}>Grupo ${g}</option>`).join('')}
+                            ${opcoesGrupoSelect.map(g => `<option value="${g}" ${selectVal === g ? 'selected' : ''}>${GRUPOS.includes(g) ? 'Grupo ' + g : g}</option>`).join('')}
                         </select>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="editarUtilizadorNaLista(${idx})">Editar</button>
                         <button type="button" class="btn btn-warning btn-sm" onclick="reporSenhaPadrao(${idx})">Repor Senha</button>
@@ -3765,6 +4062,23 @@
 
     function alterarGrupoNaLista(idx, novoGrupo) {
         if (appData.users[idx].role === 'admin') return;
+        if (novoGrupo === 'Outro') {
+            abrirEdicaoTextoInterna(
+                "Grupo / Enquadramento (Outro)",
+                "Escreve qual é o grupo ou secção que se encaixa",
+                appData.users[idx].grupo || "",
+                (textoOutro) => {
+                    appData.users[idx].grupo = textoOutro;
+                    if (currentUser.user === appData.users[idx].user) {
+                        currentUser.grupo = textoOutro;
+                        atualizarBarraUtilizador();
+                    }
+                    salvarBD();
+                    renderizarAdmin();
+                }
+            );
+            return;
+        }
         appData.users[idx].grupo = novoGrupo;
         if (currentUser.user === appData.users[idx].user) {
             currentUser.grupo = novoGrupo;
@@ -3780,7 +4094,17 @@
         document.getElementById('edit-u-original-user').value = u.user;
         document.getElementById('new-u-user').value = u.user;
         document.getElementById('new-u-pass').value = u.pass;
-        document.getElementById('new-u-grupo').value = u.grupo || "A";
+
+        const gAtual = u.grupo || "A";
+        if (OPCOES_GRUPO_UTILIZADOR.includes(gAtual) && gAtual !== 'Outro') {
+            document.getElementById('new-u-grupo').value = gAtual;
+            aoMudarGrupoUtilizadorForm();
+        } else {
+            document.getElementById('new-u-grupo').value = "Outro";
+            aoMudarGrupoUtilizadorForm();
+            document.getElementById('new-u-grupo-outro-texto').value = gAtual;
+        }
+
         document.getElementById('new-u-nome').value = u.nome || "";
         document.getElementById('new-u-mat').value = u.mat || "";
         document.getElementById('new-u-contacto').value = u.contacto || "";
@@ -3792,7 +4116,8 @@
         document.getElementById('edit-u-original-user').value = "";
         document.getElementById('new-u-user').value = "";
         document.getElementById('new-u-pass').value = SENHA_PADRAO;
-        document.getElementById('new-u-grupo').value = "E";
+        document.getElementById('new-u-grupo').value = "";
+        aoMudarGrupoUtilizadorForm();
         document.getElementById('new-u-nome').value = "";
         document.getElementById('new-u-mat').value = "";
         document.getElementById('new-u-contacto').value = "";
@@ -3832,7 +4157,8 @@
         const originalUser = document.getElementById('edit-u-original-user').value.trim();
         const user = document.getElementById('new-u-user').value.trim();
         const pass = document.getElementById('new-u-pass').value.trim() || SENHA_PADRAO;
-        const grupo = document.getElementById('new-u-grupo').value;
+        const grupoSel = document.getElementById('new-u-grupo').value;
+        const grupoOutroTexto = document.getElementById('new-u-grupo-outro-texto').value.trim();
         const nome = document.getElementById('new-u-nome').value.trim();
         const mat = document.getElementById('new-u-mat').value.trim();
         const contacto = document.getElementById('new-u-contacto').value.trim();
@@ -3842,6 +4168,18 @@
             abrirAvisoInterno("Campos Obrigatórios", "Preencha utilizador, primeiro e último nome e matrícula.");
             return;
         }
+
+        if (!grupoSel) {
+            abrirAvisoInterno("Grupo Obrigatório", "Assinale obrigatoriamente o grupo ou enquadramento do utilizador.");
+            return;
+        }
+
+        if (grupoSel === 'Outro' && !grupoOutroTexto) {
+            abrirAvisoInterno("Grupo / Enquadramento", "Escreve qual é o grupo que se encaixa na opção Outro.");
+            return;
+        }
+
+        const grupoFinal = grupoSel === 'Outro' ? grupoOutroTexto : grupoSel;
 
         const existenteIdx = originalUser
             ? appData.users.findIndex(x => x.user === originalUser)
@@ -3859,7 +4197,7 @@
                 ...appData.users[existenteIdx],
                 user,
                 pass,
-                grupo,
+                grupo: grupoFinal,
                 nome,
                 mat,
                 contacto,
@@ -3871,7 +4209,7 @@
             appData.users.push({
                 user,
                 pass,
-                grupo,
+                grupo: grupoFinal,
                 nome,
                 mat,
                 contacto,
@@ -3928,7 +4266,7 @@
         const val = document.getElementById('novo-tipo-occ').value.trim();
         if (val && !appData.tiposOcorrencia.includes(val)) {
             appData.tiposOcorrencia.push(val);
-            if (!appData.subtiposPorTipo[val]) appData.subtiposPorTipo[val] = ["Geral"];
+            if (!appData.subtiposPorTipo[val]) appData.subtiposPorTipo[val] = ["Geral", "Outro"];
             document.getElementById('novo-tipo-occ').value = "";
             salvarBD();
             preencherListasGerais();
@@ -3950,7 +4288,7 @@
         const tipo = document.getElementById('subtipo-tipo-alvo').value;
         const sub = document.getElementById('novo-subtipo-occ').value.trim();
         if (!tipo || !sub) return;
-        if (!appData.subtiposPorTipo[tipo]) appData.subtiposPorTipo[tipo] = [];
+        if (!appData.subtiposPorTipo[tipo]) appData.subtiposPorTipo[tipo] = ["Outro"];
         if (!appData.subtiposPorTipo[tipo].includes(sub)) {
             appData.subtiposPorTipo[tipo].push(sub);
             document.getElementById('novo-subtipo-occ').value = "";
