@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Gestão Operacional - Esquadra</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --primary: #0f172a;
+            --primary-soft: #1e293b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --warning: #d97706;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+
+        /* Header & Relógio */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-soft) 100%);
+            color: white;
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .header-title { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.2px; }
+        .live-clock {
+            font-size: 0.8rem;
+            color: #bfdbfe;
+            background: rgba(255,255,255,0.08);
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            font-size: 0.8rem;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Navegação */
+        nav {
+            display: flex;
+            background: #1e293b;
+            padding: 6px;
+            gap: 6px;
+            overflow-x: auto;
+        }
+        nav button {
+            flex: 1;
+            background: transparent;
+            color: #cbd5e1;
+            border: none;
+            padding: 10px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.15s;
+        }
+        nav button.active { background: var(--accent); color: white; box-shadow: 0 2px 6px rgba(37,99,235,0.35); }
+
+        /* Containers & Cards */
+        .container { max-width: 860px; margin: 14px auto; padding: 0 12px; }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+        h2, h3 { margin-top: 0; color: var(--primary); }
+        h2 { font-size: 1.1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px; }
+        h3 { font-size: 0.95rem; margin-bottom: 10px; color: #334155; }
+
+        /* KPIs rápidos */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+        @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        .kpi-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        .kpi-val { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+        .kpi-lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+
+        /* Formulários */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+        @media (max-width: 620px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.94rem;
+            background: #fff;
+            color: var(--text);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
+        }
+        textarea { resize: vertical; min-height: 84px; }
+
+        /* Botões */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-primary { background: var(--accent); color: white; width: 100%; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-gps { background: #0284c7; color: white; width: 100%; margin-bottom: 8px; }
+        .btn-gps:hover { background: #0369a1; }
+        .btn-secondary { background: #e2e8f0; color: var(--text); }
+        .btn-secondary:hover { background: #cbd5e1; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
+
+        /* Blocos de Pessoas Envolvidas */
+        .person-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .person-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+        /* Gráfico Circular Interativo */
+        .chart-wrapper { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; padding: 8px 0; }
+        #pieChart { cursor: pointer; max-width: 100%; }
+        .legend-list { flex: 1; min-width: 230px; }
+        .legend-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 8px;
+            border-radius: 6px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.12s;
+        }
+        .legend-item:hover, .legend-item.active { background: #eff6ff; font-weight: 600; }
+        .legend-color { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 8px; }
+
+        /* Lista de Ocorrências */
+        .occ-card { border-left: 5px solid var(--accent); }
+        .occ-card.encerrada { border-left-color: var(--success); }
+        .occ-card.diligencias { border-left-color: var(--warning); }
+        .badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            background: #dbeafe;
+            color: #1e40af;
+            margin-right: 4px;
+        }
+        .badge-group { background: #e2e8f0; color: #0f172a; }
+        .badge-status { background: #fef3c7; color: #92400e; }
+        .badge-status.encerrada { background: #dcfce7; color: #166534; }
+        .occ-meta { font-size: 0.82rem; color: #334155; margin: 8px 0; line-height: 1.45; }
+        .history-box {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            padding: 9px 11px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            max-width: 400px;
+            margin: 56px auto;
+            padding: 0 16px;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<!-- ECRÃ DE LOGIN -->
+<div id="login-screen">
+    <div class="card">
+        <div style="text-align:center; margin-bottom: 16px;">
+            <div style="font-size: 2.1rem;">🛡️</div>
+            <h2 style="border:none; margin-bottom:4px;">Controlo Operacional</h2>
+            <p style="font-size:0.85rem; color:var(--muted); margin:0;">Acesso por utilizador, palavra-passe e grupo</p>
+        </div>
+        <div class="form-group">
+            <label>Utilizador</label>
+            <input type="text" id="login-user" placeholder="Ex: admin ou agente.silva" autocomplete="username">
+        </div>
+        <div class="form-group">
+            <label>Palavra-passe</label>
+            <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+        <p id="login-error" style="color:var(--danger); font-size:0.85rem; text-align:center; margin-top:10px;" class="hidden">Utilizador ou palavra-passe incorretos.</p>
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid #e2e8f0; font-size:0.75rem; color:var(--muted); text-align:center;">
+            Acesso inicial: <strong>admin</strong> | Passe: <strong>1234</strong>
+        </div>
+    </div>
+</div>
+
+<!-- APLICAÇÃO PRINCIPAL -->
+<div id="app-screen" class="hidden">
+    <header>
+        <div class="header-top">
+            <div class="header-title" id="header-esquadra">Esquadra - Registo Operacional</div>
+            <div class="live-clock" id="live-clock">--/--/---- --:--:--</div>
+        </div>
+        <div class="user-bar">
+            <span id="current-user-info">Utilizador: -</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <label for="user-group-select" style="color:#cbd5e1; margin:0; font-size:0.75rem;">Grupo:</label>
+                <select id="user-group-select" onchange="alterarGrupoUtilizadorAtual()" style="width:auto; padding:3px 8px; font-size:0.8rem; border-radius:6px;">
+                    <option value="A">Grupo A</option>
+                    <option value="B">Grupo B</option>
+                    <option value="C">Grupo C</option>
+                    <option value="D">Grupo D</option>
+                    <option value="E">Grupo E</option>
+                </select>
+                <button class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:white;" onclick="logout()">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <nav>
+        <button id="nav-resumo" class="active" onclick="mudarAba('resumo')">📊 Resumo & Gráfico</button>
+        <button id="nav-nova" onclick="mudarAba('nova')">➕ Nova Ocorrência</button>
+        <button id="nav-admin" class="hidden" onclick="mudarAba('admin')">⚙️ Administração</button>
+    </nav>
+
+    <div class="container">
+        <!-- ABA 1: RESUMO EM TEMPO REAL & GRÁFICO -->
+        <div id="tab-resumo">
+            <div class="card">
+                <h2>📈 Resumo da Esquadra em Tempo Real</h2>
+                <div class="kpi-grid" id="kpi-grid">
+                    <div class="kpi-box"><div class="kpi-val" id="kpi-total">0</div><div class="kpi-lbl">Total</div></div>
+                    <div class="kpi-box"><div class="kpi-val" id="kpi-curso" style="color:var(--accent);">0</div><div class="kpi-lbl">Em Curso</div></div>
+                    <div class="kpi-box"><div class="kpi-val" id="kpi-dilig" style="color:var(--warning);">0</div><div class="kpi-lbl">Diligências</div></div>
+                    <div class="kpi-box"><div class="kpi-val" id="kpi-enc" style="color:var(--success);">0</div><div class="kpi-lbl">Encerradas</div></div>
+                </div>
+
+                <div class="grid-3" style="margin-bottom:8px;">
+                    <select id="filtro-grupo" onchange="renderizarOcorrencias()">
+                        <option value="">Todos os grupos (A–E)</option>
+                        <option value="A">Grupo A</option>
+                        <option value="B">Grupo B</option>
+                        <option value="C">Grupo C</option>
+                        <option value="D">Grupo D</option>
+                        <option value="E">Grupo E</option>
+                    </select>
+                    <select id="filtro-tipo" onchange="renderizarOcorrencias()">
+                        <option value="">Todos os tipos</option>
+                    </select>
+                    <input type="text" id="filtro-texto" placeholder="Pesquisar morada, nome, NIP, matrícula..." oninput="renderizarOcorrencias()">
+                </div>
+
+                <div class="chart-wrapper">
+                    <canvas id="pieChart" width="210" height="210"></canvas>
+                    <div class="legend-list" id="chart-legend"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📋 Ocorrências Registadas</h2>
+                <div id="lista-ocorrencias"></div>
+            </div>
+        </div>
+
+        <!-- ABA 2: REGISTAR / RETIFICAR OCORRÊNCIA -->
+        <div id="tab-nova" class="hidden">
+            <div class="card">
+                <h2 id="form-title">➕ Registar Nova Ocorrência</h2>
+                <input type="hidden" id="edit-occ-id" value="">
+
+                <div id="retificacao-aviso" class="history-box hidden" style="margin-bottom:14px;">
+                    <strong>⚠️ Modo de Retificação Ativo:</strong> Os dados anteriores mantêm-se guardados no histórico com data, hora e autor.
+                    <div class="form-group" style="margin-top:8px; margin-bottom:0;">
+                        <label>Motivo da Retificação *</label>
+                        <input type="text" id="motivo-retificacao" placeholder="Ex: Correção de n.º de porta, grupo ou interveniente">
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Tipo de Ocorrência *</label>
+                        <select id="occ-tipo"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Grupo de Trabalho *</label>
+                        <select id="occ-grupo">
+                            <option value="A">Grupo A</option>
+                            <option value="B">Grupo B</option>
+                            <option value="C">Grupo C</option>
+                            <option value="D">Grupo D</option>
+                            <option value="E">Grupo E</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Estado *</label>
+                        <select id="occ-estado">
+                            <option value="Em curso">Em curso</option>
+                            <option value="Aguarda diligências">Aguarda diligências</option>
+                            <option value="Encerrada">Encerrada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Data e Hora da Ocorrência *</label>
+                        <input type="datetime-local" id="occ-datahora">
+                    </div>
+                    <div class="form-group">
+                        <label>Data/Hora Chegada ao Local</label>
+                        <input type="datetime-local" id="occ-chegada">
+                    </div>
+                </div>
+
+                <!-- LOCALIZAÇÃO GPS + EDIÇÃO -->
+                <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px;">
+                    <label style="color:#0284c7;">📍 Local da Ocorrência (GPS + Edição Livre)</label>
+                    <button type="button" class="btn btn-gps" onclick="obterGPS()">📡 Preencher Automaticamente via GPS</button>
+                    <div id="gps-status" style="font-size:0.75rem; color:var(--muted); margin-bottom:8px;"></div>
+
+                    <div class="grid-3">
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label>Rua / Avenida / Lugar *</label>
+                            <input type="text" id="occ-rua" placeholder="Nome da artéria">
+                        </div>
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label>N.º Porta / Lote</label>
+                            <input type="text" id="occ-porta" placeholder="Ex: 14">
+                        </div>
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label>Fração / Andar</label>
+                            <input type="text" id="occ-fracao" placeholder="Ex: 2.º Esq">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>Freguesia / Localidade / Coordenadas</label>
+                        <input type="text" id="occ-localidade" placeholder="Localidade / Código Postal">
+                    </div>
+                </div>
+
+                <!-- EQUIPA POLICIAL -->
+                <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:12px;">
+                    <label>👮 Elementos Policiais no Local</label>
+                    <div class="grid-2">
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label>Polícia Atuante (Nome / Posto)</label>
+                            <input type="text" id="occ-agente-nome" placeholder="Nome do agente">
+                        </div>
+                        <div class="form-group" style="margin-bottom:6px;">
+                            <label>Matrícula / NIP do Atuante *</label>
+                            <input type="text" id="occ-agente-nip" placeholder="Ex: 154321">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Testemunha Policial (Nome / Posto)</label>
+                            <input type="text" id="occ-testemunha-nome" placeholder="Elemento que acompanhou">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label>Matrícula / NIP Testemunha Policial</label>
+                            <input type="text" id="occ-testemunha-nip" placeholder="Ex: 158990">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAMPOS PERSONALIZADOS PELO ADMIN -->
+                <div id="campos-extra-container"></div>
+
+                <div class="form-group">
+                    <label>Resumo da Ocorrência *</label>
+                    <textarea id="occ-resumo" placeholder="Síntese objetiva dos factos, diligências efetuadas e pontos relevantes..."></textarea>
+                </div>
+
+                <!-- INTERVENIENTES -->
+                <div style="margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <label style="margin:0; font-size:0.9rem;">👥 Intervenientes (Vítima, Participante, Suspeito, etc.)</label>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="adicionarBlocoPessoa()">+ Adicionar Pessoa</button>
+                    </div>
+                    <div id="pessoas-container"></div>
+                </div>
+
+                <div class="grid-2">
+                    <button type="button" class="btn btn-secondary" onclick="cancelarEdicao()">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarOcorrencia()">💾 Gravar Ocorrência</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABA 3: ADMINISTRAÇÃO (SÓ ADMIN) -->
+        <div id="tab-admin" class="hidden">
+            <div class="card">
+                <h2>⚙️ Configuração da Esquadra</h2>
+                <div class="form-group">
+                    <label>Nome da Esquadra / Subunidade</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="admin-nome-esquadra">
+                        <button class="btn btn-primary" style="width:auto;" onclick="guardarNomeEsquadra()">Guardar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>👮 Utilizadores, Palavras-Passe e Grupos (A–E)</h2>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>Utilizador (Login)</label>
+                        <input type="text" id="new-u-user" placeholder="Ex: ag.rodrigues">
+                    </div>
+                    <div class="form-group">
+                        <label>Palavra-passe</label>
+                        <input type="text" id="new-u-pass" placeholder="Senha">
+                    </div>
+                    <div class="form-group">
+                        <label>Grupo de Trabalho</label>
+                        <select id="new-u-grupo">
+                            <option value="A">Grupo A</option>
+                            <option value="B">Grupo B</option>
+                            <option value="C">Grupo C</option>
+                            <option value="D">Grupo D</option>
+                            <option value="E" selected>Grupo E</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Nome / Posto</label>
+                        <input type="text" id="new-u-nome" placeholder="Ex: Agente Rodrigues">
+                    </div>
+                    <div class="form-group">
+                        <label>Matrícula / NIP</label>
+                        <input type="text" id="new-u-nip" placeholder="Ex: 150000">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="criarUtilizador()">+ Criar / Atualizar Utilizador</button>
+                <div id="lista-utilizadores" style="margin-top:12px;"></div>
+            </div>
+
+            <div class="card">
+                <h2>🗂️ Editar Opções das Listas</h2>
+                <div class="form-group">
+                    <label>Tipos de Ocorrência</label>
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="novo-tipo-occ" placeholder="Ex: Violência Doméstica">
+                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoLista('tiposOcorrencia', 'novo-tipo-occ')">Adicionar</button>
+                    </div>
+                    <div id="lista-tipos-occ"></div>
+                </div>
+
+                <div class="form-group" style="margin-top:16px;">
+                    <label>Qualidade dos Intervenientes</label>
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="novo-papel-pessoa" placeholder="Ex: Testemunha Civil">
+                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoLista('papeisPessoa', 'novo-papel-pessoa')">Adicionar</button>
+                    </div>
+                    <div id="lista-papeis"></div>
+                </div>
+
+                <div class="form-group" style="margin-top:16px;">
+                    <label>Tipos de Documento de Identificação</label>
+                    <div style="display:flex; gap:8px; margin-bottom:8px;">
+                        <input type="text" id="novo-doc-tipo" placeholder="Ex: Carta de Condução">
+                        <button class="btn btn-primary" style="width:auto;" onclick="adicionarOpcaoLista('tiposDocumento', 'novo-doc-tipo')">Adicionar</button>
+                    </div>
+                    <div id="lista-docs"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>➕ Campos Extra Personalizados</h2>
+                <div style="display:flex; gap:8px; margin-bottom:8px;">
+                    <input type="text" id="novo-campo-extra" placeholder="Ex: Viatura Policial / N.º Expediente">
+                    <button class="btn btn-primary" style="width:auto;" onclick="adicionarCampoExtra()">Adicionar</button>
+                </div>
+                <div id="lista-campos-extra"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const GRUPOS = ["A", "B", "C", "D", "E"];
+    const DEFAULT_DATA = {
+        esquadra: "Esquadra Operacional",
+        users: [
+            { user: "admin", pass: "1234", nome: "Administrador", nip: "000000", grupo: "A", role: "admin" }
+        ],
+        tiposOcorrencia: [
+            "Furto", "Roubo", "Abertura de Porta", "Violência Doméstica",
+            "Acidente de Viação", "Desordem / Ruído", "Dano", "Fiscalização / Detenção", "Outro"
+        ],
+        papeisPessoa: [
+            "Participante", "Vítima", "Lesado / Ofendido", "Suspeito", "Testemunha", "Detido"
+        ],
+        tiposDocumento: [
+            "Cartão de Cidadão (CC)", "Passaporte", "Título de Residência", "Bilhete de Identidade", "Outro / Sem Doc."
+        ],
+        camposExtra: [],
+        ocorrencias: []
+    };
+
+    let appData = JSON.parse(localStorage.getItem("esquadra_db_v2")) || DEFAULT_DATA;
+    let currentUser = null;
+    let tipoDestacado = null;
+
+    function salvarBD() {
+        localStorage.setItem("esquadra_db_v2", JSON.stringify(appData));
+    }
+
+    function atualizarRelogio() {
+        const agora = new Date();
+        document.getElementById('live-clock').textContent =
+            `${agora.toLocaleDateString('pt-PT')} | ${agora.toLocaleTimeString('pt-PT')}`;
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    function fazerLogin() {
+        const u = document.getElementById('login-user').value.trim();
+        const p = document.getElementById('login-pass').value.trim();
+        const found = appData.users.find(x => x.user === u && x.pass === p);
+
+        if (found) {
+            if (!found.grupo) found.grupo = "A";
+            currentUser = found;
+            document.getElementById('login-error').classList.add('hidden');
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            iniciarApp();
+        } else {
+            document.getElementById('login-error').classList.remove('hidden');
+        }
+    }
+
+    function logout() {
+        currentUser = null;
+        document.getElementById('login-pass').value = "";
+        document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function alterarGrupoUtilizadorAtual() {
+        const novoGrupo = document.getElementById('user-group-select').value;
+        currentUser.grupo = novoGrupo;
+        const idx = appData.users.findIndex(u => u.user === currentUser.user);
+        if (idx !== -1) appData.users[idx].grupo = novoGrupo;
+        if (!document.getElementById('edit-occ-id').value) {
+            document.getElementById('occ-grupo').value = novoGrupo;
+        }
+        salvarBD();
+        atualizarBarraUtilizador();
+    }
+
+    function atualizarBarraUtilizador() {
+        document.getElementById('current-user-info').textContent =
+            `👤 ${currentUser.nome} | NIP: ${currentUser.nip} | Grupo ${currentUser.grupo || 'A'}`;
+        document.getElementById('user-group-select').value = currentUser.grupo || 'A';
+    }
+
+    function iniciarApp() {
+        document.getElementById('header-esquadra').textContent = appData.esquadra;
+        atualizarBarraUtilizador();
+
+        if (currentUser.role === 'admin') {
+            document.getElementById('nav-admin').classList.remove('hidden');
+        } else {
+            document.getElementById('nav-admin').classList.add('hidden');
+        }
+
+        preencherSelects();
+        prepararNovoFormulario();
+        renderizarOcorrencias();
+        if (currentUser.role === 'admin') renderizarAdmin();
+    }
+
+    function mudarAba(aba) {
+        ['resumo', 'nova', 'admin'].forEach(t => {
+            document.getElementById(`tab-${t}`).classList.add('hidden');
+            document.getElementById(`nav-${t}`).classList.remove('active');
+        });
+        document.getElementById(`tab-${aba}`).classList.remove('hidden');
+        document.getElementById(`nav-${aba}`).classList.add('active');
+
+        if (aba === 'resumo') renderizarOcorrencias();
+        if (aba === 'admin') renderizarAdmin();
+    }
+
+    function preencherSelects() {
+        const selTipo = document.getElementById('occ-tipo');
+        const filtroTipo = document.getElementById('filtro-tipo');
+        selTipo.innerHTML = appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
+        filtroTipo.innerHTML = `<option value="">Todos os tipos</option>` +
+            appData.tiposOcorrencia.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    function dataHoraLocalAtual() {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        return now.toISOString().slice(0, 16);
+    }
+
+    function prepararNovoFormulario() {
+        document.getElementById('edit-occ-id').value = "";
+        document.getElementById('form-title').textContent = "➕ Registar Nova Ocorrência";
+        document.getElementById('retificacao-aviso').classList.add('hidden');
+        document.getElementById('motivo-retificacao').value = "";
+        document.getElementById('occ-grupo').value = currentUser.grupo || "A";
+        document.getElementById('occ-estado').value = "Em curso";
+        document.getElementById('occ-datahora').value = dataHoraLocalAtual();
+        document.getElementById('occ-chegada').value = dataHoraLocalAtual();
+        document.getElementById('occ-rua').value = "";
+        document.getElementById('occ-porta').value = "";
+        document.getElementById('occ-fracao').value = "";
+        document.getElementById('occ-localidade').value = "";
+        document.getElementById('gps-status').textContent = "";
+        document.getElementById('occ-agente-nome').value = currentUser.nome;
+        document.getElementById('occ-agente-nip').value = currentUser.nip;
+        document.getElementById('occ-testemunha-nome').value = "";
+        document.getElementById('occ-testemunha-nip').value = "";
+        document.getElementById('occ-resumo').value = "";
+        document.getElementById('pessoas-container').innerHTML = "";
+        renderizarCamposExtraForm({});
+    }
+
+    function cancelarEdicao() {
+        prepararNovoFormulario();
+        mudarAba('resumo');
+    }
+
+    function obterGPS() {
+        const status = document.getElementById('gps-status');
+        if (!navigator.geolocation) {
+            status.textContent = "GPS não suportado neste dispositivo.";
+            return;
+        }
+        status.textContent = "A obter coordenadas GPS...";
+        navigator.geolocation.getCurrentPosition(async (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lon = pos.coords.longitude.toFixed(6);
+            status.textContent = `Coordenadas: ${lat}, ${lon}. A obter morada...`;
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1`);
+                const data = await res.json();
+                if (data && data.address) {
+                    const a = data.address;
+                    document.getElementById('occ-rua').value = a.road || a.pedestrian || a.square || "";
+                    document.getElementById('occ-porta').value = a.house_number || "";
+                    const loc = [a.suburb || a.neighbourhood || a.village || a.town || a.city, a.postcode].filter(Boolean).join(" - ");
+                    document.getElementById('occ-localidade').value = `${loc} (${lat}, ${lon})`;
+                    status.textContent = "Morada preenchida via GPS. Edita porta, fração ou rua se necessário.";
+                }
+            } catch (e) {
+                document.getElementById('occ-localidade').value = `GPS: ${lat}, ${lon}`;
+                status.textContent = "Coordenadas obtidas (sem rede para morada).";
+            }
+        }, () => {
+            status.textContent = "Não foi possível obter o GPS. Verifica as permissões de localização.";
+        }, { enableHighAccuracy: true, timeout: 10000 });
+    }
+
+    function adicionarBlocoPessoa(dados = {}) {
+        const container = document.getElementById('pessoas-container');
+        const div = document.createElement('div');
+        div.className = 'person-box';
+
+        const papeisOpts = appData.papeisPessoa.map(p => `<option value="${p}" ${dados.papel === p ? 'selected' : ''}>${p}</option>`).join('');
+        const docsOpts = appData.tiposDocumento.map(d => `<option value="${d}" ${dados.tipoDoc === d ? 'selected' : ''}>${d}</option>`).join('');
+
+        div.innerHTML = `
+            <div class="person-header">
+                <strong style="font-size:0.85rem;">Interveniente</strong>
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.person-box').remove()">Remover</button>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Qualidade *</label>
+                    <select class="p-papel">${papeisOpts}</select>
+                </div>
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input type="text" class="p-nome" value="${dados.nome || ''}" placeholder="Nome">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Tipo de Documento</label>
+                    <select class="p-tipodoc">${docsOpts}</select>
+                </div>
+                <div class="form-group">
+                    <label>N.º CC / Passaporte / Tít. Residência</label>
+                    <input type="text" class="p-numdoc" value="${dados.numDoc || ''}" placeholder="Número">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>N.º de Telemóvel</label>
+                    <input type="tel" class="p-telemovel" value="${dados.telemovel || ''}" placeholder="9XXXXXXXX">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>NIP (se aplicável)</label>
+                    <input type="text" class="p-nip" value="${dados.nip || ''}" placeholder="Opcional">
+                </div>
+            </div>
+        `;
+        container.appendChild(div);
+    }
+
+    function renderizarCamposExtraForm(valores = {}) {
+        const cont = document.getElementById('campos-extra-container');
+        if (!appData.camposExtra.length) {
+            cont.innerHTML = "";
+            return;
+        }
+        cont.innerHTML = appData.camposExtra.map(campo => `
+            <div class="form-group">
+                <label>${campo}</label>
+                <input type="text" class="campo-extra-input" data-campo="${campo}" value="${valores[campo] || ''}">
+            </div>
+        `).join('');
+    }
+
+    function guardarOcorrencia() {
+        const editId = document.getElementById('edit-occ-id').value;
+        const rua = document.getElementById('occ-rua').value.trim();
+        const resumo = document.getElementById('occ-resumo').value.trim();
+        const agenteNip = document.getElementById('occ-agente-nip').value.trim();
+
+        if (!rua || !resumo || !agenteNip) {
+            alert("Preenche a Rua, a Matrícula/NIP do polícia atuante e o Resumo.");
+            return;
+        }
+
+        const pessoas = Array.from(document.querySelectorAll('.person-box')).map(box => ({
+            papel: box.querySelector('.p-papel').value,
+            nome: box.querySelector('.p-nome').value.trim(),
+            tipoDoc: box.querySelector('.p-tipodoc').value,
+            numDoc: box.querySelector('.p-numdoc').value.trim(),
+            telemovel: box.querySelector('.p-telemovel').value.trim(),
+            nip: box.querySelector('.p-nip').value.trim()
+        })).filter(p => p.nome !== "");
+
+        const extras = {};
+        document.querySelectorAll('.campo-extra-input').forEach(inp => {
+            extras[inp.dataset.campo] = inp.value.trim();
+        });
+
+        const dadosAtuais = {
+            tipo: document.getElementById('occ-tipo').value,
+            grupo: document.getElementById('occ-grupo').value,
+            estado: document.getElementById('occ-estado').value,
+            dataHora: document.getElementById('occ-datahora').value,
+            chegada: document.getElementById('occ-chegada').value,
+            rua: rua,
+            porta: document.getElementById('occ-porta').value.trim(),
+            fracao: document.getElementById('occ-fracao').value.trim(),
+            localidade: document.getElementById('occ-localidade').value.trim(),
+            agenteNome: document.getElementById('occ-agente-nome').value.trim(),
+            agenteNip: agenteNip,
+            testemunhaNome: document.getElementById('occ-testemunha-nome').value.trim(),
+            testemunhaNip: document.getElementById('occ-testemunha-nip').value.trim(),
+            resumo: resumo,
+            pessoas: pessoas,
+            extras: extras
+        };
+
+        if (editId) {
+            const motivo = document.getElementById('motivo-retificacao').value.trim();
+            if (!motivo) {
+                alert("Indica o motivo da retificação para ficar registado no histórico.");
+                return;
+            }
+            const idx = appData.ocorrencias.findIndex(o => o.id === editId);
+            const occ = appData.ocorrencias[idx];
+
+            const versaoAnterior = JSON.parse(JSON.stringify(occ));
+            delete versaoAnterior.historico;
+
+            occ.historico.push({
+                dataRetificacao: new Date().toLocaleString('pt-PT'),
+                autorRetificacao: `${currentUser.nome} (${currentUser.nip})`,
+                motivo: motivo,
+                dadosAnteriores: versaoAnterior
+            });
+
+            Object.assign(occ, dadosAtuais);
+        } else {
+            appData.ocorrencias.unshift({
+                id: "OCC-" + Date.now(),
+                criadoPor: currentUser.user,
+                criadoPorNome: `${currentUser.nome} (${currentUser.nip})`,
+                dataRegisto: new Date().toLocaleString('pt-PT'),
+                historico: [],
+                ...dadosAtuais
+            });
+        }
+
+        salvarBD();
+        prepararNovoFormulario();
+        mudarAba('resumo');
+    }
+
+    function editarOcorrencia(id) {
+        const occ = appData.ocorrencias.find(o => o.id === id);
+        if (!occ) return;
+
+        if (currentUser.role !== 'admin' && occ.criadoPor !== currentUser.user) {
+            alert("Apenas o elemento que introduziu esta ocorrência ou o Administrador podem alterá-la.");
+            return;
+        }
+
+        document.getElementById('edit-occ-id').value = occ.id;
+        document.getElementById('form-title').textContent = `✏️ Retificar Ocorrência (${occ.id})`;
+        document.getElementById('retificacao-aviso').classList.remove('hidden');
+        document.getElementById('motivo-retificacao').value = "";
+
+        document.getElementById('occ-tipo').value = occ.tipo;
+        document.getElementById('occ-grupo').value = occ.grupo || currentUser.grupo || "A";
+        document.getElementById('occ-estado').value = occ.estado;
+        document.getElementById('occ-datahora').value = occ.dataHora;
+        document.getElementById('occ-chegada').value = occ.chegada;
+        document.getElementById('occ-rua').value = occ.rua;
+        document.getElementById('occ-porta').value = occ.porta;
+        document.getElementById('occ-fracao').value = occ.fracao;
+        document.getElementById('occ-localidade').value = occ.localidade;
+        document.getElementById('occ-agente-nome').value = occ.agenteNome;
+        document.getElementById('occ-agente-nip').value = occ.agenteNip;
+        document.getElementById('occ-testemunha-nome').value = occ.testemunhaNome;
+        document.getElementById('occ-testemunha-nip').value = occ.testemunhaNip;
+        document.getElementById('occ-resumo').value = occ.resumo;
+
+        renderizarCamposExtraForm(occ.extras || {});
+        document.getElementById('pessoas-container').innerHTML = "";
+        (occ.pessoas || []).forEach(p => adicionarBlocoPessoa(p));
+
+        mudarAba('nova');
+    }
+
+    function renderizarOcorrencias() {
+        const grupoFiltro = document.getElementById('filtro-grupo').value;
+        const tipoFiltro = document.getElementById('filtro-tipo').value;
+        const texto = document.getElementById('filtro-texto').value.toLowerCase();
+
+        const baseFiltrada = appData.ocorrencias.filter(o => {
+            const matchGrupo = !grupoFiltro || (o.grupo || 'A') === grupoFiltro;
+            const matchTipo = !tipoFiltro || o.tipo === tipoFiltro;
+            return matchGrupo && matchTipo;
+        });
+
+        document.getElementById('kpi-total').textContent = baseFiltrada.length;
+        document.getElementById('kpi-curso').textContent = baseFiltrada.filter(o => o.estado === 'Em curso').length;
+        document.getElementById('kpi-dilig').textContent = baseFiltrada.filter(o => o.estado === 'Aguarda diligências').length;
+        document.getElementById('kpi-enc').textContent = baseFiltrada.filter(o => o.estado === 'Encerrada').length;
+
+        desenharGraficoCircular(baseFiltrada);
+
+        const filtradas = baseFiltrada.filter(o => {
+            const matchDestaque = !tipoDestacado || o.tipo === tipoDestacado;
+            const matchTexto = !texto || JSON.stringify(o).toLowerCase().includes(texto);
+            return matchDestaque && matchTexto;
+        });
+
+        const lista = document.getElementById('lista-ocorrencias');
+        if (!filtradas.length) {
+            lista.innerHTML = `<p style="text-align:center; color:var(--muted); padding:20px;">Nenhuma ocorrência encontrada para os filtros selecionados.</p>`;
+            return;
+        }
+
+        lista.innerHTML = filtradas.map(o => {
+            const podeEditar = currentUser.role === 'admin' || o.criadoPor === currentUser.user;
+            const statusClass = o.estado === 'Encerrada' ? 'encerrada' : (o.estado === 'Aguarda diligências' ? 'diligencias' : '');
+            const moradaCompleta = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}${o.localidade ? ' - ' + o.localidade : ''}`;
+
+            const pessoasHtml = (o.pessoas && o.pessoas.length) ? `
+                <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; font-size:0.82rem;">
+                    <strong>Intervenientes:</strong>
+                    <ul style="margin:4px 0 0 18px; padding:0;">
+                        ${o.pessoas.map(p => `<li><strong>${p.papel}:</strong> ${p.nome} ${p.numDoc ? `| ${p.tipoDoc}: ${p.numDoc}` : ''} ${p.telemovel ? `| Tel: ${p.telemovel}` : ''} ${p.nip ? `| NIP: ${p.nip}` : ''}</li>`).join('')}
+                    </ul>
+                </div>` : '';
+
+            const extrasHtml = (o.extras && Object.keys(o.extras).length) ? `
+                <div style="font-size:0.8rem; margin-top:6px; color:#334155;">
+                    ${Object.entries(o.extras).filter(([_,v]) => v).map(([k,v]) => `<span><strong>${k}:</strong> ${v}</span>`).join(' • ')}
+                </div>` : '';
+
+            const historicoHtml = (o.historico && o.historico.length) ? `
+                <details class="history-box">
+                    <summary style="cursor:pointer; font-weight:600;">📜 Histórico de Retificações (${o.historico.length})</summary>
+                    ${o.historico.map((h, i) => `
+                        <div style="margin-top:6px; padding-top:6px; border-top:1px solid #fcd34d;">
+                            <div><strong>#${i+1} em ${h.dataRetificacao}</strong> por ${h.autorRetificacao}</div>
+                            <div><em>Motivo:</em> ${h.motivo}</div>
+                            <div style="color:#78350f; margin-top:2px;">
+                                <strong>Anterior:</strong> [Grupo ${h.dadosAnteriores.grupo || '-'}] [${h.dadosAnteriores.tipo}] ${h.dadosAnteriores.rua} ${h.dadosAnteriores.porta || ''} — "${h.dadosAnteriores.resumo}"
+                            </div>
+                        </div>
+                    `).join('')}
+                </details>` : '';
+
+            return `
+                <div class="card occ-card ${statusClass}">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                        <div>
+                            <span class="badge">${o.tipo}</span>
+                            <span class="badge badge-group">Grupo ${o.grupo || 'A'}</span>
+                            <span class="badge badge-status ${statusClass}">${o.estado}</span>
+                        </div>
+                        ${podeEditar ? `<button class="btn btn-secondary btn-sm" onclick="editarOcorrencia('${o.id}')">✏️ Retificar</button>` : ''}
+                    </div>
+                    <div class="occ-meta">
+                        <strong>🕒 Ocorrência:</strong> ${o.dataHora.replace('T', ' ')} ${o.chegada ? `| <strong>Chegada:</strong> ${o.chegada.replace('T', ' ')}` : ''}<br>
+                        <strong>📍 Local:</strong> ${moradaCompleta}<br>
+                        <strong>👮 Atuante:</strong> ${o.agenteNome} (Matrícula/NIP: ${o.agenteNip})
+                        ${o.testemunhaNome || o.testemunhaNip ? `<br><strong>👮 Testemunha Policial:</strong> ${o.testemunhaNome} (Matrícula/NIP: ${o.testemunhaNip})` : ''}
+                    </div>
+                    <p style="margin:8px 0; font-size:0.9rem; white-space:pre-line;">${o.resumo}</p>
+                    ${extrasHtml}
+                    ${pessoasHtml}
+                    ${historicoHtml}
+                    <div style="font-size:0.72rem; color:#94a3b8; margin-top:8px;">Registado por ${o.criadoPorNome} em ${o.dataRegisto}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function desenharGraficoCircular(ocorrencias) {
+        const canvas = document.getElementById('pieChart');
+        const ctx = canvas.getContext('2d');
+        const legend = document.getElementById('chart-legend');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const total = ocorrencias.length;
+        if (total === 0) {
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.arc(105, 105, 84, 0, Math.PI * 2);
+            ctx.fill();
+            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências para calcular percentagens.</p>`;
+            return;
+        }
+
+        const contagem = {};
+        ocorrencias.forEach(o => contagem[o.tipo] = (contagem[o.tipo] || 0) + 1);
+        const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+
+        const cores = ['#2563eb', '#dc2626', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#db2777', '#4f46e5', '#65a30d'];
+        let anguloInicial = -Math.PI / 2;
+
+        legend.innerHTML = ordenado.map(([tipo, qtd], i) => {
+            const cor = cores[i % cores.length];
+            const pct = ((qtd / total) * 100).toFixed(1);
+            const fatia = (qtd / total) * Math.PI * 2;
+            const ativo = tipoDestacado === tipo;
+
+            ctx.beginPath();
+            ctx.moveTo(105, 105);
+            ctx.arc(105, 105, ativo ? 90 : 84, anguloInicial, anguloInicial + fatia);
+            ctx.closePath();
+            ctx.fillStyle = cor;
+            ctx.fill();
+            anguloInicial += fatia;
+
+            return `
+                <div class="legend-item ${ativo ? 'active' : ''}" onclick="toggleDestaqueTipo('${tipo.replace(/'/g, "\\'")}')">
+                    <span><span class="legend-color" style="background:${cor}"></span>${tipo}</span>
+                    <span><strong>${pct}%</strong> (${qtd})</span>
+                </div>
+            `;
+        }).join('') + `<div style="text-align:right; font-size:0.78rem; color:var(--muted); margin-top:6px;">
+            ${tipoDestacado ? `<a href="#" onclick="toggleDestaqueTipo(null); return false;">Limpar destaque (${tipoDestacado})</a> • ` : ''}Total: <strong>${total}</strong>
+        </div>`;
+
+        ctx.beginPath();
+        ctx.arc(105, 105, 44, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+    }
+
+    function toggleDestaqueTipo(tipo) {
+        tipoDestacado = (tipoDestacado === tipo) ? null : tipo;
+        renderizarOcorrencias();
+    }
+
+    // --- ADMINISTRAÇÃO ---
+    function renderizarAdmin() {
+        document.getElementById('admin-nome-esquadra').value = appData.esquadra;
+
+        document.getElementById('lista-utilizadores').innerHTML = appData.users.map((u, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e2e8f0; font-size:0.84rem; gap:8px; flex-wrap:wrap;">
+                <div>
+                    <strong>${u.nome}</strong> (${u.user}) • <span class="badge badge-group">Grupo ${u.grupo || 'A'}</span> • NIP: ${u.nip} • Passe: <code>${u.pass}</code>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center;">
+                    <select onchange="alterarGrupoNaLista(${idx}, this.value)" style="width:auto; padding:4px 6px; font-size:0.78rem;">
+                        ${GRUPOS.map(g => `<option value="${g}" ${(u.grupo || 'A') === g ? 'selected' : ''}>Grupo ${g}</option>`).join('')}
+                    </select>
+                    ${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="removerUtilizador(${idx})">Apagar</button>` : '<span class="badge">Admin</span>'}
+                </div>
+            </div>
+        `).join('');
+
+        renderizarListaConfig('tiposOcorrencia', 'lista-tipos-occ');
+        renderizarListaConfig('papeisPessoa', 'lista-papeis');
+        renderizarListaConfig('tiposDocumento', 'lista-docs');
+
+        document.getElementById('lista-campos-extra').innerHTML = appData.camposExtra.map((c, idx) => `
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f1f5f9; font-size:0.85rem;">
+                <span>${c}</span>
+                <button class="btn btn-danger btn-sm" onclick="removerCampoExtra(${idx})">Remover</button>
+            </div>
+        `).join('');
+    }
+
+    function alterarGrupoNaLista(idx, novoGrupo) {
+        appData.users[idx].grupo = novoGrupo;
+        if (currentUser.user === appData.users[idx].user) {
+            currentUser.grupo = novoGrupo;
+            atualizarBarraUtilizador();
+        }
+        salvarBD();
+        renderizarAdmin();
+    }
+
+    function guardarNomeEsquadra() {
+        const val = document.getElementById('admin-nome-esquadra').value.trim();
+        if (val) {
+            appData.esquadra = val;
+            document.getElementById('header-esquadra').textContent = val;
+            salvarBD();
+            alert("Nome da esquadra atualizado.");
+        }
+    }
+
+    function criarUtilizador() {
+        const user = document.getElementById('new-u-user').value.trim();
+        const pass = document.getElementById('new-u-pass').value.trim();
+        const grupo = document.getElementById('new-u-grupo').value;
+        const nome = document.getElementById('new-u-nome').value.trim();
+        const nip = document.getElementById('new-u-nip').value.trim();
+
+        if (!user || !pass || !nome) {
+            alert("Preenche utilizador, palavra-passe e nome.");
+            return;
+        }
+        const existente = appData.users.find(x => x.user === user);
+        if (existente) {
+            existente.pass = pass;
+            existente.grupo = grupo;
+            existente.nome = nome;
+            existente.nip = nip;
+        } else {
+            appData.users.push({ user, pass, grupo, nome, nip, role: "user" });
+        }
+        ['new-u-user', 'new-u-pass', 'new-u-nome', 'new-u-nip'].forEach(id => document.getElementById(id).value = "");
+        salvarBD();
+        renderizarAdmin();
+    }
+
+    function removerUtilizador(idx) {
+        appData.users.splice(idx, 1);
+        salvarBD();
+        renderizarAdmin();
+    }
+
+    function renderizarListaConfig(chave, elementId) {
+        document.getElementById(elementId).innerHTML = appData[chave].map((item, idx) => `
+            <span style="display:inline-flex; align-items:center; gap:6px; background:#e2e8f0; padding:4px 10px; border-radius:16px; font-size:0.8rem; margin:3px;">
+                ${item}
+                <strong style="cursor:pointer; color:var(--danger);" onclick="removerOpcaoLista('${chave}', ${idx})">×</strong>
+            </span>
+        `).join('');
+    }
+
+    function adicionarOpcaoLista(chave, inputId) {
+        const val = document.getElementById(inputId).value.trim();
+        if (val && !appData[chave].includes(val)) {
+            appData[chave].push(val);
+            document.getElementById(inputId).value = "";
+            salvarBD();
+            preencherSelects();
+            renderizarAdmin();
+        }
+    }
+
+    function removerOpcaoLista(chave, idx) {
+        if (appData[chave].length <= 1) return;
+        appData[chave].splice(idx, 1);
+        salvarBD();
+        preencherSelects();
+        renderizarAdmin();
+    }
+
+    function adicionarCampoExtra() {
+        const val = document.getElementById('novo-campo-extra').value.trim();
+        if (val && !appData.camposExtra.includes(val)) {
+            appData.camposExtra.push(val);
+            document.getElementById('novo-campo-extra').value = "";
+            salvarBD();
+            renderizarAdmin();
+        }
+    }
+
+    function removerCampoExtra(idx) {
+        appData.camposExtra.splice(idx, 1);
+        salvarBD();
+        renderizarAdmin();
+    }
+</script>
+</body>
+</html>
