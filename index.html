@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0b192c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sentinela">
@@ -30,61 +30,121 @@
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
 
+        /* CABEÇALHO TOPO (ESQUADRA + DATA/HORA) */
         header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-soft) 100%);
+            background: linear-gradient(135deg, #0b192c 0%, #172554 100%);
             color: white;
-            padding: 12px 16px;
+            padding: 13px 16px;
             position: sticky;
             top: 0;
             z-index: 100;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+            border-bottom: 3px solid #f59e0b;
+            box-shadow: 0 4px 14px rgba(11, 25, 44, 0.32);
         }
-        .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .header-title { font-weight: 700; font-size: 1.08rem; }
-        .live-clock {
-            font-size: 0.78rem;
-            color: #bfdbfe;
-            background: rgba(255,255,255,0.08);
-            padding: 4px 9px;
-            border-radius: 999px;
-            font-variant-numeric: tabular-nums;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .user-bar {
+        .header-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255,255,255,0.12);
-            font-size: 0.8rem;
-            gap: 8px;
+            gap: 10px;
             flex-wrap: wrap;
         }
+        .header-title {
+            font-weight: 800;
+            font-size: 1.14rem;
+            letter-spacing: 0.3px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .header-title::before {
+            content: "🛡️";
+            font-size: 1.15rem;
+        }
+        .live-clock {
+            font-size: 0.82rem;
+            color: #fef3c7;
+            background: rgba(245, 158, 11, 0.22);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            white-space: nowrap;
+        }
 
+        /* FAIXA IDENTIFICAÇÃO DO AGENTE (DESTAQUE AZUL COBALTO) */
+        .user-bar {
+            background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%);
+            color: #ffffff;
+            padding: 9px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.83rem;
+            font-weight: 600;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #1e40af;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        }
+        .agent-pill-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .agent-pill {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.77rem;
+            font-weight: 700;
+        }
+        .agent-pill-highlight {
+            background: #fef08a;
+            color: #1e293b;
+            border-color: #fde047;
+        }
+
+        /* BARRA DE FERRAMENTAS / NAVEGAÇÃO (FUNDO CLARO CONTRASTANTE) */
         nav {
             display: flex;
             flex-wrap: wrap;
-            background: #1e293b;
-            padding: 6px;
+            background: #e2e8f0;
+            padding: 8px 10px;
             gap: 6px;
+            border-bottom: 1px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
         }
         nav button {
             flex: 1 1 auto;
             min-width: 104px;
-            background: transparent;
-            color: #cbd5e1;
-            border: none;
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
             padding: 9px 10px;
             font-size: 0.82rem;
-            font-weight: 600;
+            font-weight: 700;
             border-radius: 8px;
             cursor: pointer;
             transition: 0.15s;
             text-align: center;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
-        nav button.active { background: var(--accent); color: white; }
+        nav button:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+        nav button.active {
+            background: #1d4ed8;
+            color: #ffffff;
+            border-color: #1e40af;
+            box-shadow: 0 3px 8px rgba(29, 78, 216, 0.28);
+        }
 
         .container { max-width: 920px; margin: 14px auto; padding: 0 12px; }
 
@@ -294,14 +354,32 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
             margin-bottom: 10px;
             padding-bottom: 6px;
             border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+        }
+        .turno-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .turno-title {
             font-weight: 800;
             font-size: 0.95rem;
             color: var(--primary);
+        }
+        .badge-turno-servico {
+            background: #0f172a;
+            color: #fef08a;
+            border: 1px solid #334155;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.2px;
         }
 
         .occ-compact-rect {
@@ -675,11 +753,12 @@
             <div class="header-title" id="header-esquadra">Sentinela</div>
             <div class="live-clock" id="live-clock">--/--/---- --:--:--</div>
         </div>
-        <div class="user-bar">
-            <span id="current-user-info">Utilizador: -</span>
-            <button class="btn btn-sm" style="background:rgba(220,38,38,0.85); color:white;" onclick="terminarSessao()">Terminar Sessão</button>
-        </div>
     </header>
+
+    <div class="user-bar">
+        <div id="current-user-info" class="agent-pill-group">Utilizador: -</div>
+        <button class="btn btn-sm" style="background:#dc2626; color:white; border:1px solid #991b1b;" onclick="terminarSessao()">Terminar Sessão</button>
+    </div>
 
     <nav>
         <button id="nav-ocorrencias" class="active" onclick="mudarAba('ocorrencias')">📋 Ocorrências</button>
@@ -1885,12 +1964,21 @@
     }
 
     function atualizarBarraUtilizador() {
+        const box = document.getElementById('current-user-info');
         if (currentUser.role === 'admin') {
-            document.getElementById('current-user-info').textContent =
-                `👤 ${formatarAssinaturaUtilizador(currentUser)}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+            box.innerHTML = `
+                <span class="agent-pill">👮 ${formatarAssinaturaUtilizador(currentUser)}</span>
+                <span class="agent-pill agent-pill-highlight">Administrador</span>
+                ${currentUser.contacto ? `<span class="agent-pill">📞 ${currentUser.contacto}</span>` : ''}
+            `;
         } else {
-            document.getElementById('current-user-info').textContent =
-                `👤 ${formatarAssinaturaUtilizador(currentUser)} • Matrícula: ${currentUser.mat || '-'} • ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
+            const gLabel = GRUPOS.includes(currentUser.grupo) ? `Grupo ${currentUser.grupo}` : (currentUser.grupo || 'Grupo A');
+            box.innerHTML = `
+                <span class="agent-pill">👮 ${formatarAssinaturaUtilizador(currentUser)}</span>
+                <span class="agent-pill">Mat. ${currentUser.mat || '-'}</span>
+                <span class="agent-pill agent-pill-highlight">${gLabel}</span>
+                ${currentUser.contacto ? `<span class="agent-pill">📞 ${currentUser.contacto}</span>` : ''}
+            `;
         }
     }
 
@@ -2559,13 +2647,24 @@
         }).join('');
     }
 
-    // --- CALENDÁRIO DE TURNOS (POR TURNO E FOLGAS ORDENADAS, SEM LIMITE DE ANOS) ---
+    // --- CALENDÁRIO DE TURNOS ---
     function obterTurnoGrupoNaData(grupo, isoData) {
         const cfg = appData.turnosPorGrupo[grupo] || DEFAULT_TURNO_REF_POR_GRUPO[grupo] || { dataRef: "2027-01-01", posRef: 0 };
         const diff = diferencaDiasISO(isoData, cfg.dataRef || "2027-01-01");
         const baseOffset = Number(cfg.posRef) || 0;
         const pos = (((baseOffset + diff) % 10) + 10) % 10;
         return CICLO_10_DIAS[pos];
+    }
+
+    function obterGruposDeServicoNoTurno(isoData, turnoFaixa) {
+        const mapaTipo = {
+            "00H00/08H00": "noite",
+            "08H00/16H00": "manha",
+            "16H00/00H00": "tarde"
+        };
+        const tipoAlvo = mapaTipo[turnoFaixa];
+        if (!tipoAlvo) return [];
+        return GRUPOS.filter(g => obterTurnoGrupoNaData(g, isoData).tipo === tipoAlvo);
     }
 
     function badgeTurno(turnoObj) {
@@ -2675,6 +2774,7 @@
         });
         salvarBD();
         renderizarCalendarioTurnos();
+        renderizarTurnosDia();
         mostrarAvisoAdmin("✅ Referências de turnos guardadas para os grupos A–E.");
     }
 
@@ -2953,6 +3053,19 @@
         return partes.join(" • ");
     }
 
+    function obterGrupoOrigemAgente(occ) {
+        const mat = (occ.agenteMat || "").trim();
+        const nome = (occ.agenteNome || "").trim().toLowerCase();
+        const u = appData.users.find(x =>
+            x.role !== 'admin' && (
+                (mat && (x.mat || "").trim() === mat) ||
+                (nome && (x.nome || "").trim().toLowerCase() === nome)
+            )
+        );
+        if (u && u.grupo) return u.grupo;
+        return occ.grupo || "";
+    }
+
     function renderizarTurnosDia() {
         const hojeISO = dataISOHoje();
         const ontemISO = dataISOOntem();
@@ -2970,6 +3083,10 @@
 
         document.getElementById('turnos-container').innerHTML = turnos.map(turno => {
             const listaTurno = occDoDia.filter(o => obterTurnoDaDataHora(o.dataHora) === turno);
+            const gruposServico = obterGruposDeServicoNoTurno(diaSelecionadoISO, turno);
+            const textoGruposServico = gruposServico.length
+                ? `Grupo ${gruposServico.join(" / ")}`
+                : "Sem grupo escalado";
 
             const itensHtml = listaTurno.length
                 ? listaTurno.map(o => {
@@ -2977,6 +3094,10 @@
                     const moradaCompleta = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}${o.localidade ? ' - ' + o.localidade : ''}`;
                     const autorizado = podeGerirOcorrencia(o);
                     const procHtml = formatarResumoProcessos(o);
+                    const grupoAgente = obterGrupoOrigemAgente(o);
+                    const tagGrupoAgente = grupoAgente
+                        ? ` <span class="badge badge-group">${GRUPOS.includes(grupoAgente) ? 'Grupo ' + grupoAgente : grupoAgente}</span>`
+                        : '';
 
                     const pessoasHtml = (o.pessoas && o.pessoas.length) ? `
                         <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
@@ -3010,7 +3131,7 @@
                                 <span style="font-size:0.78rem; color:var(--muted); font-weight:600;">${(o.dataHora || '').replace('T', ' ')}</span>
                             </div>
                             <div class="occ-compact-sub">
-                                👮 <strong>Agente Autuante:</strong> ${o.agenteNome || '-'} (${o.agentePosto || ''}) • Matrícula: <strong>${o.agenteMat || '-'}</strong>
+                                👮 <strong>Agente Autuante:</strong> ${o.agenteNome || '-'} (${o.agentePosto || ''}) • Matrícula: <strong>${o.agenteMat || '-'}</strong>${tagGrupoAgente}
                                 <span style="float:right; font-size:0.75rem; color:var(--accent); font-weight:700;">${aberta ? 'Fechar ▲' : 'Detalhes ▼'}</span>
                             </div>
 
@@ -3037,7 +3158,10 @@
             return `
                 <div class="turno-block ${classeTurnoBloco(turno)}">
                     <div class="turno-header">
-                        <span class="turno-title">⏰ Turno ${turno}</span>
+                        <div class="turno-title-wrap">
+                            <span class="turno-title">⏰ Turno ${turno}</span>
+                            <span class="badge-turno-servico">🛡️ Serviço: ${textoGruposServico}</span>
+                        </div>
                         <span class="badge badge-group">${listaTurno.length} ocorrência(s)</span>
                     </div>
                     ${itensHtml}
@@ -3397,8 +3521,6 @@
 
         const tipoSel = document.getElementById('occ-tipo').value;
         const subtipoSel = document.getElementById('occ-subtipo').value;
-        const tipoOutroTexto = document.getElementById('occ-tipo-outro-texto').value.trim();
-        const subtipoOutroTexto = document.getElementById('occ-subtipo-outro-texto').value.trim();
 
         const obrigacoes = [
             { id: 'occ-tipo', label: 'Tipo de ocorrência' },
