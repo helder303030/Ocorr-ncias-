@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sentinela">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="Nome da imagem">
+    <link rel="apple-touch-icon" href="Icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg">
     <title>Sentinela</title>
     <style>
         :root {
@@ -68,18 +68,21 @@
             background: #1e293b;
             padding: 6px;
             gap: 6px;
+            overflow-x: auto;
         }
         nav button {
             flex: 1;
+            min-width: 96px;
             background: transparent;
             color: #cbd5e1;
             border: none;
             padding: 10px 8px;
-            font-size: 0.85rem;
+            font-size: 0.83rem;
             font-weight: 600;
             border-radius: 8px;
             cursor: pointer;
             transition: 0.15s;
+            white-space: nowrap;
         }
         nav button.active { background: var(--accent); color: white; }
 
@@ -189,6 +192,7 @@
         .btn-secondary { background: #e2e8f0; color: var(--text); }
         .btn-secondary:hover { background: #cbd5e1; }
         .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #b91c1c; }
         .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 6px; }
 
         .day-toolbar {
@@ -203,21 +207,33 @@
             color: #ffffff;
         }
 
+        /* Cores distintas por turno */
         .turno-block {
             border: 1px solid #cbd5e1;
-            border-left: 5px solid var(--primary);
             border-radius: 10px;
             padding: 12px;
             margin-bottom: 12px;
-            background: #f8fafc;
         }
+        .turno-00-08 {
+            background: #eff6ff;
+            border-left: 5px solid #1d4ed8;
+        }
+        .turno-08-16 {
+            background: #ecfdf5;
+            border-left: 5px solid #059669;
+        }
+        .turno-16-00 {
+            background: #fffbeb;
+            border-left: 5px solid #d97706;
+        }
+
         .turno-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
             padding-bottom: 6px;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.1);
         }
         .turno-title {
             font-weight: 800;
@@ -228,16 +244,18 @@
         .occ-compact-rect {
             background: #ffffff;
             border: 1px solid #cbd5e1;
-            border-left: 4px solid var(--accent);
             border-radius: 8px;
             padding: 10px 12px;
             margin-bottom: 8px;
             cursor: pointer;
             transition: 0.15s;
         }
+        .rect-00-08 { border-left: 5px solid #2563eb; }
+        .rect-08-16 { border-left: 5px solid #10b981; }
+        .rect-16-00 { border-left: 5px solid #f59e0b; }
+
         .occ-compact-rect:hover {
-            border-color: var(--accent);
-            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
         }
         .occ-compact-top {
             display: flex;
@@ -357,6 +375,16 @@
             font-size: 0.95rem;
         }
 
+        .group-card-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .group-card-box:hover { background: #eff6ff; }
+
         #login-screen { max-width: 400px; margin: 56px auto; padding: 0 16px; }
         .hidden { display: none !important; }
     </style>
@@ -396,28 +424,19 @@
         </div>
         <div class="user-bar">
             <span id="current-user-info">Utilizador: -</span>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <label for="user-group-select" style="color:#cbd5e1; margin:0; font-size:0.75rem;">Grupo:</label>
-                <select id="user-group-select" onchange="alterarGrupoUtilizadorAtual()" style="width:auto; padding:3px 8px; font-size:0.8rem; border-radius:6px;">
-                    <option value="A">Grupo A</option>
-                    <option value="B">Grupo B</option>
-                    <option value="C">Grupo C</option>
-                    <option value="D">Grupo D</option>
-                    <option value="E">Grupo E</option>
-                </select>
-                <button class="btn btn-sm" style="background:rgba(220,38,38,0.85); color:white;" onclick="terminarSessao()">Terminar Sessão</button>
-            </div>
+            <button class="btn btn-sm" style="background:rgba(220,38,38,0.85); color:white;" onclick="terminarSessao()">Terminar Sessão</button>
         </div>
     </header>
 
     <nav>
         <button id="nav-resumo" class="active" onclick="mudarAba('resumo')">📊 Turnos & Gráfico</button>
+        <button id="nav-grupos" onclick="mudarAba('grupos')">👥 Grupos</button>
         <button id="nav-contactos" onclick="mudarAba('contactos')">📞 Contactos Úteis</button>
         <button id="nav-admin" class="hidden" onclick="mudarAba('admin')">⚙️ Administração</button>
     </nav>
 
     <div class="container">
-        <!-- MOTOR DE BUSCA NO TOPO -->
+        <!-- MOTOR DE BUSCA (APENAS NA PÁGINA INICIAL) -->
         <div id="top-search-wrapper" class="top-search-card">
             <label for="motor-busca-input">🔎 Motor de Busca (Agente por nome/matrícula, Pessoa por nome/n.º documento ou Morada)</label>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -457,27 +476,19 @@
             </div>
 
             <div class="card">
-                <h2>📈 Gráfico por Tipificação e Intervalo de Datas</h2>
-                <div class="grid-3" style="margin-bottom:10px;">
+                <h2>📈 Gráfico por Tipificação (Recuo a partir do dia atual)</h2>
+                <div class="grid-2" style="margin-bottom:10px;">
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Período Rápido</label>
+                        <label>Período Rápido (para trás a partir de hoje)</label>
                         <select id="graf-periodo" onchange="aplicarAtalhoGrafico()">
-                            <option value="personalizado">Calendário (De / Até)</option>
-                            <option value="1d">1 dia (hoje)</option>
-                            <option value="1w">1 semana</option>
-                            <option value="1m">1 mês</option>
+                            <option value="1d" selected>Hoje</option>
+                            <option value="7d">7 dias</option>
+                            <option value="30d">30 dias</option>
                             <option value="3m">3 meses</option>
                             <option value="6m">6 meses</option>
                             <option value="9m">9 meses</option>
                             <option value="1y">1 ano</option>
-                            <option value="ano_civil">Ano civil atual</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>Sentido Temporal</label>
-                        <select id="graf-sentido" onchange="renderizarGrafico()">
-                            <option value="ate_hoje">Até hoje</option>
-                            <option value="atras">Recuado ("atrás" a partir da data)</option>
+                            <option value="personalizado">Calendário (De / Até)</option>
                         </select>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
@@ -493,16 +504,18 @@
                     </div>
                 </div>
 
-                <div class="grid-2" style="margin-bottom:10px;">
+                <div id="graf-calendario-box" class="grid-2 hidden" style="margin-bottom:10px;">
                     <div class="form-group" style="margin-bottom:0;">
                         <label>Data Inicial (Calendário)</label>
                         <input type="date" id="graf-data-inicio" onchange="renderizarGrafico()">
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
-                        <label>Data Final / Referência (Calendário)</label>
+                        <label>Data Final (Calendário)</label>
                         <input type="date" id="graf-data-fim" onchange="renderizarGrafico()">
                     </div>
                 </div>
+
+                <div id="graf-resumo-janela" style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;"></div>
 
                 <div class="chart-wrapper">
                     <canvas id="pieChart" width="210" height="210"></canvas>
@@ -511,7 +524,19 @@
             </div>
         </div>
 
-        <!-- ABA 2: NOVA / RETIFICAR OCORRÊNCIA -->
+        <!-- ABA 2: GRUPOS -->
+        <div id="tab-grupos" class="hidden">
+            <div class="card">
+                <h2>👥 Grupos de Trabalho (A–E)</h2>
+                <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+                    Os elementos são agrupados automaticamente pelo grupo selecionado no seu registo. Clica num grupo para ver os elementos (nome, matrícula e contacto).
+                </p>
+                <div id="grupos-lista-resumo"></div>
+                <div id="grupo-detalhe-box" class="hidden" style="margin-top:14px; padding-top:14px; border-top:1px solid #e2e8f0;"></div>
+            </div>
+        </div>
+
+        <!-- ABA 3: NOVA / RETIFICAR OCORRÊNCIA -->
         <div id="tab-nova" class="hidden">
             <div class="card">
                 <h2 id="form-title">➕ Nova Ocorrência</h2>
@@ -628,6 +653,10 @@
                     <div id="pessoas-container"></div>
                 </div>
 
+                <div id="btn-eliminar-editar-wrap" class="hidden" style="margin-bottom:12px;">
+                    <button type="button" class="btn btn-danger" onclick="eliminarOcorrenciaEmEdicao()">🗑️ Eliminar Ocorrência</button>
+                </div>
+
                 <div class="grid-2">
                     <button type="button" class="btn btn-secondary" onclick="cancelarEdicao()">Cancelar</button>
                     <button type="button" class="btn btn-primary" onclick="guardarOcorrencia()">💾 Gravar Ocorrência</button>
@@ -635,7 +664,7 @@
             </div>
         </div>
 
-        <!-- ABA 3: CONTACTOS ÚTEIS -->
+        <!-- ABA 4: CONTACTOS ÚTEIS -->
         <div id="tab-contactos" class="hidden">
             <div class="card">
                 <h2>📞 Contactos Úteis de Serviço</h2>
@@ -661,7 +690,7 @@
             </div>
         </div>
 
-        <!-- ABA 4: ADMINISTRAÇÃO (SÓ ADMIN) -->
+        <!-- ABA 5: ADMINISTRAÇÃO (SÓ ADMIN) -->
         <div id="tab-admin" class="hidden">
             <div class="card">
                 <h2>🔐 Alterar Dados da Conta Administrador</h2>
@@ -695,9 +724,13 @@
                         <input type="text" id="admin-edit-mat">
                     </div>
                     <div class="form-group">
-                        <label>Posto Admin</label>
-                        <select id="admin-edit-posto"></select>
+                        <label>Contacto Admin</label>
+                        <input type="tel" id="admin-edit-contacto" placeholder="Ex: 9XXXXXXXX">
                     </div>
+                </div>
+                <div class="form-group">
+                    <label>Posto Admin</label>
+                    <select id="admin-edit-posto"></select>
                 </div>
                 <button type="button" class="btn btn-primary" onclick="guardarDadosAdmin()">Guardar Dados do Administrador</button>
             </div>
@@ -714,7 +747,7 @@
             </div>
 
             <div class="card">
-                <h2>👮 Utilizadores, Grupos (A–E), Matrícula e Posto</h2>
+                <h2>👮 Utilizadores, Grupos (A–E), Matrícula, Contacto e Posto</h2>
                 <div class="grid-3">
                     <div class="form-group">
                         <label>Utilizador (Login)</label>
@@ -735,7 +768,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="grid-3">
+                <div class="grid-2">
                     <div class="form-group">
                         <label>Primeiro e Último Nome *</label>
                         <input type="text" id="new-u-nome" placeholder="Ex: João Silva">
@@ -743,6 +776,12 @@
                     <div class="form-group">
                         <label>Matrícula *</label>
                         <input type="text" id="new-u-mat" placeholder="Ex: 154321">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Contacto (Telefone / Telemóvel)</label>
+                        <input type="tel" id="new-u-contacto" placeholder="Ex: 9XXXXXXXX">
                     </div>
                     <div class="form-group">
                         <label>Posto *</label>
@@ -820,7 +859,7 @@
     const DEFAULT_DATA = {
         esquadra: "Sentinela",
         users: [
-            { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "000000", posto: "Chefe Principal", grupo: "A", role: "admin" }
+            { user: "admin", pass: "1234", nome: "Administrador Sistema", mat: "000000", contacto: "", posto: "Chefe Principal", grupo: "A", role: "admin" }
         ],
         postos: [
             "Agente", "Agente Principal", "Agente Coordenador", "Chefe", "Chefe Principal", "Comissário", "Subcomissário"
@@ -844,14 +883,15 @@
         ocorrencias: []
     };
 
-    let appData = JSON.parse(localStorage.getItem("sentinela_db_v1")) || DEFAULT_DATA;
+    let appData = JSON.parse(localStorage.getItem("sentinela_db_v2")) || JSON.parse(localStorage.getItem("sentinela_db_v1")) || DEFAULT_DATA;
     let currentUser = null;
     let tipoDestacado = null;
     let diaSelecionadoISO = dataISOHoje();
     let occExpandidas = {};
+    let grupoSelecionadoDetalhe = null;
 
     function salvarBD() {
-        localStorage.setItem("sentinela_db_v1", JSON.stringify(appData));
+        localStorage.setItem("sentinela_db_v2", JSON.stringify(appData));
     }
 
     function dataISOHoje() {
@@ -875,7 +915,6 @@
     setInterval(atualizarRelogio, 1000);
     atualizarRelogio();
 
-    // --- SESSÃO PERSISTENTE (SÓ SAI AO TERMINAR SESSÃO) ---
     function restaurarSessaoSeExistir() {
         const savedUser = sessionStorage.getItem(SESSION_KEY);
         if (!savedUser) return;
@@ -912,19 +951,9 @@
         document.getElementById('login-screen').classList.remove('hidden');
     }
 
-    function alterarGrupoUtilizadorAtual() {
-        const g = document.getElementById('user-group-select').value;
-        currentUser.grupo = g;
-        const idx = appData.users.findIndex(u => u.user === currentUser.user);
-        if (idx !== -1) appData.users[idx].grupo = g;
-        salvarBD();
-        atualizarBarraUtilizador();
-    }
-
     function atualizarBarraUtilizador() {
         document.getElementById('current-user-info').textContent =
-            `👤 ${currentUser.nome} (${currentUser.posto || 'Agente'}) • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}`;
-        document.getElementById('user-group-select').value = currentUser.grupo || 'A';
+            `👤 ${currentUser.nome} (${currentUser.posto || 'Agente'}) • Matrícula: ${currentUser.mat || '-'} • Grupo ${currentUser.grupo || 'A'}${currentUser.contacto ? ' • Tel: ' + currentUser.contacto : ''}`;
     }
 
     function iniciarApp() {
@@ -943,7 +972,7 @@
     }
 
     function mudarAba(aba) {
-        ['resumo', 'nova', 'contactos', 'admin'].forEach(t => {
+        ['resumo', 'grupos', 'nova', 'contactos', 'admin'].forEach(t => {
             document.getElementById(`tab-${t}`).classList.add('hidden');
             if (document.getElementById(`nav-${t}`)) {
                 document.getElementById(`nav-${t}`).classList.remove('active');
@@ -953,13 +982,16 @@
         if (document.getElementById(`nav-${aba}`)) {
             document.getElementById(`nav-${aba}`).classList.add('active');
         }
+
+        // Motor de busca apenas na página inicial (resumo)
+        document.getElementById('top-search-wrapper').classList.toggle('hidden', aba !== 'resumo');
         document.getElementById('hero-bar').classList.toggle('hidden', aba === 'nova');
-        document.getElementById('top-search-wrapper').classList.toggle('hidden', aba === 'nova');
 
         if (aba === 'resumo') {
             renderizarTurnosDia();
-            renderizarGrafico();
+            aplicarAtalhoGrafico();
         }
+        if (aba === 'grupos') renderizarGrupos();
         if (aba === 'contactos') renderizarContactosUteis();
         if (aba === 'admin' && currentUser.role === 'admin') renderizarAdmin();
     }
@@ -1007,6 +1039,7 @@
         document.getElementById('edit-occ-id').value = "";
         document.getElementById('form-title').textContent = "➕ Nova Ocorrência";
         document.getElementById('retificacao-aviso').classList.add('hidden');
+        document.getElementById('btn-eliminar-editar-wrap').classList.add('hidden');
         document.getElementById('motivo-retificacao').value = "";
         preencherSubtiposForm();
         document.getElementById('occ-datahora').value = dataHoraLocalAtual();
@@ -1032,7 +1065,7 @@
         mudarAba('resumo');
     }
 
-    // --- MOTOR DE BUSCA SUPERIOR ---
+    // --- MOTOR DE BUSCA ---
     function limparMotorBusca() {
         document.getElementById('motor-busca-input').value = "";
         document.getElementById('motor-busca-resultados').innerHTML = "";
@@ -1101,7 +1134,7 @@
         }, 80);
     }
 
-    // --- SELECÇÃO DE DIA (HOJE, ONTEM, CALENDÁRIO) E 3 TURNOS ---
+    // --- SELECÇÃO DE DIA E 3 TURNOS COM CORES DISTINTAS ---
     function selecionarDiaRapido(qual) {
         diaSelecionadoISO = qual === 'ontem' ? dataISOOntem() : dataISOHoje();
         document.getElementById('dia-selecionado-input').value = diaSelecionadoISO;
@@ -1124,9 +1157,29 @@
         return "16H00/00H00";
     }
 
+    function classeTurnoBloco(turno) {
+        if (turno === "00H00/08H00") return "turno-00-08";
+        if (turno === "08H00/16H00") return "turno-08-16";
+        return "turno-16-00";
+    }
+
+    function classeTurnoRetangulo(turno) {
+        if (turno === "00H00/08H00") return "rect-00-08";
+        if (turno === "08H00/16H00") return "rect-08-16";
+        return "rect-16-00";
+    }
+
     function toggleExpandirOcorrencia(id) {
         occExpandidas[id] = !occExpandidas[id];
         renderizarTurnosDia();
+    }
+
+    function podeGerirOcorrencia(occ) {
+        if (!currentUser || !occ) return false;
+        if (currentUser.role === 'admin') return true;
+        if (occ.criadoPor === currentUser.user) return true;
+        if (currentUser.mat && occ.agenteMat && currentUser.mat.trim() === occ.agenteMat.trim()) return true;
+        return false;
     }
 
     function renderizarTurnosDia() {
@@ -1151,8 +1204,7 @@
                 ? listaTurno.map(o => {
                     const aberta = !!occExpandidas[o.id];
                     const moradaCompleta = `${o.rua}${o.porta ? ', n.º ' + o.porta : ''}${o.fracao ? ' (' + o.fracao + ')' : ''}${o.localidade ? ' - ' + o.localidade : ''}`;
-                    const podeVerHistorico = currentUser && (currentUser.role === 'admin' || o.criadoPor === currentUser.user);
-                    const podeEditar = podeVerHistorico;
+                    const autorizado = podeGerirOcorrencia(o);
 
                     const pessoasHtml = (o.pessoas && o.pessoas.length) ? `
                         <div style="margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
@@ -1162,7 +1214,7 @@
                             </ul>
                         </div>` : '';
 
-                    const historicoHtml = (podeVerHistorico && o.historico && o.historico.length) ? `
+                    const historicoHtml = (autorizado && o.historico && o.historico.length) ? `
                         <div class="history-box">
                             <strong>📜 Histórico de Alterações (${o.historico.length}):</strong>
                             ${o.historico.map((h, i) => `
@@ -1177,7 +1229,7 @@
                         </div>` : '';
 
                     return `
-                        <div id="occ-rect-${o.id}" class="occ-compact-rect" onclick="toggleExpandirOcorrencia('${o.id}')">
+                        <div id="occ-rect-${o.id}" class="occ-compact-rect ${classeTurnoRetangulo(turno)}" onclick="toggleExpandirOcorrencia('${o.id}')">
                             <div class="occ-compact-top">
                                 <div>
                                     <span class="badge">${o.tipo}</span>
@@ -1200,7 +1252,7 @@
                                     ${historicoHtml}
                                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;">
                                         <span style="font-size:0.74rem; color:#64748b;">Registado por ${o.criadoPorNome} em ${o.dataRegisto}</span>
-                                        ${podeEditar ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editarOcorrencia('${o.id}')">✏️ Alterar / Retificar</button>` : ''}
+                                        ${autorizado ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editarOcorrencia('${o.id}')">✏️ Alterar / Retificar</button>` : ''}
                                     </div>
                                 </div>
                             ` : ''}
@@ -1210,7 +1262,7 @@
                 : `<div style="font-size:0.82rem; color:var(--muted); padding:6px 2px;">Sem ocorrências registadas neste turno.</div>`;
 
             return `
-                <div class="turno-block">
+                <div class="turno-block ${classeTurnoBloco(turno)}">
                     <div class="turno-header">
                         <span class="turno-title">⏰ Turno ${turno}</span>
                         <span class="badge badge-group">${listaTurno.length} ocorrência(s)</span>
@@ -1221,25 +1273,29 @@
         }).join('');
     }
 
-    // --- GRÁFICO POR TIPIFICAÇÃO E INTERVALO DE DATAS ---
+    // --- GRÁFICO POR TIPIFICAÇÃO (RECUO AUTOMÁTICO A PARTIR DO DIA ATUAL) ---
     function aplicarAtalhoGrafico() {
         const p = document.getElementById('graf-periodo').value;
+        const calBox = document.getElementById('graf-calendario-box');
+
+        if (p === 'personalizado') {
+            calBox.classList.remove('hidden');
+            renderizarGrafico();
+            return;
+        }
+
+        calBox.classList.add('hidden');
         const hoje = new Date();
         const fimISO = dataISOHoje();
         let inicio = new Date(hoje);
 
-        if (p === 'personalizado') {
-            renderizarGrafico();
-            return;
-        }
         if (p === '1d') inicio = new Date(hoje);
-        if (p === '1w') inicio.setDate(hoje.getDate() - 7);
-        if (p === '1m') inicio.setMonth(hoje.getMonth() - 1);
+        if (p === '7d') inicio.setDate(hoje.getDate() - 7);
+        if (p === '30d') inicio.setDate(hoje.getDate() - 30);
         if (p === '3m') inicio.setMonth(hoje.getMonth() - 3);
         if (p === '6m') inicio.setMonth(hoje.getMonth() - 6);
         if (p === '9m') inicio.setMonth(hoje.getMonth() - 9);
         if (p === '1y') inicio.setFullYear(hoje.getFullYear() - 1);
-        if (p === 'ano_civil') inicio = new Date(hoje.getFullYear(), 0, 1);
 
         inicio.setMinutes(inicio.getMinutes() - inicio.getTimezoneOffset());
         document.getElementById('graf-data-inicio').value = inicio.toISOString().slice(0, 10);
@@ -1250,18 +1306,15 @@
     function renderizarGrafico() {
         const dataIni = document.getElementById('graf-data-inicio').value;
         const dataFim = document.getElementById('graf-data-fim').value;
-        const sentido = document.getElementById('graf-sentido').value;
         const grupo = document.getElementById('graf-grupo').value;
+
+        document.getElementById('graf-resumo-janela').textContent =
+            `Intervalo analisado: ${dataIni || 'início'} até ${dataFim || dataISOHoje()}`;
 
         const filtradas = appData.ocorrencias.filter(o => {
             if (grupo && (o.grupo || 'A') !== grupo) return false;
             const diaOcc = (o.dataHora || '').slice(0, 10);
             if (!diaOcc) return false;
-
-            if (sentido === 'atras') {
-                if (dataIni && diaOcc > dataIni) return false;
-                return true;
-            }
             if (dataIni && diaOcc < dataIni) return false;
             if (dataFim && diaOcc > dataFim) return false;
             return true;
@@ -1282,7 +1335,7 @@
             ctx.beginPath();
             ctx.arc(105, 105, 84, 0, Math.PI * 2);
             ctx.fill();
-            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no intervalo selecionado.</p>`;
+            legend.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">Sem ocorrências no período selecionado.</p>`;
             return;
         }
 
@@ -1327,7 +1380,54 @@
         renderizarGrafico();
     }
 
-    // --- SUGESTÃO AUTOMÁTICA DE AGENTE ---
+    // --- SEPARADOR GRUPOS ---
+    function renderizarGrupos() {
+        const resumoEl = document.getElementById('grupos-lista-resumo');
+        resumoEl.innerHTML = GRUPOS.map(g => {
+            const elementos = appData.users.filter(u => (u.grupo || 'A') === g);
+            return `
+                <div class="group-card-box" onclick="abrirDetalheGrupo('${g}')">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="font-size:0.95rem; color:var(--primary);">Grupo ${g}</strong>
+                        <span class="badge">${elementos.length} elemento(s)</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (grupoSelecionadoDetalhe) {
+            abrirDetalheGrupo(grupoSelecionadoDetalhe);
+        } else {
+            document.getElementById('grupo-detalhe-box').classList.add('hidden');
+        }
+    }
+
+    function abrirDetalheGrupo(grupo) {
+        grupoSelecionadoDetalhe = grupo;
+        const box = document.getElementById('grupo-detalhe-box');
+        const elementos = appData.users.filter(u => (u.grupo || 'A') === grupo);
+        box.classList.remove('hidden');
+
+        if (!elementos.length) {
+            box.innerHTML = `<h3>Grupo ${grupo}</h3><p style="font-size:0.84rem; color:var(--muted);">Sem elementos atribuídos a este grupo.</p>`;
+            return;
+        }
+
+        box.innerHTML = `<h3>Elementos do Grupo ${grupo} (${elementos.length})</h3>` +
+            elementos.map(el => `
+                <div class="contact-row">
+                    <div>
+                        <div style="font-weight:700;">${el.nome} <span style="font-weight:500; color:var(--muted);">(${el.posto || 'Elemento'})</span></div>
+                        <div style="font-size:0.82rem; color:#334155;">Matrícula: <strong>${el.mat || '-'}</strong></div>
+                    </div>
+                    <div style="font-size:0.85rem;">
+                        ${el.contacto ? `<a href="tel:${el.contacto.replace(/\s+/g, '')}" class="phone-link" onclick="return confirmarLigacao('${el.nome.replace(/'/g, "\\'")}', '${el.contacto}')">📞 ${el.contacto}</a>` : '<span style="color:var(--muted);">Sem contacto</span>'}
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // --- SUGESTÃO AUTOMÁTICA DE AGENTE E TESTEMUNHA ---
     function sugerirAgente(campoTipo, alvo) {
         const inputId = alvo === 'atuante'
             ? (campoTipo === 'nome' ? 'occ-agente-nome' : 'occ-agente-mat')
@@ -1351,36 +1451,41 @@
             return;
         }
 
+        window._sugestoesAtuais = window._sugestoesAtuais || {};
+        window._sugestoesAtuais[`${alvo}_${campoTipo}`] = matches;
+
         box.innerHTML = matches.map((u, idx) => `
-            <div class="autocomplete-item" onclick="aplicarAgenteSugerido('${alvo}', ${idx})">
+            <div class="autocomplete-item" onclick="event.stopPropagation(); aplicarAgenteSugerido('${alvo}', '${campoTipo}', ${idx})">
                 <strong>${u.nome}</strong> • Matrícula: <strong>${u.mat || '-'}</strong> • ${u.posto || ''}
             </div>
         `).join('');
-        box.dataset.matches = JSON.stringify(matches);
         box.classList.remove('hidden');
     }
 
-    function aplicarAgenteSugerido(alvo, idx) {
-        const boxNome = document.getElementById(`sug-${alvo}-nome`);
-        const boxMat = document.getElementById(`sug-${alvo}-mat`);
-        const raw = boxNome.dataset.matches || boxMat.dataset.matches;
-        if (!raw) return;
-        const matches = JSON.parse(raw);
+    function aplicarAgenteSugerido(alvo, campoTipo, idx) {
+        const chave = `${alvo}_${campoTipo}`;
+        const matches = (window._sugestoesAtuais && window._sugestoesAtuais[chave]) || [];
         const u = matches[idx];
         if (!u) return;
 
         if (alvo === 'atuante') {
-            document.getElementById('occ-agente-nome').value = u.nome;
+            document.getElementById('occ-agente-nome').value = u.nome || "";
             document.getElementById('occ-agente-mat').value = u.mat || "";
             if (u.posto) document.getElementById('occ-agente-posto').value = u.posto;
         } else {
-            document.getElementById('occ-testemunha-nome').value = u.nome;
+            document.getElementById('occ-testemunha-nome').value = u.nome || "";
             document.getElementById('occ-testemunha-mat').value = u.mat || "";
             if (u.posto) document.getElementById('occ-testemunha-posto').value = u.posto;
         }
-        boxNome.classList.add('hidden');
-        boxMat.classList.add('hidden');
+
+        document.querySelectorAll('.autocomplete-list').forEach(el => el.classList.add('hidden'));
     }
+
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.form-group')) {
+            document.querySelectorAll('.autocomplete-list').forEach(el => el.classList.add('hidden'));
+        }
+    });
 
     // --- GPS ---
     function obterGPS() {
@@ -1474,7 +1579,7 @@
         `).join('');
     }
 
-    // --- VALIDAÇÃO E GRAVAÇÃO ---
+    // --- VALIDAÇÃO, GRAVAÇÃO E ELIMINAÇÃO ---
     function guardarOcorrencia() {
         limparErrosValidacao();
 
@@ -1549,7 +1654,7 @@
             extras
         };
 
-        let diaAlvo = (dadosAtuais.dataHora || '').slice(0, 10) || dataISOHoje();
+        const diaAlvo = (dadosAtuais.dataHora || '').slice(0, 10) || dataISOHoje();
 
         if (editId) {
             const motivo = document.getElementById('motivo-retificacao').value.trim() || "Retificação de dados";
@@ -1593,8 +1698,8 @@
         const occ = appData.ocorrencias.find(o => o.id === id);
         if (!occ) return;
 
-        if (currentUser.role !== 'admin' && occ.criadoPor !== currentUser.user) {
-            alert("Apenas o agente que adicionou esta ocorrência ou o Administrador podem alterá-la.");
+        if (!podeGerirOcorrencia(occ)) {
+            alert("Apenas o agente que adicionou/atuante ou o Administrador podem alterar ou eliminar esta ocorrência.");
             return;
         }
 
@@ -1602,6 +1707,7 @@
         document.getElementById('edit-occ-id').value = occ.id;
         document.getElementById('form-title').textContent = `✏️ Alterar / Retificar Ocorrência (${occ.id})`;
         document.getElementById('retificacao-aviso').classList.remove('hidden');
+        document.getElementById('btn-eliminar-editar-wrap').classList.remove('hidden');
 
         document.getElementById('occ-tipo').value = occ.tipo;
         preencherSubtiposForm(occ.subtipo);
@@ -1623,6 +1729,32 @@
         (occ.pessoas || []).forEach(p => adicionarBlocoPessoa(p));
 
         mudarAba('nova');
+    }
+
+    function eliminarOcorrenciaEmEdicao() {
+        const editId = document.getElementById('edit-occ-id').value;
+        if (!editId) return;
+        const occ = appData.ocorrencias.find(o => o.id === editId);
+        if (!occ) return;
+
+        if (!podeGerirOcorrencia(occ)) {
+            alert("Apenas o agente atuante ou o Administrador podem eliminar esta ocorrência.");
+            return;
+        }
+
+        const confirmar = confirm("Tem a certeza de que pretende eliminar a totalidade desta ocorrência registada?");
+        if (!confirmar) return;
+
+        appData.ocorrencias = appData.ocorrencias.filter(o => o.id !== editId);
+        delete occExpandidas[editId];
+        salvarBD();
+        prepararNovoFormulario();
+        mudarAba('resumo');
+        document.getElementById('feedback-global').innerHTML = `
+            <div class="alert-box alert-success" style="margin-bottom:0;">
+                🗑️ A ocorrência foi eliminada com sucesso.
+            </div>
+        `;
     }
 
     // --- CONTACTOS ÚTEIS ---
@@ -1703,6 +1835,7 @@
         document.getElementById('admin-edit-grupo').value = adminObj.grupo || "A";
         document.getElementById('admin-edit-nome').value = adminObj.nome || "";
         document.getElementById('admin-edit-mat').value = adminObj.mat || "";
+        document.getElementById('admin-edit-contacto').value = adminObj.contacto || "";
         if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
 
         document.getElementById('admin-nome-esquadra').value = appData.esquadra;
@@ -1711,7 +1844,7 @@
             <div class="contact-row">
                 <div>
                     <strong>${u.nome}</strong> (${u.user}) • <span class="badge badge-group">Grupo ${u.grupo || 'A'}</span><br>
-                    <span style="font-size:0.8rem; color:var(--muted);">Posto: ${u.posto || '-'} • Matrícula: ${u.mat || '-'} • Passe: <code>${u.pass}</code></span>
+                    <span style="font-size:0.8rem; color:var(--muted);">Posto: ${u.posto || '-'} • Matrícula: ${u.mat || '-'} • Contacto: ${u.contacto || '-'} • Passe: <code>${u.pass}</code></span>
                 </div>
                 <div style="display:flex; gap:6px; align-items:center;">
                     <select onchange="alterarGrupoNaLista(${idx}, this.value)" style="width:auto; padding:4px 6px; font-size:0.78rem;">
@@ -1774,6 +1907,7 @@
         const novoGrupo = document.getElementById('admin-edit-grupo').value;
         const novoNome = document.getElementById('admin-edit-nome').value.trim();
         const novaMat = document.getElementById('admin-edit-mat').value.trim();
+        const novoContacto = document.getElementById('admin-edit-contacto').value.trim();
         const novoPosto = document.getElementById('admin-edit-posto').value;
 
         if (!novoUser || !novaPass || !novoNome) {
@@ -1791,6 +1925,7 @@
                 grupo: novoGrupo,
                 nome: novoNome,
                 mat: novaMat,
+                contacto: novoContacto,
                 posto: novoPosto
             };
             if (currentUser.role === 'admin' || currentUser.user === antigoUser) {
@@ -1831,6 +1966,7 @@
         const grupo = document.getElementById('new-u-grupo').value;
         const nome = document.getElementById('new-u-nome').value.trim();
         const mat = document.getElementById('new-u-mat').value.trim();
+        const contacto = document.getElementById('new-u-contacto').value.trim();
         const posto = document.getElementById('new-u-posto').value;
 
         if (!user || !pass || !nome || !mat) {
@@ -1844,12 +1980,13 @@
             existente.grupo = grupo;
             existente.nome = nome;
             existente.mat = mat;
+            existente.contacto = contacto;
             existente.posto = posto;
         } else {
-            appData.users.push({ user, pass, grupo, nome, mat, posto, role: "user" });
+            appData.users.push({ user, pass, grupo, nome, mat, contacto, posto, role: "user" });
         }
 
-        ['new-u-user', 'new-u-pass', 'new-u-nome', 'new-u-mat'].forEach(id => document.getElementById(id).value = "");
+        ['new-u-user', 'new-u-pass', 'new-u-nome', 'new-u-mat', 'new-u-contacto'].forEach(id => document.getElementById(id).value = "");
         salvarBD();
         renderizarAdmin();
     }
