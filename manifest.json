@@ -2,17 +2,18 @@
   "name": "Sentinela",
   "short_name": "Sentinela",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "Icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg",
+      "src": "icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg",
       "sizes": "192x192",
       "type": "image/jpeg"
     },
     {
-      "src": "Icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg",
+      "src": "icone-de-distintivo-policial-3d-azul-brilhante-com-uma-estrela-central-dentro-de-um-escudo-isolado-em-um-fundo-transparente_1281529-53279.jpg",
       "sizes": "512x512",
       "type": "image/jpeg"
     }
