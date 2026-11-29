@@ -28,7 +28,21 @@
         }
 
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; transition: filter 0.15s ease; }
+        body.privacy-blur #app-screen { filter: blur(14px); pointer-events: none; user-select: none; }
+
+        .maint-top-banner {
+            background: #d97706;
+            color: #ffffff;
+            text-align: center;
+            padding: 8px 14px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            position: sticky;
+            top: 0;
+            z-index: 150;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
 
         header {
             background: linear-gradient(135deg, #0b192c 0%, #172554 100%);
@@ -270,6 +284,25 @@
 
         .form-group { margin-bottom: 12px; position: relative; }
         label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+        .label-inline-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            gap: 8px;
+        }
+        .label-inline-row label { margin-bottom: 0; }
+        .mini-link-btn {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: underline;
+        }
+
         input, select, textarea {
             width: 100%;
             padding: 10px 11px;
@@ -582,6 +615,7 @@
         .alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
         .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
         .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+        .alert-warning { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
 
         .contact-row {
             display: flex;
@@ -740,7 +774,7 @@
             background: #ffffff;
             border-radius: var(--radius);
             width: 100%;
-            max-width: 440px;
+            max-width: 460px;
             padding: 18px;
             box-shadow: 0 18px 36px rgba(15, 23, 42, 0.32);
             border: 1px solid #cbd5e1;
@@ -763,12 +797,32 @@
             justify-content: flex-end;
             flex-wrap: wrap;
         }
+        .summary-box-interno {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            font-size: 0.84rem;
+        }
+        .summary-linha {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .summary-linha:last-child { border-bottom: none; }
 
         #login-screen, #force-password-screen { max-width: 440px; margin: 36px auto; padding: 0 16px; }
         .hidden { display: none !important; }
     </style>
 </head>
 <body>
+
+<div id="admin-maint-banner" class="maint-top-banner hidden">
+    ⚠️ MODO "EM MANUTENÇÃO" ATIVO — Apenas o Administrador tem acesso à aplicação neste momento.
+</div>
 
 <!-- MODAL INTERNO DO SISTEMA -->
 <div id="app-modal-backdrop" class="app-modal-backdrop hidden" onclick="fecharModalInterno(false)">
@@ -779,7 +833,7 @@
     </div>
 </div>
 
-<!-- LOGIN (SEM ESCOLHA DE ESQUADRA — ATRIBUÍDA PELO ADMIN) -->
+<!-- LOGIN RÁPIDO POR MATRÍCULA -->
 <div id="login-screen">
     <div class="card">
         <div style="text-align:center; margin-bottom: 16px;">
@@ -787,25 +841,34 @@
             <h2 style="border:none; margin-bottom:4px;">Sentinela</h2>
             <p style="font-size:0.85rem; color:var(--muted); margin:0;">Acesso direto à esquadra atribuída</p>
         </div>
+        <div id="login-maint-notice" class="alert-box alert-warning hidden">
+            ⚠️ Aplicação em manutenção. Por favor, aguarde enquanto realizamos atualizações.
+        </div>
         <div id="cloud-login-status" style="font-size:0.78rem; text-align:center; margin-bottom:12px; color:var(--muted);">
             🔒 A aguardar autenticação individual...
         </div>
-        <div class="form-group">
-            <label>E-mail ou Utilizador</label>
-            <input type="text" id="login-user" placeholder="Ex: admin@sentinela.local" autocomplete="username">
-        </div>
-        <div class="form-group">
-            <label>Palavra-passe</label>
-            <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') fazerLogin()">
-        </div>
-        <button type="button" class="btn btn-primary" onclick="fazerLogin()">Entrar</button>
+
+        <form id="login-quick-form" autocomplete="on" onsubmit="event.preventDefault(); fazerLogin();">
+            <div class="form-group">
+                <div class="label-inline-row">
+                    <label for="login-user">Matrícula</label>
+                    <button type="button" id="trocar-matricula-btn" class="mini-link-btn hidden" onclick="trocarMatriculaGuardada()">Trocar matrícula</button>
+                </div>
+                <input type="text" id="login-user" name="username" placeholder="Matrícula" autocomplete="username" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') fazerLogin()">
+            </div>
+            <div class="form-group">
+                <label for="login-pass">Palavra-passe</label>
+                <input type="password" id="login-pass" name="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter') fazerLogin()">
+            </div>
+            <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
 
         <div id="biometria-login-wrap" style="margin-top:10px;">
             <button type="button" class="btn btn-bio" onclick="entrarComBiometria()">🪪 Entrar com Rosto / Impressão Digital</button>
             <div id="biometria-status-msg" style="font-size:0.75rem; color:var(--muted); text-align:center; margin-top:6px;"></div>
         </div>
 
-        <p id="login-error" style="color:var(--danger); font-size:0.85rem; text-align:center; margin-top:10px;" class="hidden">Utilizador/e-mail ou palavra-passe incorretos.</p>
+        <p id="login-error" style="color:var(--danger); font-size:0.85rem; text-align:center; margin-top:10px;" class="hidden">Matrícula ou palavra-passe incorretos.</p>
     </div>
 </div>
 
@@ -844,7 +907,10 @@
 
     <div class="user-bar">
         <div id="current-user-info" class="agent-pill-group">Utilizador: -</div>
-        <button class="btn btn-sm" style="background:#dc2626; color:white; border:1px solid #991b1b;" onclick="terminarSessao()">Terminar Sessão</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+            <span class="agent-pill" title="Bloqueio automático após 15 min sem atividade">⏱️ 15m</span>
+            <button class="btn btn-sm" style="background:#dc2626; color:white; border:1px solid #991b1b;" onclick="terminarSessao()">Terminar Sessão</button>
+        </div>
     </div>
 
     <nav>
@@ -1362,6 +1428,18 @@
         <div id="tab-admin" class="hidden">
             <div id="admin-feedback-msg"></div>
 
+            <!-- 0A. MODO "EM MANUTENÇÃO" -->
+            <div class="card" style="border-left:5px solid var(--warning);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+                    <h2 style="border:none; margin:0; padding:0;">🛠️ Modo "Em Manutenção" da Aplicação</h2>
+                    <span id="admin-maint-status-badge" class="badge badge-folga">Operacional</span>
+                </div>
+                <p style="font-size:0.82rem; color:var(--muted); margin:0 0 12px 0;">
+                    Quando ativado, bloqueia o acesso de todos os utilizadores normais enquanto realizas alterações, mantendo o teu acesso de Administrador ativo.
+                </p>
+                <button type="button" id="admin-toggle-maint-btn" class="btn btn-warning" onclick="pedirAlternarModoManutencao()">Ativar Modo "Em Manutenção"</button>
+            </div>
+
             <!-- 0. GESTÃO DE ESQUADRAS -->
             <div class="card">
                 <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-esquadras')">
@@ -1585,8 +1663,8 @@
                     <input type="hidden" id="edit-u-original-user" value="">
                     <div class="grid-3">
                         <div class="form-group">
-                            <label>E-mail / Utilizador (Login) *</label>
-                            <input type="text" id="new-u-user" placeholder="Ex: agente1@sentinela.local">
+                            <label>Matrícula (Login) *</label>
+                            <input type="text" id="new-u-user" placeholder="Matrícula">
                         </div>
                         <div class="form-group">
                             <label>Esquadra Atribuída *</label>
@@ -1660,6 +1738,17 @@
                     </div>
 
                     <div id="lista-utilizadores" style="margin-top:10px;"></div>
+                </div>
+            </div>
+
+            <!-- 8B. AUDITORIA DE AÇÕES CRÍTICAS -->
+            <div class="card">
+                <div class="collapse-header is-collapsed" onclick="toggleSecaoAdmin('sec-admin-auditoria')">
+                    <h2>📜 Registo de Auditoria (Bloqueios, Manutenção e Utilizadores)</h2>
+                    <span class="collapse-arrow" id="arrow-sec-admin-auditoria">▶</span>
+                </div>
+                <div id="sec-admin-auditoria" class="hidden">
+                    <div id="admin-lista-auditoria"></div>
                 </div>
             </div>
 
@@ -1745,7 +1834,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, query, orderBy, limit, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyAOwkC_FV9VwZTrRit0YQNbe4pyfJwdpEM",
@@ -1760,17 +1849,39 @@
     const fbAuth = getAuth(fbApp);
     const fbDb = getFirestore(fbApp);
 
+    const DOMINIO_INTERNO = "@sentinela.local";
     let unidadeAtual = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
     let refsUnidade = criarRefsUnidade(unidadeAtual);
     const refSistemaEsquadras = doc(fbDb, "sistema", "esquadras");
+    const refSistemaEstado = doc(fbDb, "sistema", "estado");
 
     let cloudReady = false;
     let unsubConfig = null;
     let unsubOcorrencias = null;
     let unsubComunicacoes = null;
     let unsubSistema = null;
+    let unsubEstadoGlobal = null;
+    let unsubContaPropria = null;
     let idsAlertasConhecidos = new Set();
     let primeiraCargaAlertas = true;
+
+    window.modoManutencaoAtivo = false;
+    window.auditoriaLogs = [];
+
+    function normalizarLoginParaEmail(valorInput) {
+        const limpo = (valorInput || "").trim().toLowerCase();
+        if (!limpo) return "";
+        if (limpo.includes("@")) return limpo;
+        const uMatch = (appData.users || []).find(u =>
+            (u.mat || "").trim().toLowerCase() === limpo ||
+            (u.user || "").trim().toLowerCase() === limpo
+        );
+        if (uMatch && uMatch.email && uMatch.email.includes("@")) {
+            return uMatch.email.trim().toLowerCase();
+        }
+        return `${limpo}${DOMINIO_INTERNO}`;
+    }
+    window.normalizarLoginParaEmail = normalizarLoginParaEmail;
 
     function criarRefsUnidade(idUnidade) {
         return {
@@ -1845,6 +1956,97 @@
         }
     }
 
+    window.registarAuditoriaFirestore = async function(acao, detalhe) {
+        const autor = currentUser
+            ? `${currentUser.nome || currentUser.user}${currentUser.mat ? ' (Mat. ' + currentUser.mat + ')' : ''}`
+            : (fbAuth.currentUser?.email || "Sistema");
+
+        window.auditoriaLogs.unshift({
+            acao,
+            detalhe,
+            autor,
+            dataStr: new Date().toLocaleString('pt-PT')
+        });
+        window.auditoriaLogs = window.auditoriaLogs.slice(0, 40);
+        if (typeof window.renderizarAuditoriaAdmin === "function") {
+            window.renderizarAuditoriaAdmin();
+        }
+
+        if (!cloudReady || !fbAuth.currentUser) return;
+        try {
+            await addDoc(collection(fbDb, "sistema", "auditoria"), {
+                acao,
+                detalhe,
+                autor,
+                criadoEm: serverTimestamp()
+            });
+        } catch (e) {
+            console.warn("Auditoria não gravada no servidor:", e);
+        }
+    };
+
+    window.carregarAuditoriaFirestore = async function() {
+        if (!cloudReady || !fbAuth.currentUser) return;
+        try {
+            const q = query(collection(fbDb, "sistema", "auditoria"), orderBy("criadoEm", "desc"), limit(30));
+            const snap = await getDocs(q);
+            const lista = [];
+            snap.forEach(d => {
+                const raw = d.data();
+                lista.push({
+                    acao: raw.acao || "-",
+                    detalhe: raw.detalhe || "-",
+                    autor: raw.autor || "-",
+                    dataStr: raw.criadoEm?.toDate
+                        ? raw.criadoEm.toDate().toLocaleString('pt-PT')
+                        : "Recente"
+                });
+            });
+            window.auditoriaLogs = lista;
+            if (typeof window.renderizarAuditoriaAdmin === "function") {
+                window.renderizarAuditoriaAdmin();
+            }
+        } catch (e) {
+            console.warn("Erro ao ler auditoria:", e);
+        }
+    };
+
+    window.setModoManutencaoFirestore = async function(ativo) {
+        window.modoManutencaoAtivo = !!ativo;
+        if (typeof window.atualizarEstadoManutencaoUI === "function") {
+            window.atualizarEstadoManutencaoUI();
+        }
+        if (!cloudReady || !fbAuth.currentUser) return;
+        try {
+            await setDoc(refSistemaEstado, {
+                emManutencao: !!ativo,
+                atualizadoEm: serverTimestamp(),
+                atualizadoPor: currentUser?.user || fbAuth.currentUser.email
+            }, { merge: true });
+        } catch (e) {
+            console.error("Erro ao gravar modo manutenção:", e);
+        }
+    };
+
+    function iniciarMonitorEstadoGlobal() {
+        if (typeof unsubEstadoGlobal === "function") unsubEstadoGlobal();
+        unsubEstadoGlobal = onSnapshot(refSistemaEstado, (snap) => {
+            const ativo = snap.exists() && snap.data().emManutencao === true;
+            window.modoManutencaoAtivo = ativo;
+            if (typeof window.atualizarEstadoManutencaoUI === "function") {
+                window.atualizarEstadoManutencaoUI();
+            }
+            if (currentUser && currentUser.role !== 'admin' && ativo) {
+                if (typeof window.forcarBloqueioPorManutencao === "function") {
+                    window.forcarBloqueioPorManutencao();
+                }
+            }
+        }, (err) => {
+            console.warn("Monitor de estado global:", err);
+        });
+    }
+    iniciarMonitorEstadoGlobal();
+
     function notificarNovosAlertas(listaAlertas) {
         const idsAtuais = new Set((listaAlertas || []).map(a => a.id));
         if (primeiraCargaAlertas) {
@@ -1909,9 +2111,11 @@
         if (typeof unsubConfig === "function") unsubConfig();
         if (typeof unsubOcorrencias === "function") unsubOcorrencias();
         if (typeof unsubComunicacoes === "function") unsubComunicacoes();
+        if (typeof unsubContaPropria === "function") unsubContaPropria();
         unsubConfig = null;
         unsubOcorrencias = null;
         unsubComunicacoes = null;
+        unsubContaPropria = null;
     }
 
     async function carregarUnidadeAtiva(idUnidade, nomeCatalogo = "") {
@@ -2026,7 +2230,7 @@
         });
     }
 
-    function resolverPerfilUtilizadorFirebase(fbUser, esqAtribuida) {
+    function resolverPerfilUtilizadorFirebase(fbUser, esqAtribuida, bloqueadoConta = false) {
         const emailLower = (fbUser.email || "").toLowerCase();
         normalizarEstruturaAppData();
 
@@ -2046,26 +2250,30 @@
                 grupo: null,
                 esquadraId: esqAtribuida || unidadeAtual,
                 role: "admin",
+                bloqueado: false,
                 mustChangePassword: false
             };
         }
 
         if (!perfil) {
+            const matPrefix = emailLower.endsWith(DOMINIO_INTERNO) ? emailLower.split("@")[0] : emailLower;
             perfil = {
-                user: fbUser.email,
+                user: matPrefix,
                 email: fbUser.email,
-                nome: fbUser.email,
-                mat: "",
+                nome: matPrefix,
+                mat: matPrefix,
                 contacto: "",
                 posto: appData.postos[0] || "Agente",
                 grupo: "A",
                 esquadraId: esqAtribuida || unidadeAtual,
                 role: "user",
+                bloqueado: bloqueadoConta,
                 mustChangePassword: false
             };
         }
 
         perfil.esquadraId = esqAtribuida || perfil.esquadraId || unidadeAtual;
+        if (bloqueadoConta) perfil.bloqueado = true;
         return perfil;
     }
 
@@ -2077,18 +2285,18 @@
 
             const emailLower = (user.email || "").toLowerCase();
             let esqAtribuida = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+            let estaBloqueado = false;
 
             try {
                 const contaSnap = await getDoc(doc(fbDb, "contas", emailLower));
                 if (contaSnap.exists()) {
                     const dadosConta = contaSnap.data();
-                    if (dadosConta.esquadraId) {
-                        esqAtribuida = dadosConta.esquadraId;
-                    }
+                    if (dadosConta.esquadraId) esqAtribuida = dadosConta.esquadraId;
+                    estaBloqueado = dadosConta.bloqueado === true;
                 } else if (emailLower !== "admin@sentinela.local") {
                     const erroEl = document.getElementById('login-error');
                     if (erroEl) {
-                        erroEl.textContent = "Esta conta ainda não tem uma esquadra atribuída pelo Administrador.";
+                        erroEl.textContent = "Esta matrícula ainda não tem uma esquadra atribuída pelo Administrador.";
                         erroEl.style.color = "#dc2626";
                         erroEl.classList.remove('hidden');
                     }
@@ -2096,13 +2304,58 @@
                     return;
                 }
             } catch (e) {
-                console.error("Erro ao validar esquadra atribuída:", e);
+                console.error("Erro ao validar conta:", e);
+            }
+
+            const ehAdminLogin = (emailLower === "admin@sentinela.local");
+            if (!ehAdminLogin && estaBloqueado) {
+                const erroEl = document.getElementById('login-error');
+                if (erroEl) {
+                    erroEl.textContent = "O teu acesso encontra-se bloqueado pela Administração.";
+                    erroEl.style.color = "#dc2626";
+                    erroEl.classList.remove('hidden');
+                }
+                await signOut(fbAuth);
+                return;
+            }
+
+            if (!ehAdminLogin && window.modoManutencaoAtivo) {
+                const erroEl = document.getElementById('login-error');
+                if (erroEl) {
+                    erroEl.textContent = "Aplicação em manutenção. Apenas o Administrador pode aceder neste momento.";
+                    erroEl.style.color = "#b45309";
+                    erroEl.classList.remove('hidden');
+                }
+                await signOut(fbAuth);
+                return;
             }
 
             const itemEsq = (window.catalogoEsquadras || []).find(e => e.id === esqAtribuida);
             await carregarUnidadeAtiva(esqAtribuida, itemEsq ? itemEsq.nome : "");
 
-            const perfil = resolverPerfilUtilizadorFirebase(user, esqAtribuida);
+            const perfil = resolverPerfilUtilizadorFirebase(user, esqAtribuida, estaBloqueado);
+            if (!ehAdminLogin && perfil.bloqueado === true) {
+                const erroEl = document.getElementById('login-error');
+                if (erroEl) {
+                    erroEl.textContent = "O teu acesso encontra-se bloqueado pela Administração.";
+                    erroEl.style.color = "#dc2626";
+                    erroEl.classList.remove('hidden');
+                }
+                await signOut(fbAuth);
+                return;
+            }
+
+            // Escuta alterações de bloqueio em tempo real na conta do utilizador
+            if (!ehAdminLogin) {
+                unsubContaPropria = onSnapshot(doc(fbDb, "contas", emailLower), (snapConta) => {
+                    if (snapConta.exists() && snapConta.data().bloqueado === true) {
+                        if (typeof window.forcarBloqueioConta === "function") {
+                            window.forcarBloqueioConta();
+                        }
+                    }
+                });
+            }
+
             window.ativarSessaoUtilizador(perfil);
         } else {
             cloudReady = false;
@@ -2115,20 +2368,20 @@
         const erroEl = document.getElementById('login-error');
         if (erroEl) erroEl.classList.add('hidden');
 
-        let emailParaAuth = identificador.trim().toLowerCase();
-        if (!emailParaAuth.includes("@")) {
-            const uMatch = (appData.users || []).find(u => (u.user || "").toLowerCase() === emailParaAuth);
-            if (uMatch && uMatch.email) {
-                emailParaAuth = uMatch.email.toLowerCase();
-            }
-        }
+        const emailParaAuth = normalizarLoginParaEmail(identificador);
+        if (!emailParaAuth) return;
 
         try {
             await signInWithEmailAndPassword(fbAuth, emailParaAuth, password);
+            const matLimpa = identificador.includes("@") ? identificador.split("@")[0] : identificador.trim();
+            localStorage.setItem("sentinela_ultima_matricula", matLimpa);
+            if (typeof window.atualizarCampoMatriculaGuardadaUI === "function") {
+                window.atualizarCampoMatriculaGuardadaUI();
+            }
         } catch (err) {
             console.error("Erro no login Firebase Auth:", err);
             if (erroEl) {
-                erroEl.textContent = "Utilizador/e-mail ou palavra-passe incorretos.";
+                erroEl.textContent = "Matrícula ou palavra-passe incorretos.";
                 erroEl.style.color = "#dc2626";
                 erroEl.classList.remove('hidden');
             }
@@ -2155,7 +2408,8 @@
                 email: emailNorm,
                 esquadraId: dadosConta.esquadraId,
                 role: dadosConta.role || "user",
-                nome: dadosConta.nome || ""
+                nome: dadosConta.nome || "",
+                bloqueado: dadosConta.bloqueado === true
             }, { merge: true });
         } catch (e) {
             console.error("Erro ao gravar conta global:", e);
@@ -2164,13 +2418,14 @@
 
     window.transferirUtilizadorDeEsquadra = async function(userObj, esqOrigemId, esqDestinoId) {
         if (!cloudReady || !fbAuth.currentUser || !userObj) return;
-        const emailNorm = (userObj.email || userObj.user || "").trim().toLowerCase();
+        const emailNorm = (userObj.email || "").trim().toLowerCase() || normalizarLoginParaEmail(userObj.mat || userObj.user);
 
         if (emailNorm && emailNorm.includes("@")) {
             await window.gravarContaGlobalAdmin(emailNorm, {
                 esquadraId: esqDestinoId,
                 role: userObj.role || "user",
-                nome: userObj.nome || ""
+                nome: userObj.nome || "",
+                bloqueado: userObj.bloqueado === true
             });
         }
 
@@ -2209,7 +2464,7 @@
     window.trocarUnidadeEmSessao = async function(novoId, novoNome) {
         await carregarUnidadeAtiva(novoId, novoNome);
         if (currentUser) {
-            const perfil = resolverPerfilUtilizadorFirebase(fbAuth.currentUser || { email: currentUser.email || currentUser.user }, novoId);
+            const perfil = resolverPerfilUtilizadorFirebase(fbAuth.currentUser || { email: currentUser.email || currentUser.user }, novoId, currentUser.bloqueado === true);
             window.ativarSessaoUtilizador(perfil);
         }
     };
@@ -2221,6 +2476,8 @@
     const SENHA_PADRAO = "0000";
     const SESSION_KEY = "sentinela_sessao_ativa";
     const BIO_CRED_KEY = "sentinela_biometria_cred_v1";
+    const MATRICULA_GUARDADA_KEY = "sentinela_ultima_matricula";
+    const INATIVIDADE_LIMITE_MS = 15 * 60 * 1000; // 15 minutos
     const TURNOS_24H = ["00H00/08H00", "08H00/16H00", "16H00/00H00"];
 
     const CICLO_10_DIAS = [
@@ -2261,7 +2518,7 @@
             ultimoAnoCivilVisto: obterAnoCivilAtual()
         },
         users: [
-            { user: "admin@sentinela.local", email: "admin@sentinela.local", nome: "Administrador Sistema", mat: "", contacto: "", posto: "Chefe Principal", grupo: null, esquadraId: "sentinela-principal", role: "admin", mustChangePassword: false }
+            { user: "admin", email: "admin@sentinela.local", nome: "Administrador Sistema", mat: "", contacto: "", posto: "Chefe Principal", grupo: null, esquadraId: "sentinela-principal", role: "admin", bloqueado: false, mustChangePassword: false }
         ],
         turnosPorGrupo: JSON.parse(JSON.stringify(DEFAULT_TURNO_REF_POR_GRUPO)),
         foraGrupo: {
@@ -2348,6 +2605,9 @@
             if (!u.email && u.user && u.user.includes("@")) {
                 u.email = u.user;
             }
+            if (typeof u.bloqueado !== 'boolean') {
+                u.bloqueado = false;
+            }
             if (typeof u.mustChangePassword !== 'boolean') {
                 u.mustChangePassword = false;
             }
@@ -2365,6 +2625,139 @@
     let grupoSelecionadoDetalhe = null;
     let respostaAtivaPorAlerta = {};
     let _modalOnCancel = null;
+    let _timerInatividadeId = null;
+
+    // --- MATRÍCULA PRÉ-PREENCHIDA NO DISPOSITIVO ---
+    function atualizarCampoMatriculaGuardadaUI() {
+        const inp = document.getElementById('login-user');
+        const btnTrocar = document.getElementById('trocar-matricula-btn');
+        const passInp = document.getElementById('login-pass');
+        const guardada = (localStorage.getItem(MATRICULA_GUARDADA_KEY) || "").trim();
+
+        if (!inp) return;
+        if (guardada) {
+            inp.value = guardada;
+            if (btnTrocar) btnTrocar.classList.remove('hidden');
+            if (passInp && !document.getElementById('login-screen').classList.contains('hidden')) {
+                setTimeout(() => passInp.focus(), 40);
+            }
+        } else {
+            if (btnTrocar) btnTrocar.classList.add('hidden');
+        }
+    }
+    window.atualizarCampoMatriculaGuardadaUI = atualizarCampoMatriculaGuardadaUI;
+
+    function trocarMatriculaGuardada() {
+        localStorage.removeItem(MATRICULA_GUARDADA_KEY);
+        const inp = document.getElementById('login-user');
+        const passInp = document.getElementById('login-pass');
+        const btnTrocar = document.getElementById('trocar-matricula-btn');
+        if (inp) {
+            inp.value = "";
+            inp.focus();
+        }
+        if (passInp) passInp.value = "";
+        if (btnTrocar) btnTrocar.classList.add('hidden');
+    }
+
+    // --- MODO "EM MANUTENÇÃO" UI ---
+    function atualizarEstadoManutencaoUI() {
+        const ativo = !!window.modoManutencaoAtivo;
+        const loginNotice = document.getElementById('login-maint-notice');
+        if (loginNotice) loginNotice.classList.toggle('hidden', !ativo);
+
+        const adminBanner = document.getElementById('admin-maint-banner');
+        if (adminBanner) {
+            adminBanner.classList.toggle('hidden', !(ativo && currentUser && currentUser.role === 'admin'));
+        }
+
+        const badge = document.getElementById('admin-maint-status-badge');
+        const btn = document.getElementById('admin-toggle-maint-btn');
+        if (badge) {
+            badge.textContent = ativo ? "Em Manutenção" : "Operacional";
+            badge.className = `badge ${ativo ? 'badge-alert' : 'badge-folga'}`;
+        }
+        if (btn) {
+            btn.textContent = ativo ? 'Desativar Modo "Em Manutenção"' : 'Ativar Modo "Em Manutenção"';
+            btn.className = `btn ${ativo ? 'btn-success' : 'btn-warning'}`;
+        }
+    }
+    window.atualizarEstadoManutencaoUI = atualizarEstadoManutencaoUI;
+
+    function pedirAlternarModoManutencao() {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const vaiAtivar = !window.modoManutencaoAtivo;
+        abrirConfirmacaoInterna(
+            vaiAtivar ? 'Ativar Modo "Em Manutenção"?' : 'Desativar Modo "Em Manutenção"?',
+            vaiAtivar
+                ? 'Todos os utilizadores normais serão impedidos de aceder ou continuar na aplicação enquanto estiver ativo. O teu acesso de Administrador mantém-se livre.'
+                : 'A aplicação voltará ao funcionamento normal para todos os utilizadores ativos.',
+            async () => {
+                if (typeof window.setModoManutencaoFirestore === "function") {
+                    await window.setModoManutencaoFirestore(vaiAtivar);
+                }
+                if (typeof window.registarAuditoriaFirestore === "function") {
+                    await window.registarAuditoriaFirestore(
+                        vaiAtivar ? "Ativou Modo Manutenção" : "Desativou Modo Manutenção",
+                        `Estado: ${vaiAtivar ? "EM MANUTENÇÃO" : "OPERACIONAL"}`
+                    );
+                }
+                mostrarAvisoAdmin(
+                    vaiAtivar
+                        ? '⚠️ Modo "Em Manutenção" ativado. Utilizadores normais bloqueados.'
+                        : '✅ Modo "Em Manutenção" desativado. Aplicação aberta.'
+                );
+            },
+            null,
+            vaiAtivar ? "Ativar Manutenção" : "Desativar Manutenção",
+            vaiAtivar ? "btn-warning" : "btn-success"
+        );
+    }
+
+    function forcarBloqueioPorManutencao() {
+        terminarSessaoLocalSemFirebase("Aplicação em manutenção. Por favor, aguarde.");
+    }
+    window.forcarBloqueioPorManutencao = forcarBloqueioPorManutencao;
+
+    function forcarBloqueioConta() {
+        terminarSessaoLocalSemFirebase("O teu acesso foi bloqueado pela Administração.");
+    }
+    window.forcarBloqueioConta = forcarBloqueioConta;
+
+    // --- AUTO-LOCK POR INATIVIDADE (15 MINUTOS) + PRIVACIDADE DE ECRÃ ---
+    function limparDadosEmMemoria() {
+        currentUser = null;
+        occExpandidas = {};
+        respostaAtivaPorAlerta = {};
+        const idsLimpar = [
+            'turnos-container', 'lista-alertas-completa', 'home-alertas-pendentes-wrap',
+            'lista-utilizadores', 'admin-lista-auditoria', 'motor-busca-resultados'
+        ];
+        idsLimpar.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = "";
+        });
+    }
+
+    function reiniciarTemporizadorInatividade() {
+        clearTimeout(_timerInatividadeId);
+        if (!currentUser) return;
+        _timerInatividadeId = setTimeout(() => {
+            terminarSessao("Sessão bloqueada automaticamente após 15 minutos sem inatividade.");
+        }, INATIVIDADE_LIMITE_MS);
+    }
+
+    ["pointerdown", "keydown", "touchstart", "scroll"].forEach(evt => {
+        window.addEventListener(evt, reiniciarTemporizadorInatividade, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && currentUser) {
+            document.body.classList.add("privacy-blur");
+        } else {
+            document.body.classList.remove("privacy-blur");
+        }
+    });
 
     // --- CATÁLOGO E GESTÃO DE ESQUADRAS ---
     function popularSelectEsquadras() {
@@ -2497,6 +2890,25 @@
         }).join('');
     }
 
+    function renderizarAuditoriaAdmin() {
+        const box = document.getElementById('admin-lista-auditoria');
+        if (!box) return;
+        const logs = window.auditoriaLogs || [];
+        if (!logs.length) {
+            box.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">Sem registos de auditoria recentes.</p>`;
+            return;
+        }
+        box.innerHTML = logs.map(l => `
+            <div class="contact-row">
+                <div>
+                    <strong>${l.acao}</strong> — <span style="font-size:0.82rem;">${l.detalhe}</span>
+                    <div style="font-size:0.74rem; color:var(--muted);">Por ${l.autor} • ${l.dataStr}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+    window.renderizarAuditoriaAdmin = renderizarAuditoriaAdmin;
+
     // --- NOTIFICAÇÕES DE ALERTAS ---
     async function ativarNotificacoesAlertas() {
         const statusEl = document.getElementById('pessoal-notif-bio-status');
@@ -2558,15 +2970,16 @@
 
         try {
             const challenge = crypto.getRandomValues(new Uint8Array(32));
-            const userIdBytes = new TextEncoder().encode(currentUser.email || currentUser.user);
+            const idConta = currentUser.email || currentUser.user;
+            const userIdBytes = new TextEncoder().encode(idConta);
             const cred = await navigator.credentials.create({
                 publicKey: {
                     challenge,
                     rp: { name: "Sentinela" },
                     user: {
                         id: userIdBytes,
-                        name: currentUser.email || currentUser.user,
-                        displayName: currentUser.nome || currentUser.user
+                        name: idConta,
+                        displayName: currentUser.nome || idConta
                     },
                     pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
                     authenticatorSelection: {
@@ -2580,7 +2993,8 @@
             if (cred && cred.rawId) {
                 localStorage.setItem(BIO_CRED_KEY, JSON.stringify({
                     credId: bufferParaBase64Url(cred.rawId),
-                    email: currentUser.email || currentUser.user
+                    email: idConta,
+                    matricula: currentUser.mat || currentUser.user
                 }));
                 if (statusEl) {
                     statusEl.innerHTML = `<span style="color:var(--success); font-weight:700;">✅ Biometria (rosto / impressão digital) associada a este dispositivo.</span>`;
@@ -2606,7 +3020,7 @@
 
         const guardadaRaw = localStorage.getItem(BIO_CRED_KEY);
         if (!guardadaRaw) {
-            if (msgEl) msgEl.textContent = "Este dispositivo ainda não tem biometria ativada. Entra com e-mail/senha e ativa em Área Pessoal.";
+            if (msgEl) msgEl.textContent = "Este dispositivo ainda não tem biometria ativada. Entra com matrícula e senha e ativa em Área Pessoal.";
             return;
         }
 
@@ -2634,14 +3048,15 @@
 
             if (assertion) {
                 if (msgEl) msgEl.textContent = "Biometria confirmada.";
+                const userInput = document.getElementById('login-user');
+                const matMostrar = guardada.matricula || (guardada.email ? guardada.email.split("@")[0] : "");
+                if (userInput && !userInput.value.trim() && matMostrar) {
+                    userInput.value = matMostrar;
+                }
                 if (erroEl) {
-                    erroEl.textContent = `Biometria validada para ${guardada.email}. Introduz a palavra-passe para abrir a sessão no Firebase Auth.`;
+                    erroEl.textContent = `Biometria validada para a matrícula ${matMostrar}. Confirma a palavra-passe para entrar.`;
                     erroEl.style.color = "#1d4ed8";
                     erroEl.classList.remove('hidden');
-                }
-                const userInput = document.getElementById('login-user');
-                if (userInput && !userInput.value.trim()) {
-                    userInput.value = guardada.email;
                 }
                 const passInput = document.getElementById('login-pass');
                 if (passInput) passInput.focus();
@@ -2745,6 +3160,38 @@
             if (typeof onCancel === 'function') onCancel();
         };
         document.getElementById('modal-btn-confirmar').onclick = () => {
+            fecharModalInterno(true);
+            if (typeof onConfirm === 'function') onConfirm();
+        };
+        backdrop.classList.remove('hidden');
+    }
+
+    function abrirResumoConfirmacaoInterna(titulo, linhasResumo, onConfirm, onCancel = null) {
+        const backdrop = document.getElementById('app-modal-backdrop');
+        document.getElementById('app-modal-title').textContent = titulo;
+        const linhasHtml = (linhasResumo || []).map(([k, v]) => `
+            <div class="summary-linha">
+                <span style="color:var(--muted); font-weight:600;">${k}</span>
+                <span style="font-weight:700; text-align:right;">${v || "-"}</span>
+            </div>
+        `).join('');
+
+        document.getElementById('app-modal-body').innerHTML = `
+            <div>Revê os dados antes de guardar:</div>
+            <div class="summary-box-interno">${linhasHtml}</div>
+        `;
+        _modalOnCancel = onCancel;
+
+        const actions = document.getElementById('app-modal-actions');
+        actions.innerHTML = `
+            <button type="button" class="btn btn-secondary btn-sm" id="modal-btn-voltar">Voltar</button>
+            <button type="button" class="btn btn-success btn-sm" id="modal-btn-confirmar-resumo">Confirmar e Guardar</button>
+        `;
+        document.getElementById('modal-btn-voltar').onclick = () => {
+            fecharModalInterno(false);
+            if (typeof onCancel === 'function') onCancel();
+        };
+        document.getElementById('modal-btn-confirmar-resumo').onclick = () => {
             fecharModalInterno(true);
             if (typeof onConfirm === 'function') onConfirm();
         };
@@ -2856,6 +3303,7 @@
     }
     setInterval(atualizarRelogio, 1000);
     atualizarRelogio();
+    atualizarCampoMatriculaGuardadaUI();
 
     function fazerLogin() {
         const u = document.getElementById('login-user').value.trim();
@@ -2863,7 +3311,7 @@
         const erroEl = document.getElementById('login-error');
 
         if (!u || !p) {
-            erroEl.textContent = "Preenche o e-mail/utilizador e a palavra-passe.";
+            erroEl.textContent = "Preenche a matrícula e a palavra-passe.";
             erroEl.style.color = "#dc2626";
             erroEl.classList.remove('hidden');
             return;
@@ -2892,6 +3340,7 @@
 
         document.getElementById('force-password-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.remove('hidden');
+        reiniciarTemporizadorInatividade();
         iniciarApp();
     }
     window.ativarSessaoUtilizador = ativarSessaoUtilizador;
@@ -2926,13 +3375,28 @@
         iniciarApp();
     }
 
-    function terminarSessao() {
+    function terminarSessaoLocalSemFirebase(mensagemAviso = "") {
+        clearTimeout(_timerInatividadeId);
         sessionStorage.removeItem(SESSION_KEY);
-        currentUser = null;
+        limparDadosEmMemoria();
+        document.body.classList.remove('privacy-blur');
         document.getElementById('login-pass').value = "";
         document.getElementById('app-screen').classList.add('hidden');
         document.getElementById('force-password-screen').classList.add('hidden');
         document.getElementById('login-screen').classList.remove('hidden');
+        atualizarCampoMatriculaGuardadaUI();
+        atualizarEstadoManutencaoUI();
+
+        const erroEl = document.getElementById('login-error');
+        if (mensagemAviso && erroEl) {
+            erroEl.textContent = mensagemAviso;
+            erroEl.style.color = "#b45309";
+            erroEl.classList.remove('hidden');
+        }
+    }
+
+    function terminarSessao(mensagemAviso = "") {
+        terminarSessaoLocalSemFirebase(mensagemAviso);
         if (typeof window.terminarSessaoFirebase === "function") {
             window.terminarSessaoFirebase();
         }
@@ -2964,6 +3428,7 @@
         sincronizarAnoCivilAutomatico();
         document.getElementById('header-esquadra').textContent = appData.esquadra;
         atualizarBarraUtilizador();
+        atualizarEstadoManutencaoUI();
         document.getElementById('nav-admin').classList.toggle('hidden', currentUser.role !== 'admin');
 
         diaSelecionadoISO = dataISOHoje();
@@ -2982,7 +3447,12 @@
         popularSelectEsquadras();
         preencherListasGerais();
         mudarAba('ocorrencias');
-        if (currentUser.role === 'admin') renderizarAdmin();
+        if (currentUser.role === 'admin') {
+            renderizarAdmin();
+            if (typeof window.carregarAuditoriaFirestore === "function") {
+                window.carregarAuditoriaFirestore();
+            }
+        }
     }
 
     function mudarAba(aba) {
@@ -4316,7 +4786,7 @@
 
         const resumoEl = document.getElementById('grupos-lista-resumo');
         resumoEl.innerHTML = GRUPOS.map(g => {
-            const elementos = appData.users.filter(u => u.role !== 'admin' && (u.grupo || 'A') === g);
+            const elementos = appData.users.filter(u => u.role !== 'admin' && u.bloqueado !== true && (u.grupo || 'A') === g);
             return `
                 <div class="group-card-box" onclick="abrirDetalheGrupo('${g}')">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -4337,7 +4807,7 @@
     function abrirDetalheGrupo(grupo) {
         grupoSelecionadoDetalhe = grupo;
         const box = document.getElementById('grupo-detalhe-box');
-        const elementos = appData.users.filter(u => u.role !== 'admin' && (u.grupo || 'A') === grupo);
+        const elementos = appData.users.filter(u => u.role !== 'admin' && u.bloqueado !== true && (u.grupo || 'A') === grupo);
         box.classList.remove('hidden');
 
         if (!elementos.length) {
@@ -4679,50 +5149,49 @@
 
         prepararNovoFormulario();
         document.getElementById('edit-occ-id').value = occ.id;
-        document.getElementById('form-title').textContent = `✏️ Alterar / Retificar Ocorrência (${occ.id})`;
+        document.getElementById('form-title').textContent = "✏️ Retificar / Alterar Ocorrência";
         document.getElementById('retificacao-aviso').classList.remove('hidden');
         document.getElementById('btn-eliminar-editar-wrap').classList.remove('hidden');
 
         document.getElementById('occ-nuipc-num').value = occ.nuipcNum || "";
-        document.getElementById('occ-nuipc-sufixo').value = occ.nuipcSufixo || (appData.processosConfig.nuipcSufixo || "SELSB");
+        document.getElementById('occ-nuipc-sufixo').value = occ.nuipcSufixo || appData.processosConfig.nuipcSufixo || "SELSB";
         document.getElementById('occ-npp-num').value = occ.nppNum || "";
-        document.getElementById('occ-npp-ano').value = occ.nppAno || (appData.processosConfig.nppAno || obterAnoCivilAtual());
+        document.getElementById('occ-npp-ano').value = occ.nppAno || appData.processosConfig.nppAno || obterAnoCivilAtual();
 
-        if (occ.tipoSelecionado === 'Outro' || !appData.tiposOcorrencia.includes(occ.tipo)) {
-            document.getElementById('occ-tipo').value = 'Outro';
-            aoMudarTipoForm();
+        const tipoSel = occ.tipoSelecionado || (appData.tiposOcorrencia.includes(occ.tipo) ? occ.tipo : 'Outro');
+        document.getElementById('occ-tipo').value = tipoSel;
+        aoMudarTipoForm();
+        if (tipoSel === 'Outro') {
             document.getElementById('occ-tipo-outro-texto').value = occ.tipoOutroTexto || occ.tipo || "";
-        } else {
-            document.getElementById('occ-tipo').value = occ.tipo;
-            aoMudarTipoForm();
         }
 
-        const subsDoTipo = appData.subtiposPorTipo[document.getElementById('occ-tipo').value] || [];
-        if (occ.subtipoSelecionado === 'Outro' || (occ.subtipo && !subsDoTipo.includes(occ.subtipo))) {
-            document.getElementById('occ-subtipo').value = 'Outro';
-            aoMudarSubtipoForm();
+        const subsDisponiveis = appData.subtiposPorTipo[tipoSel] || ["Geral", "Outro"];
+        const subSel = occ.subtipoSelecionado || (subsDisponiveis.includes(occ.subtipo) ? occ.subtipo : 'Outro');
+        preencherSubtiposForm(subSel);
+        if (subSel === 'Outro') {
             document.getElementById('occ-subtipo-outro-texto').value = occ.subtipoOutroTexto || occ.subtipo || "";
-        } else {
-            document.getElementById('occ-subtipo').value = occ.subtipo || subsDoTipo[0] || "";
-            aoMudarSubtipoForm();
         }
 
-        document.getElementById('occ-datahora').value = occ.dataHora;
+        document.getElementById('occ-datahora').value = occ.dataHora || "";
         document.getElementById('occ-chegada').value = occ.chegada || "";
-        document.getElementById('occ-rua').value = occ.rua;
+        document.getElementById('occ-rua').value = occ.rua || "";
         document.getElementById('occ-porta').value = occ.porta || "";
         document.getElementById('occ-fracao').value = occ.fracao || "";
         document.getElementById('occ-localidade').value = occ.localidade || "";
+
         document.getElementById('occ-agente-nome').value = occ.agenteNome || "";
         document.getElementById('occ-agente-mat').value = occ.agenteMat || "";
         if (occ.agentePosto) document.getElementById('occ-agente-posto').value = occ.agentePosto;
+
         document.getElementById('occ-testemunha-nome').value = occ.testemunhaNome || "";
         document.getElementById('occ-testemunha-mat').value = occ.testemunhaMat || "";
         if (occ.testemunhaPosto) document.getElementById('occ-testemunha-posto').value = occ.testemunhaPosto;
-        document.getElementById('occ-resumo').value = occ.resumo;
 
-        renderizarCamposExtraForm(occ.extras || {});
+        document.getElementById('occ-resumo').value = occ.resumo || "";
+
+        document.getElementById('pessoas-container').innerHTML = "";
         (occ.pessoas || []).forEach(p => adicionarBlocoPessoa(p));
+        renderizarCamposExtraForm(occ.extras || {});
 
         mudarAba('nova');
     }
@@ -4731,19 +5200,11 @@
         const editId = document.getElementById('edit-occ-id').value;
         if (!editId) return;
         const occ = appData.ocorrencias.find(o => o.id === editId);
-        if (!occ) return;
-
-        if (!podeGerirOcorrencia(occ)) {
-            abrirAvisoInterno(
-                "Permissão Restrita",
-                "Apenas o agente Autuante ou o Administrador podem alterar ou eliminar esta ocorrência."
-            );
-            return;
-        }
+        if (!occ || !podeGerirOcorrencia(occ)) return;
 
         abrirConfirmacaoInterna(
             "Eliminar Ocorrência",
-            "Tem a certeza de que pretende eliminar a totalidade desta ocorrência registada?",
+            "Tem a certeza de que pretende eliminar permanentemente esta ocorrência?",
             () => {
                 appData.ocorrencias = appData.ocorrencias.filter(o => o.id !== editId);
                 delete occExpandidas[editId];
@@ -4752,7 +5213,7 @@
                 mudarAba('ocorrencias');
                 document.getElementById('feedback-global').innerHTML = `
                     <div class="alert-box alert-success" style="margin-bottom:0;">
-                        🗑️ A ocorrência foi eliminada com sucesso.
+                        🗑️ A ocorrência foi eliminada.
                     </div>
                 `;
             },
@@ -4776,28 +5237,40 @@
         lista.innerHTML = appData.contactosUteis.map((c, idx) => `
             <div class="contact-row">
                 <div>
-                    <div style="font-weight:700; font-size:0.92rem;">${c.nome}</div>
+                    <div style="font-weight:700; font-size:0.95rem;">${c.nome}</div>
                     <button type="button" class="phone-btn" onclick="pedirLigacaoInterna('${c.nome.replace(/'/g, "\\'")}', '${c.numero}')">📞 ${c.numero}</button>
                 </div>
                 ${isAdmin ? `
                     <div style="display:flex; gap:6px;">
-                        <button class="btn btn-secondary btn-sm" onclick="editarContactoUtil(${idx})">Editar</button>
-                        <button class="btn btn-danger btn-sm" onclick="apagarContactoUtil(${idx})">Apagar</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="editarContactoUtil(${idx})">Alterar</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removerContactoUtil(${idx})">Apagar</button>
                     </div>
                 ` : ''}
             </div>
         `).join('');
     }
 
+    function limparFormContacto() {
+        document.getElementById('edit-contact-idx').value = "";
+        document.getElementById('contact-nome').value = "";
+        document.getElementById('contact-numero').value = "";
+    }
+
+    function editarContactoUtil(idx) {
+        const c = appData.contactosUteis[idx];
+        if (!c) return;
+        document.getElementById('edit-contact-idx').value = idx;
+        document.getElementById('contact-nome').value = c.nome;
+        document.getElementById('contact-numero').value = c.numero;
+    }
+
     function guardarContactoUtil() {
-        if (currentUser.role !== 'admin') return;
+        if (!currentUser || currentUser.role !== 'admin') return;
         const nome = document.getElementById('contact-nome').value.trim();
         const numero = document.getElementById('contact-numero').value.trim();
+        if (!nome || !numero) return;
+
         const editIdx = document.getElementById('edit-contact-idx').value;
-        if (!nome || !numero) {
-            abrirAvisoInterno("Campos Incompletos", "Preencha o nome do serviço e o número de telefone.");
-            return;
-        }
         if (editIdx !== "") {
             appData.contactosUteis[Number(editIdx)] = { nome, numero };
         } else {
@@ -4808,74 +5281,60 @@
         renderizarContactosUteis();
     }
 
-    function editarContactoUtil(idx) {
+    function removerContactoUtil(idx) {
+        if (!currentUser || currentUser.role !== 'admin') return;
         const c = appData.contactosUteis[idx];
-        document.getElementById('edit-contact-idx').value = idx;
-        document.getElementById('contact-nome').value = c.nome;
-        document.getElementById('contact-numero').value = c.numero;
-    }
-
-    function apagarContactoUtil(idx) {
-        if (currentUser.role !== 'admin') return;
-        appData.contactosUteis.splice(idx, 1);
-        window.salvarBD("config");
-        renderizarContactosUteis();
-    }
-
-    function limparFormContacto() {
-        document.getElementById('edit-contact-idx').value = "";
-        document.getElementById('contact-nome').value = "";
-        document.getElementById('contact-numero').value = "";
-    }
-
-    // --- SECÇÕES EXPANSÍVEIS / RECOLHÍVEIS ---
-    function toggleSecaoColapsavel(bodyId, arrowId, forcarRecolhido = null) {
-        const body = document.getElementById(bodyId);
-        const arrow = document.getElementById(arrowId);
-        if (!body) return;
-        const header = arrow ? arrow.closest('.collapse-header') : null;
-
-        let recolhido;
-        if (typeof forcarRecolhido === 'boolean') {
-            recolhido = forcarRecolhido;
-            body.classList.toggle('hidden', recolhido);
-        } else {
-            recolhido = body.classList.toggle('hidden');
-        }
-
-        if (arrow) arrow.textContent = recolhido ? "▶ Expandir" : "▼ Recolher";
-        if (header) header.classList.toggle('is-collapsed', recolhido);
+        if (!c) return;
+        abrirConfirmacaoInterna(
+            "Apagar Contacto",
+            `Pretende apagar o contacto <strong>${c.nome}</strong> (${c.numero})?`,
+            () => {
+                appData.contactosUteis.splice(idx, 1);
+                window.salvarBD("config");
+                renderizarContactosUteis();
+            },
+            null,
+            "Apagar",
+            "btn-danger"
+        );
     }
 
     // --- ÁREA PESSOAL ---
+    function toggleSecaoColapsavel(secId, arrowId) {
+        const sec = document.getElementById(secId);
+        const arrow = document.getElementById(arrowId);
+        if (!sec || !arrow) return;
+        const header = arrow.closest('.collapse-header');
+        const vaiAbrir = sec.classList.contains('hidden');
+        sec.classList.toggle('hidden', !vaiAbrir);
+        if (header) header.classList.toggle('is-collapsed', !vaiAbrir);
+        arrow.textContent = vaiAbrir ? "▼ Recolher" : "▶ Expandir";
+    }
+
     function renderizarAreaPessoal() {
         document.getElementById('pessoal-msg').innerHTML = "";
         document.getElementById('pessoal-nome').value = currentUser.nome || "";
         document.getElementById('pessoal-contacto').value = currentUser.contacto || "";
         if (currentUser.posto) document.getElementById('pessoal-posto').value = currentUser.posto;
 
-        const isAdmin = currentUser.role === 'admin';
-        document.getElementById('pessoal-mat-group').classList.toggle('hidden', isAdmin);
-        if (!isAdmin) {
+        const matGroup = document.getElementById('pessoal-mat-group');
+        if (currentUser.role === 'admin') {
+            matGroup.classList.add('hidden');
+        } else {
+            matGroup.classList.remove('hidden');
             document.getElementById('pessoal-mat').value = currentUser.mat || "";
         }
 
         document.getElementById('pessoal-nova-pass').value = "";
         document.getElementById('pessoal-conf-pass').value = "";
 
-        const notifStatus = ("Notification" in window)
-            ? `Estado notificações: <strong>${Notification.permission}</strong>`
-            : "Notificações não suportadas neste navegador.";
-        const bioGuardada = localStorage.getItem(BIO_CRED_KEY) ? "Ativa neste dispositivo" : "Não configurada neste dispositivo";
-        const statusEl = document.getElementById('pessoal-notif-bio-status');
-        if (statusEl) {
-            statusEl.innerHTML = `${notifStatus} • Biometria: <strong>${bioGuardada}</strong>`;
-        }
-
-        toggleSecaoColapsavel('sec-pessoal-dados', 'arrow-sec-pessoal-dados', true);
-        toggleSecaoColapsavel('sec-pessoal-notificacoes', 'arrow-sec-pessoal-notificacoes', true);
-        toggleSecaoColapsavel('sec-pessoal-pass', 'arrow-sec-pessoal-pass', true);
-        toggleSecaoColapsavel('sec-pessoal-feedback', 'arrow-sec-pessoal-feedback', true);
+        const statusBioEl = document.getElementById('pessoal-notif-bio-status');
+        const temBio = !!localStorage.getItem(BIO_CRED_KEY);
+        const notifPerm = ("Notification" in window) ? Notification.permission : "unsupported";
+        statusBioEl.innerHTML = `
+            Notificações: <strong>${notifPerm === 'granted' ? 'Ativas' : (notifPerm === 'denied' ? 'Bloqueadas no navegador' : 'Por ativar')}</strong> •
+            Biometria neste dispositivo: <strong>${temBio ? 'Ativada' : 'Não ativada'}</strong>
+        `;
 
         renderizarFeedbackUtilizador();
     }
@@ -4891,25 +5350,27 @@
             return;
         }
 
-        const idx = appData.users.findIndex(u => u.user === currentUser.user);
-        if (idx !== -1) {
-            appData.users[idx].nome = nome;
-            appData.users[idx].contacto = contacto;
-            appData.users[idx].posto = posto;
-            appData.users[idx].mat = mat;
-            currentUser = appData.users[idx];
-            window.salvarBD("config");
-            atualizarBarraUtilizador();
-            if (currentUser.role === 'admin') renderizarAdmin();
+        currentUser.nome = nome;
+        currentUser.contacto = contacto;
+        currentUser.posto = posto;
+        if (currentUser.role !== 'admin') {
+            currentUser.mat = mat;
+            localStorage.setItem(MATRICULA_GUARDADA_KEY, mat || currentUser.user);
         }
 
-        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-success">✅ Dados pessoais guardados.</div>`;
+        const idx = appData.users.findIndex(u => u.user === currentUser.user);
+        if (idx !== -1) {
+            appData.users[idx] = { ...appData.users[idx], nome, contacto, posto, mat };
+        }
+
+        window.salvarBD("config");
+        atualizarBarraUtilizador();
+        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-success">✅ Dados pessoais guardados com sucesso.</div>`;
     }
 
     function alterarSenhaAreaPessoal() {
         const p1 = document.getElementById('pessoal-nova-pass').value.trim();
         const p2 = document.getElementById('pessoal-conf-pass').value.trim();
-
         if (!p1 || !p2) {
             document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">Preenche a nova palavra-passe e a confirmação.</div>`;
             return;
@@ -4918,83 +5379,137 @@
             document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">As palavras-passe não coincidem.</div>`;
             return;
         }
-        if (currentUser.role !== 'admin' && p1 === SENHA_PADRAO) {
-            document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-error">A nova palavra-passe não pode ser ${SENHA_PADRAO}.</div>`;
-            return;
-        }
 
-        document.getElementById('pessoal-nova-pass').value = "";
-        document.getElementById('pessoal-conf-pass').value = "";
-        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-info">ℹ️ As palavras-passe do Firebase Authentication são geridas em Authentication -> Users no Firebase Console.</div>`;
-    }
-
-    // --- SECÇÕES EXPANSÍVEIS / RECOLHÍVEIS NO ADMIN ---
-    function toggleSecaoAdmin(id) {
-        const body = document.getElementById(id);
-        const arrow = document.getElementById(`arrow-${id}`);
-        const header = arrow ? arrow.closest('.collapse-header') : null;
-        const recolhido = body.classList.toggle('hidden');
-        if (arrow) arrow.textContent = recolhido ? "▶" : "▼";
-        if (header) header.classList.toggle('is-collapsed', recolhido);
-    }
-
-    function mostrarAvisoAdmin(texto, tipo = "success") {
-        const box = document.getElementById('admin-feedback-msg');
-        box.innerHTML = `<div class="alert-box alert-${tipo}">${texto}</div>`;
-    }
-
-    // --- COMANDO / ESCRITURÁRIO / MIPP (ADMIN) ---
-    function limparFormForaGrupo() {
-        document.getElementById('edit-fora-id').value = "";
-        document.getElementById('fora-posto').value = appData.postos[0] || "";
-        document.getElementById('fora-cargo').value = "";
-        document.getElementById('fora-funcao').value = "";
-        document.getElementById('fora-nome').value = "";
-        document.getElementById('fora-mat').value = "";
-        document.getElementById('fora-contacto').value = "";
-    }
-
-    function guardarElementoForaGrupo() {
-        if (currentUser.role !== 'admin') return;
-        const cat = document.getElementById('fora-categoria').value;
-        const editId = document.getElementById('edit-fora-id').value;
-        const posto = document.getElementById('fora-posto').value;
-        const cargo = document.getElementById('fora-cargo').value.trim();
-        const funcao = document.getElementById('fora-funcao').value.trim();
-        const nome = document.getElementById('fora-nome').value.trim();
-        const mat = document.getElementById('fora-mat').value.trim();
-        const contacto = document.getElementById('fora-contacto').value.trim();
-
-        if (!cargo && !funcao && !nome) {
-            abrirAvisoInterno("Campos Incompletos", "Preencha pelo menos o cargo, a função ou o nome do elemento.");
-            return;
-        }
-
-        const lista = appData.foraGrupo[cat];
-        if (editId) {
-            const idx = lista.findIndex(x => x.id === editId);
-            if (idx !== -1) {
-                lista[idx] = { id: editId, posto, cargo, funcao, nome, mat, contacto };
-            }
-        } else {
-            lista.push({
-                id: `${cat.toUpperCase()}-${Date.now()}`,
-                posto, cargo, funcao, nome, mat, contacto
-            });
+        currentUser.mustChangePassword = false;
+        const idx = appData.users.findIndex(u => u.user === currentUser.user);
+        if (idx !== -1) {
+            appData.users[idx].mustChangePassword = false;
         }
 
         window.salvarBD("config");
-        limparFormForaGrupo();
+        document.getElementById('pessoal-nova-pass').value = "";
+        document.getElementById('pessoal-conf-pass').value = "";
+        document.getElementById('pessoal-msg').innerHTML = `<div class="alert-box alert-success">✅ Palavra-passe atualizada.</div>`;
+    }
+
+    // --- ADMINISTRAÇÃO ---
+    function toggleSecaoAdmin(secId) {
+        const sec = document.getElementById(secId);
+        const arrow = document.getElementById('arrow-' + secId);
+        if (!sec || !arrow) return;
+        const header = arrow.closest('.collapse-header');
+        const vaiAbrir = sec.classList.contains('hidden');
+        sec.classList.toggle('hidden', !vaiAbrir);
+        if (header) header.classList.toggle('is-collapsed', !vaiAbrir);
+        arrow.textContent = vaiAbrir ? "▼" : "▶";
+    }
+
+    function mostrarAvisoAdmin(htmlMsg) {
+        document.getElementById('admin-feedback-msg').innerHTML = `<div class="alert-box alert-success">${htmlMsg}</div>`;
+    }
+
+    function renderizarAdmin() {
+        sincronizarAnoCivilAutomatico();
+        atualizarEstadoManutencaoUI();
+        document.getElementById('admin-nome-esquadra').value = appData.esquadra;
+
+        document.getElementById('admin-nuipc-sufixo').value = appData.processosConfig.nuipcSufixo || "SELSB";
+        document.getElementById('admin-npp-ano').value = appData.processosConfig.nppAno || obterAnoCivilAtual();
+
+        document.getElementById('admin-edit-user').value = currentUser.email || currentUser.user || "admin@sentinela.local";
+        document.getElementById('admin-edit-pass').value = "";
+        document.getElementById('admin-edit-nome').value = currentUser.nome || "";
+        document.getElementById('admin-edit-contacto').value = currentUser.contacto || "";
+        if (currentUser.posto) document.getElementById('admin-edit-posto').value = currentUser.posto;
+
+        document.getElementById('admin-alerta-duracao').value = appData.alertasConfig.duracaoPadraoHoras || 24;
+        document.getElementById('admin-alerta-comentarios-ativos').value = String(appData.alertasConfig.comentariosAtivos !== false);
+
+        renderizarListaEsquadrasAdmin();
+        renderizarFeedbackAdmin();
+        renderizarCalibragemTurnosAdmin();
+        renderizarListaAlertasAdmin();
         renderizarListaForaGrupoAdmin();
-        mostrarAvisoAdmin("✅ Elemento guardado com sucesso.");
+        renderizarListaUtilizadoresAdmin();
+        renderizarAuditoriaAdmin();
+
+        document.getElementById('lista-postos').innerHTML = appData.postos.map((p, i) =>
+            `<span class="badge" style="margin-bottom:4px;">${p} <a href="#" onclick="removerOpcaoSimples('postos', ${i}); return false;" style="color:#991b1b; text-decoration:none; margin-left:4px;">×</a></span>`
+        ).join('');
+
+        document.getElementById('lista-tipos-occ').innerHTML = appData.tiposOcorrencia.map((t, i) =>
+            `<span class="badge" style="margin-bottom:4px;">${t} ${t !== 'Outro' ? `<a href="#" onclick="removerTipoOcorrencia(${i}); return false;" style="color:#991b1b; text-decoration:none; margin-left:4px;">×</a>` : ''}</span>`
+        ).join('');
+
+        renderizarSubtiposAdmin();
+
+        document.getElementById('lista-papeis').innerHTML = appData.papeisPessoa.map((p, i) =>
+            `<span class="badge" style="margin-bottom:4px;">${p} <a href="#" onclick="removerOpcaoSimples('papeisPessoa', ${i}); return false;" style="color:#991b1b; text-decoration:none; margin-left:4px;">×</a></span>`
+        ).join('');
+
+        document.getElementById('lista-docs').innerHTML = appData.tiposDocumento.map((d, i) =>
+            `<span class="badge" style="margin-bottom:4px;">${d} <a href="#" onclick="removerOpcaoSimples('tiposDocumento', ${i}); return false;" style="color:#991b1b; text-decoration:none; margin-left:4px;">×</a></span>`
+        ).join('');
+
+        document.getElementById('lista-campos-extra').innerHTML = appData.camposExtra.map((c, i) =>
+            `<span class="badge" style="margin-bottom:4px;">${c} <a href="#" onclick="removerCampoExtra(${i}); return false;" style="color:#991b1b; text-decoration:none; margin-left:4px;">×</a></span>`
+        ).join('');
+    }
+
+    function guardarDadosAdmin() {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const novoUser = document.getElementById('admin-edit-user').value.trim();
+        const novoNome = document.getElementById('admin-edit-nome').value.trim();
+        const novoContacto = document.getElementById('admin-edit-contacto').value.trim();
+        const novoPosto = document.getElementById('admin-edit-posto').value;
+
+        if (!novoUser || !novoNome) return;
+
+        const idx = appData.users.findIndex(u => u.role === 'admin');
+        if (idx !== -1) {
+            appData.users[idx] = {
+                ...appData.users[idx],
+                user: novoUser,
+                email: novoUser.includes("@") ? novoUser : appData.users[idx].email,
+                nome: novoNome,
+                contacto: novoContacto,
+                posto: novoPosto,
+                mat: "",
+                grupo: null,
+                bloqueado: false
+            };
+            currentUser = appData.users[idx];
+        }
+
+        window.salvarBD("config");
+        atualizarBarraUtilizador();
+        mostrarAvisoAdmin("✅ Dados da conta Administrador atualizados.");
+    }
+
+    function renderizarListaForaGrupoAdmin() {
+        const cat = document.getElementById('fora-categoria').value;
+        const lista = appData.foraGrupo[cat] || [];
+        const box = document.getElementById('admin-fora-grupo-lista');
+
+        box.innerHTML = lista.map(item => `
+            <div class="contact-row">
+                <div>
+                    <strong>${item.cargo}</strong> • <span>${item.posto || '-'}</span> • <em>${item.funcao || '-'}</em><br>
+                    <span style="font-size:0.8rem; color:var(--muted);">Nome: <strong>${item.nome || '-'}</strong> • Mat.: ${item.mat || '-'} • Tel.: ${item.contacto || '-'}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="editarElementoForaGrupo('${cat}', '${item.id}')">Editar</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removerElementoForaGrupo('${cat}', '${item.id}')">Apagar</button>
+                </div>
+            </div>
+        `).join('');
     }
 
     function editarElementoForaGrupo(cat, id) {
-        const lista = appData.foraGrupo[cat] || [];
-        const item = lista.find(x => x.id === id);
+        const item = (appData.foraGrupo[cat] || []).find(x => x.id === id);
         if (!item) return;
-        document.getElementById('fora-categoria').value = cat;
         document.getElementById('edit-fora-id').value = item.id;
+        document.getElementById('fora-categoria').value = cat;
         if (item.posto) document.getElementById('fora-posto').value = item.posto;
         document.getElementById('fora-cargo').value = item.cargo || "";
         document.getElementById('fora-funcao').value = item.funcao || "";
@@ -5003,47 +5518,80 @@
         document.getElementById('fora-contacto').value = item.contacto || "";
     }
 
-    function moverForaGrupo(cat, idx, direcao) {
-        const lista = appData.foraGrupo[cat];
-        const novoIdx = idx + direcao;
-        if (novoIdx < 0 || novoIdx >= lista.length) return;
-        [lista[idx], lista[novoIdx]] = [lista[novoIdx], lista[idx]];
-        window.salvarBD("config");
-        renderizarListaForaGrupoAdmin();
+    function limparFormForaGrupo() {
+        document.getElementById('edit-fora-id').value = "";
+        document.getElementById('fora-cargo').value = "";
+        document.getElementById('fora-funcao').value = "";
+        document.getElementById('fora-nome').value = "";
+        document.getElementById('fora-mat').value = "";
+        document.getElementById('fora-contacto').value = "";
     }
 
-    function removerForaGrupo(cat, idx) {
-        appData.foraGrupo[cat].splice(idx, 1);
-        window.salvarBD("config");
-        renderizarListaForaGrupoAdmin();
-    }
-
-    function renderizarListaForaGrupoAdmin() {
+    function guardarElementoForaGrupo() {
+        if (!currentUser || currentUser.role !== 'admin') return;
         const cat = document.getElementById('fora-categoria').value;
-        const lista = appData.foraGrupo[cat] || [];
-        document.getElementById('admin-fora-grupo-lista').innerHTML = lista.map((item, idx) => `
-            <div class="contact-row">
-                <div>
-                    <div>
-                        <span class="badge badge-hier">#${idx + 1}</span>
-                        <strong>${item.cargo || 'Sem cargo'}</strong>
-                        ${item.posto ? ` • ${item.posto}` : ''}
-                    </div>
-                    <div style="font-size:0.8rem; color:var(--muted);">
-                        Função: ${item.funcao || '-'} • Nome: ${item.nome || '-'} • Matrícula: ${item.mat || '-'} • Contacto: ${item.contacto || '-'}
-                    </div>
-                </div>
-                <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverForaGrupo('${cat}', ${idx}, -1)">↑</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="moverForaGrupo('${cat}', ${idx}, 1)">↓</button>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="editarElementoForaGrupo('${cat}', '${item.id}')">Editar</button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="removerForaGrupo('${cat}', ${idx})">Apagar</button>
-                </div>
-            </div>
-        `).join('');
+        const posto = document.getElementById('fora-posto').value;
+        const cargo = document.getElementById('fora-cargo').value.trim();
+        const funcao = document.getElementById('fora-funcao').value.trim();
+        const nome = document.getElementById('fora-nome').value.trim();
+        const mat = document.getElementById('fora-mat').value.trim();
+        const contacto = document.getElementById('fora-contacto').value.trim();
+
+        if (!cargo || !nome) return;
+
+        const editId = document.getElementById('edit-fora-id').value;
+        const lista = appData.foraGrupo[cat];
+
+        if (editId) {
+            const idx = lista.findIndex(x => x.id === editId);
+            if (idx !== -1) lista[idx] = { ...lista[idx], posto, cargo, funcao, nome, mat, contacto };
+        } else {
+            lista.push({
+                id: cat.toUpperCase().slice(0, 3) + "-" + Date.now(),
+                posto, cargo, funcao, nome, mat, contacto
+            });
+        }
+
+        window.salvarBD("config");
+        limparFormForaGrupo();
+        renderizarListaForaGrupoAdmin();
+        mostrarAvisoAdmin("✅ Elemento guardado.");
     }
 
-    // --- ADMINISTRAÇÃO ---
+    function removerElementoForaGrupo(cat, id) {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        abrirConfirmacaoInterna(
+            "Remover Elemento",
+            "Pretende remover este elemento?",
+            () => {
+                appData.foraGrupo[cat] = appData.foraGrupo[cat].filter(x => x.id !== id);
+                window.salvarBD("config");
+                renderizarListaForaGrupoAdmin();
+            },
+            null,
+            "Apagar",
+            "btn-danger"
+        );
+    }
+
+    function guardarNomeEsquadra() {
+        const nome = document.getElementById('admin-nome-esquadra').value.trim();
+        if (!nome) return;
+        appData.esquadra = nome;
+        document.getElementById('header-esquadra').textContent = nome;
+
+        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+        const idxEsq = (window.catalogoEsquadras || []).findIndex(e => e.id === ativaId);
+        if (idxEsq !== -1) {
+            window.catalogoEsquadras[idxEsq].nome = nome;
+            popularSelectEsquadras();
+        }
+
+        atualizarBarraUtilizador();
+        window.salvarBD("tudo");
+        mostrarAvisoAdmin("✅ Nome da esquadra atualizado.");
+    }
+
     function aoMudarGrupoUtilizadorForm() {
         const val = document.getElementById('new-u-grupo').value;
         const wrap = document.getElementById('new-u-grupo-outro-wrap');
@@ -5055,80 +5603,285 @@
         }
     }
 
+    function limparFormUtilizador() {
+        document.getElementById('edit-u-original-user').value = "";
+        document.getElementById('new-u-user').value = "";
+        document.getElementById('new-u-grupo').value = "";
+        document.getElementById('new-u-grupo-outro-texto').value = "";
+        document.getElementById('new-u-grupo-outro-wrap').classList.add('hidden');
+        document.getElementById('new-u-nome').value = "";
+        document.getElementById('new-u-mat').value = "";
+        document.getElementById('new-u-contacto').value = "";
+        popularSelectEsquadras();
+    }
+
+    function editarUtilizadorAdmin(username) {
+        const u = appData.users.find(x => x.user === username);
+        if (!u || u.role === 'admin') return;
+
+        document.getElementById('edit-u-original-user').value = u.user;
+        document.getElementById('new-u-user').value = u.mat || u.user;
+        document.getElementById('new-u-esquadra').value = u.esquadraId || localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+
+        const grupoAtual = u.grupo || "A";
+        const opcoesConhecidas = OPCOES_GRUPO_UTILIZADOR.filter(x => x !== 'Outro');
+        if (opcoesConhecidas.includes(grupoAtual)) {
+            document.getElementById('new-u-grupo').value = grupoAtual;
+            document.getElementById('new-u-grupo-outro-wrap').classList.add('hidden');
+            document.getElementById('new-u-grupo-outro-texto').value = "";
+        } else {
+            document.getElementById('new-u-grupo').value = "Outro";
+            document.getElementById('new-u-grupo-outro-wrap').classList.remove('hidden');
+            document.getElementById('new-u-grupo-outro-texto').value = grupoAtual;
+        }
+
+        document.getElementById('new-u-nome').value = u.nome || "";
+        document.getElementById('new-u-mat').value = u.mat || "";
+        document.getElementById('new-u-contacto').value = u.contacto || "";
+        if (u.posto) document.getElementById('new-u-posto').value = u.posto;
+    }
+
+    function criarOuAtualizarUtilizador() {
+        const originalUser = document.getElementById('edit-u-original-user').value.trim();
+        const userRaw = document.getElementById('new-u-user').value.trim();
+        const esquadraId = document.getElementById('new-u-esquadra').value || localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+        const grupoSel = document.getElementById('new-u-grupo').value;
+        const grupoOutroTxt = document.getElementById('new-u-grupo-outro-texto').value.trim();
+        const nome = document.getElementById('new-u-nome').value.trim();
+        const matInput = document.getElementById('new-u-mat').value.trim();
+        const contacto = document.getElementById('new-u-contacto').value.trim();
+        const posto = document.getElementById('new-u-posto').value;
+
+        if (!userRaw || !grupoSel || !nome) {
+            abrirAvisoInterno("Campos Obrigatórios", "Preenche a matrícula (login), o grupo/enquadramento e o nome completo.");
+            return;
+        }
+        if (grupoSel === 'Outro' && !grupoOutroTxt) {
+            abrirAvisoInterno("Grupo em Falta", "Indica qual é o grupo ou secção.");
+            return;
+        }
+
+        const grupoFinal = grupoSel === 'Outro' ? grupoOutroTxt : grupoSel;
+        const matFinal = matInput || (userRaw.includes("@") ? userRaw.split("@")[0] : userRaw);
+        const userId = userRaw.includes("@") ? userRaw.split("@")[0].toLowerCase() : userRaw.toLowerCase();
+        const emailConta = userRaw.includes("@") ? userRaw.toLowerCase() : `${userId}@sentinela.local`;
+
+        const existenteAnterior = originalUser ? appData.users.find(x => x.user === originalUser) : null;
+        const esqAnterior = existenteAnterior ? (existenteAnterior.esquadraId || localStorage.getItem("sentinela_unidade_ativa")) : esquadraId;
+        const nomeEsq = (window.catalogoEsquadras || []).find(e => e.id === esquadraId)?.nome || esquadraId;
+        const gLabel = GRUPOS.includes(grupoFinal) ? `Grupo ${grupoFinal}` : grupoFinal;
+
+        abrirResumoConfirmacaoInterna(
+            originalUser ? "Confirmar Alteração de Utilizador" : "Confirmar Novo Utilizador",
+            [
+                ["Ação", originalUser ? "Atualizar utilizador" : "Criar novo utilizador"],
+                ["Nome", nome],
+                ["Matrícula", matFinal],
+                ["Posto", posto],
+                ["Enquadramento", gLabel],
+                ["Esquadra", nomeEsq],
+                ["Contacto", contacto || "-"],
+                ["Conta Auth", emailConta]
+            ],
+            async () => {
+                const novoObj = {
+                    user: userId,
+                    email: emailConta,
+                    nome,
+                    mat: matFinal,
+                    contacto,
+                    posto,
+                    grupo: grupoFinal,
+                    esquadraId,
+                    role: 'user',
+                    bloqueado: existenteAnterior ? existenteAnterior.bloqueado === true : false,
+                    mustChangePassword: existenteAnterior ? existenteAnterior.mustChangePassword : true
+                };
+
+                if (originalUser) {
+                    const idx = appData.users.findIndex(x => x.user === originalUser);
+                    if (idx !== -1) {
+                        if (esqAnterior !== esquadraId) {
+                            appData.users.splice(idx, 1);
+                            if (typeof window.transferirUtilizadorDeEsquadra === "function") {
+                                await window.transferirUtilizadorDeEsquadra(novoObj, esqAnterior, esquadraId);
+                            }
+                        } else {
+                            appData.users[idx] = novoObj;
+                        }
+                    }
+                } else {
+                    if (appData.users.some(x => x.user.toLowerCase() === userId)) {
+                        abrirAvisoInterno("Duplicado", "Já existe um utilizador com essa matrícula nesta esquadra.");
+                        return;
+                    }
+                    appData.users.push(novoObj);
+                    if (esqAnterior !== esquadraId && typeof window.transferirUtilizadorDeEsquadra === "function") {
+                        await window.transferirUtilizadorDeEsquadra(novoObj, null, esquadraId);
+                    }
+                }
+
+                if (typeof window.gravarContaGlobalAdmin === "function") {
+                    await window.gravarContaGlobalAdmin(emailConta, {
+                        esquadraId,
+                        role: 'user',
+                        nome,
+                        bloqueado: novoObj.bloqueado
+                    });
+                }
+
+                if (typeof window.registarAuditoriaFirestore === "function") {
+                    await window.registarAuditoriaFirestore(
+                        originalUser ? "Atualizou Utilizador" : "Criou Utilizador",
+                        `${nome} (Mat. ${matFinal}) • ${gLabel} • ${nomeEsq}`
+                    );
+                }
+
+                window.salvarBD("config");
+                limparFormUtilizador();
+                renderizarListaUtilizadoresAdmin();
+                renderizarGrupos();
+                mostrarAvisoAdmin(`✅ Utilizador <strong>${nome}</strong> (Mat. ${matFinal}) guardado e lista atualizada.`);
+            }
+        );
+    }
+
+    function pedirAlternarBloqueioUtilizador(username) {
+        if (!currentUser || currentUser.role !== 'admin') return;
+        const u = appData.users.find(x => x.user === username);
+        if (!u || u.role === 'admin') return;
+
+        const vaiBloquear = u.bloqueado !== true;
+        abrirConfirmacaoInterna(
+            vaiBloquear ? "Bloquear Utilizador?" : "Desbloquear Utilizador?",
+            vaiBloquear
+                ? `Pretende <strong>bloquear</strong> o acesso de <strong>${u.nome}</strong> (Matrícula: <strong>${u.mat || u.user}</strong>)? Será impedido de entrar e removido de sessões ativas.`
+                : `Pretende <strong>desbloquear</strong> o acesso de <strong>${u.nome}</strong> (Matrícula: <strong>${u.mat || u.user}</strong>)?`,
+            async () => {
+                u.bloqueado = vaiBloquear;
+                const emailNorm = (u.email || "").trim().toLowerCase() || normalizarLoginParaEmail(u.mat || u.user);
+                const esqId = u.esquadraId || localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+
+                if (typeof window.gravarContaGlobalAdmin === "function") {
+                    await window.gravarContaGlobalAdmin(emailNorm, {
+                        esquadraId: esqId,
+                        role: 'user',
+                        nome: u.nome || "",
+                        bloqueado: vaiBloquear
+                    });
+                }
+
+                if (typeof window.registarAuditoriaFirestore === "function") {
+                    await window.registarAuditoriaFirestore(
+                        vaiBloquear ? "Bloqueou Utilizador" : "Desbloqueou Utilizador",
+                        `${u.nome} (Mat. ${u.mat || u.user})`
+                    );
+                }
+
+                window.salvarBD("config");
+                renderizarListaUtilizadoresAdmin();
+                renderizarGrupos();
+                mostrarAvisoAdmin(
+                    vaiBloquear
+                        ? `🔒 Acesso de <strong>${u.nome}</strong> bloqueado.`
+                        : `🔓 Acesso de <strong>${u.nome}</strong> desbloqueado.`
+                );
+            },
+            null,
+            vaiBloquear ? "Bloquear" : "Desbloquear",
+            vaiBloquear ? "btn-danger" : "btn-success"
+        );
+    }
+
+    function removerUtilizador(username) {
+        if (username === currentUser.user) return;
+        const u = appData.users.find(x => x.user === username);
+        if (!u || u.role === 'admin') return;
+
+        abrirConfirmacaoInterna(
+            "Remover Utilizador",
+            `Tem a certeza de que pretende remover <strong>${u.nome}</strong> (Mat. ${u.mat || u.user})?`,
+            async () => {
+                appData.users = appData.users.filter(x => x.user !== username);
+                if (typeof window.registarAuditoriaFirestore === "function") {
+                    await window.registarAuditoriaFirestore(
+                        "Removeu Utilizador",
+                        `${u.nome} (Mat. ${u.mat || u.user})`
+                    );
+                }
+                window.salvarBD("config");
+                renderizarListaUtilizadoresAdmin();
+                renderizarGrupos();
+                mostrarAvisoAdmin(`🗑️ Utilizador <strong>${u.nome}</strong> removido.`);
+            },
+            null,
+            "Remover",
+            "btn-danger"
+        );
+    }
+
     function limparFiltroUtilizadoresAdmin() {
-        const buscaEl = document.getElementById('admin-busca-user-input');
-        const grupoEl = document.getElementById('admin-filtro-user-grupo');
-        if (buscaEl) buscaEl.value = "";
-        if (grupoEl) grupoEl.value = "";
+        const inp = document.getElementById('admin-busca-user-input');
+        const sel = document.getElementById('admin-filtro-user-grupo');
+        if (inp) inp.value = "";
+        if (sel) sel.value = "";
         renderizarListaUtilizadoresAdmin();
     }
 
     function renderizarListaUtilizadoresAdmin() {
-        const listaEl = document.getElementById('lista-utilizadores');
-        if (!listaEl) return;
-
         const termo = (document.getElementById('admin-busca-user-input')?.value || "").trim().toLowerCase();
-        const filtroGrupo = document.getElementById('admin-filtro-user-grupo')?.value || "";
+        const grupoFiltro = document.getElementById('admin-filtro-user-grupo')?.value || "";
         const contadorEl = document.getElementById('admin-contador-users');
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+        const listaEl = document.getElementById('lista-utilizadores');
 
-        const opcoesGrupoSelect = GRUPOS.concat(["Estrutura de Comando", "Escriturário", "MIPP", "Outro"]);
+        const filtrados = appData.users.filter(u => {
+            if (grupoFiltro === 'admin') {
+                if (u.role !== 'admin') return false;
+            } else if (grupoFiltro) {
+                if (u.role === 'admin' || (u.grupo || 'A') !== grupoFiltro) return false;
+            }
 
-        const itensFiltrados = appData.users
-            .map((u, idx) => ({ u, idx }))
-            .filter(({ u }) => {
-                if (filtroGrupo) {
-                    if (filtroGrupo === 'admin') {
-                        if (u.role !== 'admin') return false;
-                    } else {
-                        if (u.role === 'admin' || (u.grupo || 'A') !== filtroGrupo) return false;
-                    }
-                }
-                if (termo) {
-                    const textoPesquisa = `${u.nome || ''} ${u.user || ''} ${u.email || ''} ${u.mat || ''} ${u.grupo || ''} ${u.posto || ''}`.toLowerCase();
-                    if (!textoPesquisa.includes(termo)) return false;
-                }
-                return true;
-            });
+            if (termo) {
+                const alvo = `${u.nome || ''} ${u.mat || ''} ${u.user || ''} ${u.email || ''} ${u.posto || ''} ${u.grupo || ''}`.toLowerCase();
+                if (!alvo.includes(termo)) return false;
+            }
+            return true;
+        });
 
         if (contadorEl) {
-            contadorEl.textContent = `A mostrar ${itensFiltrados.length} de ${appData.users.length} utilizador(es)`;
+            contadorEl.textContent = `A mostrar ${filtrados.length} de ${appData.users.length} utilizador(es)`;
         }
 
-        if (!itensFiltrados.length) {
-            listaEl.innerHTML = `<p style="font-size:0.84rem; color:var(--muted); margin-top:8px;">Nenhum utilizador encontrado com esse filtro.</p>`;
+        if (!filtrados.length) {
+            listaEl.innerHTML = `<p style="font-size:0.84rem; color:var(--muted); margin-top:8px;">Nenhum utilizador corresponde ao filtro.</p>`;
             return;
         }
 
-        listaEl.innerHTML = itensFiltrados.map(({ u, idx }) => {
-            const gAtual = u.grupo || 'A';
-            const opcoesFinais = opcoesGrupoSelect.includes(gAtual) ? opcoesGrupoSelect : [...opcoesGrupoSelect, gAtual];
-            const esqUser = u.esquadraId || ativaId;
-
-            const selectorGrupoRapido = u.role === 'admin'
-                ? `<span class="badge badge-hier">Administrador</span>`
-                : `<select onchange="alterarGrupoUtilizadorDireto(${idx}, this.value)" title="Alterar grupo do utilizador" style="width:auto; padding:4px 8px; font-size:0.78rem; font-weight:700; background:#eff6ff; color:#1e40af; border:1px solid #93c5fd;">
-                    ${opcoesFinais.map(g => `<option value="${g}" ${gAtual === g ? 'selected' : ''}>${GRUPOS.includes(g) ? 'Grupo ' + g : g}</option>`).join('')}
-                   </select>`;
-
-            const selectorEsquadraRapida = u.role === 'admin'
-                ? ``
-                : `<select onchange="alterarEsquadraUtilizadorDireto(${idx}, this.value)" title="Alterar esquadra atribuída" style="width:auto; padding:4px 8px; font-size:0.78rem; font-weight:700; background:#f0fdf4; color:#166534; border:1px solid #86efac;">
-                    ${(window.catalogoEsquadras || []).map(e => `<option value="${e.id}" ${esqUser === e.id ? 'selected' : ''}>🏛️ ${e.nome}</option>`).join('')}
-                   </select>`;
+        listaEl.innerHTML = filtrados.map(u => {
+            const esqId = u.esquadraId || localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
+            const nomeEsq = (window.catalogoEsquadras || []).find(e => e.id === esqId)?.nome || appData.esquadra;
+            const gBadge = u.role === 'admin'
+                ? '<span class="badge badge-hier">Administrador</span>'
+                : `<span class="badge badge-group">${GRUPOS.includes(u.grupo) ? 'Grupo ' + u.grupo : (u.grupo || 'Grupo A')}</span>`;
+            const bloqueadoBadge = u.bloqueado === true
+                ? `<span class="badge badge-alert">Bloqueado</span>`
+                : `<span class="badge badge-folga">Ativo</span>`;
 
             return `
                 <div class="contact-row">
                     <div>
-                        <strong>${u.nome}</strong> <span style="font-size:0.8rem; color:var(--muted);">(${u.user})</span><br>
-                        <span style="font-size:0.78rem; color:var(--muted);">${u.posto || ''} ${u.role !== 'admin' ? `• Matrícula: ${u.mat || '-'}` : ''} • Contacto: ${u.contacto || '-'}</span>
+                        <strong>${u.nome}</strong> • ${u.posto || ''} ${gBadge} ${bloqueadoBadge}<br>
+                        <span style="font-size:0.78rem; color:var(--muted);">
+                            Matrícula: <strong>${u.mat || '-'}</strong> • Login: ${u.user} • Esquadra: <strong>${nomeEsq}</strong> • Tel.: ${u.contacto || '-'}
+                        </span>
                     </div>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                        ${selectorEsquadraRapida}
-                        ${selectorGrupoRapido}
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="editarUtilizador(${idx})">Editar</button>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
                         ${u.role !== 'admin' ? `
-                            <button type="button" class="btn btn-danger btn-sm" onclick="removerUtilizador(${idx})">Apagar</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="editarUtilizadorAdmin('${u.user}')">Editar</button>
+                            <button type="button" class="btn ${u.bloqueado === true ? 'btn-success' : 'btn-warning'} btn-sm" onclick="pedirAlternarBloqueioUtilizador('${u.user}')">
+                                ${u.bloqueado === true ? 'Desbloquear' : 'Bloquear'}
+                            </button>
+                            ${u.user !== currentUser.user ? `<button type="button" class="btn btn-danger btn-sm" onclick="removerUtilizador('${u.user}')">Remover</button>` : ''}
                         ` : ''}
                     </div>
                 </div>
@@ -5136,426 +5889,88 @@
         }).join('');
     }
 
-    async function alterarEsquadraUtilizadorDireto(idx, novaEsqId) {
-        if (currentUser.role !== 'admin') return;
-        const u = appData.users[idx];
-        if (!u || u.role === 'admin') return;
-
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
-        const esqOrigemId = u.esquadraId || ativaId;
-        if (esqOrigemId === novaEsqId) return;
-
-        u.esquadraId = novaEsqId;
-        if (typeof window.transferirUtilizadorDeEsquadra === "function") {
-            await window.transferirUtilizadorDeEsquadra(u, esqOrigemId, novaEsqId);
-        }
-        window.salvarBD("config");
-        renderizarListaUtilizadoresAdmin();
-
-        const destObj = (window.catalogoEsquadras || []).find(e => e.id === novaEsqId);
-        mostrarAvisoAdmin(`✅ ${u.nome} foi transferido para <strong>${destObj ? destObj.nome : novaEsqId}</strong>.`);
-    }
-
-    function alterarGrupoUtilizadorDireto(idx, novoGrupo) {
-        if (currentUser.role !== 'admin') return;
-        const u = appData.users[idx];
-        if (!u || u.role === 'admin') return;
-
-        if (novoGrupo === 'Outro') {
-            abrirEdicaoTextoInterna(
-                "Definir Grupo / Enquadramento",
-                `Qual é o grupo ou secção de ${u.nome}?`,
-                "",
-                (texto) => {
-                    u.grupo = texto;
-                    window.salvarBD("config");
-                    renderizarListaUtilizadoresAdmin();
-                    if (!document.getElementById('tab-grupos').classList.contains('hidden')) renderizarGrupos();
-                    mostrarAvisoAdmin(`✅ Grupo de ${u.nome} atualizado para ${texto}.`);
-                }
-            );
-            renderizarListaUtilizadoresAdmin();
-            return;
-        }
-
-        u.grupo = novoGrupo;
-        window.salvarBD("config");
-        renderizarListaUtilizadoresAdmin();
-        if (!document.getElementById('tab-grupos').classList.contains('hidden')) renderizarGrupos();
-        const rotulo = GRUPOS.includes(novoGrupo) ? `Grupo ${novoGrupo}` : novoGrupo;
-        mostrarAvisoAdmin(`✅ Enquadramento de ${u.nome} atualizado para ${rotulo}.`);
-    }
-
-    function renderizarAdmin() {
-        sincronizarAnoCivilAutomatico();
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
-        document.getElementById('admin-nome-esquadra').value = appData.esquadra;
-        document.getElementById('admin-nuipc-sufixo').value = appData.processosConfig.nuipcSufixo || "SELSB";
-        document.getElementById('admin-npp-ano').value = appData.processosConfig.nppAno || obterAnoCivilAtual();
-
-        document.getElementById('admin-alerta-duracao').value = appData.alertasConfig.duracaoPadraoHoras || 24;
-        document.getElementById('admin-alerta-comentarios-ativos').value = String(appData.alertasConfig.comentariosAtivos !== false);
-
-        const selNewUserEsq = document.getElementById('new-u-esquadra');
-        if (selNewUserEsq) {
-            popularSelectEsquadras();
-            selNewUserEsq.value = ativaId;
-        }
-
-        const adminObj = appData.users.find(u => u.role === 'admin') || appData.users[0];
-        if (adminObj) {
-            document.getElementById('admin-edit-user').value = adminObj.user;
-            document.getElementById('admin-edit-pass').value = "";
-            document.getElementById('admin-edit-nome').value = adminObj.nome || "";
-            document.getElementById('admin-edit-contacto').value = adminObj.contacto || "";
-            if (adminObj.posto) document.getElementById('admin-edit-posto').value = adminObj.posto;
-        }
-
-        renderizarListaEsquadrasAdmin();
-        renderizarFeedbackAdmin();
-        renderizarCalibragemTurnosAdmin();
-        renderizarListaAlertasAdmin();
-        renderizarListaForaGrupoAdmin();
-        renderizarListaUtilizadoresAdmin();
-
-        document.getElementById('lista-postos').innerHTML = appData.postos.map((p, idx) => `
-            <span class="badge" style="margin:3px; padding:6px 10px;">
-                ${p} <strong style="cursor:pointer; margin-left:6px;" onclick="removerOpcaoSimples('postos', ${idx})">×</strong>
-            </span>
-        `).join('');
-
-        document.getElementById('lista-tipos-occ').innerHTML = appData.tiposOcorrencia.map((t, idx) => `
-            <span class="badge" style="margin:3px; padding:6px 10px;">
-                ${t} ${t !== 'Outro' ? `<strong style="cursor:pointer; margin-left:6px;" onclick="removerTipoOcorrencia(${idx})">×</strong>` : ''}
-            </span>
-        `).join('');
-
-        document.getElementById('lista-subtipos-por-tipo').innerHTML = appData.tiposOcorrencia.map(t => {
-            const subs = appData.subtiposPorTipo[t] || [];
-            return `
-                <div style="font-size:0.82rem; margin-bottom:6px; padding:6px 8px; background:#f8fafc; border-radius:6px; border:1px solid #e2e8f0;">
-                    <strong>${t}:</strong>
-                    ${subs.map((s, sIdx) => `
-                        <span class="badge badge-sub" style="margin:2px;">
-                            ${s} ${s !== 'Outro' ? `<strong style="cursor:pointer; margin-left:5px;" onclick="removerSubtipo('${t.replace(/'/g, "\\'")}', ${sIdx})">×</strong>` : ''}
-                        </span>
-                    `).join('')}
-                </div>
-            `;
-        }).join('');
-
-        document.getElementById('lista-papeis').innerHTML = appData.papeisPessoa.map((p, idx) => `
-            <span class="badge" style="margin:3px; padding:6px 10px;">
-                ${p} <strong style="cursor:pointer; margin-left:6px;" onclick="removerOpcaoSimples('papeisPessoa', ${idx})">×</strong>
-            </span>
-        `).join('');
-
-        document.getElementById('lista-docs').innerHTML = appData.tiposDocumento.map((d, idx) => `
-            <span class="badge" style="margin:3px; padding:6px 10px;">
-                ${d} <strong style="cursor:pointer; margin-left:6px;" onclick="removerOpcaoSimples('tiposDocumento', ${idx})">×</strong>
-            </span>
-        `).join('');
-
-        document.getElementById('lista-campos-extra').innerHTML = appData.camposExtra.map((c, idx) => `
-            <span class="badge" style="margin:3px; padding:6px 10px;">
-                ${c} <strong style="cursor:pointer; margin-left:6px;" onclick="removerCampoExtra(${idx})">×</strong>
-            </span>
-        `).join('');
-    }
-
-    function guardarDadosAdmin() {
-        const novoUser = document.getElementById('admin-edit-user').value.trim();
-        const novoNome = document.getElementById('admin-edit-nome').value.trim();
-        const novoContacto = document.getElementById('admin-edit-contacto').value.trim();
-        const novoPosto = document.getElementById('admin-edit-posto').value;
-
-        if (!novoUser || !novoNome) {
-            abrirAvisoInterno("Campos Obrigatórios", "Preencha o e-mail/utilizador e o nome do administrador.");
-            return;
-        }
-
-        const adminObj = appData.users.find(u => u.role === 'admin');
-        if (adminObj) {
-            adminObj.user = novoUser;
-            if (novoUser.includes("@")) adminObj.email = novoUser.toLowerCase();
-            adminObj.nome = novoNome;
-            adminObj.contacto = novoContacto;
-            adminObj.posto = novoPosto;
-            adminObj.grupo = null;
-            adminObj.mat = "";
-            if (currentUser.role === 'admin') {
-                currentUser = adminObj;
-                sessionStorage.setItem(SESSION_KEY, adminObj.email || adminObj.user);
-                atualizarBarraUtilizador();
-            }
-        }
-        window.salvarBD("config");
-        renderizarAdmin();
-        mostrarAvisoAdmin("✅ Dados do administrador atualizados.");
-    }
-
-    function guardarNomeEsquadra() {
-        const nome = document.getElementById('admin-nome-esquadra').value.trim();
-        if (!nome) return;
-        appData.esquadra = nome;
-        document.getElementById('header-esquadra').textContent = nome;
-
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
-        const idxCat = (window.catalogoEsquadras || []).findIndex(e => e.id === ativaId);
-        if (idxCat !== -1) {
-            window.catalogoEsquadras[idxCat].nome = nome;
-            popularSelectEsquadras();
-            window.salvarBD("esquadras");
-        }
-
-        window.salvarBD("config");
-        mostrarAvisoAdmin("✅ Nome da esquadra atualizado.");
-    }
-
-    function limparFormUtilizador() {
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
-        document.getElementById('edit-u-original-user').value = "";
-        document.getElementById('new-u-user').value = "";
-        if (document.getElementById('new-u-esquadra')) document.getElementById('new-u-esquadra').value = ativaId;
-        document.getElementById('new-u-grupo').value = "";
-        document.getElementById('new-u-grupo-outro-texto').value = "";
-        document.getElementById('new-u-grupo-outro-wrap').classList.add('hidden');
-        document.getElementById('new-u-nome').value = "";
-        document.getElementById('new-u-mat').value = "";
-        document.getElementById('new-u-contacto').value = "";
-        document.getElementById('new-u-posto').value = appData.postos[0];
-    }
-
-    function editarUtilizador(idx) {
-        const u = appData.users[idx];
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
-        document.getElementById('edit-u-original-user').value = u.user;
-        document.getElementById('new-u-user').value = u.email || u.user;
-        if (document.getElementById('new-u-esquadra')) {
-            document.getElementById('new-u-esquadra').value = u.esquadraId || ativaId;
-        }
-
-        const gAtual = u.grupo || "";
-        if (!gAtual) {
-            document.getElementById('new-u-grupo').value = "";
-            document.getElementById('new-u-grupo-outro-wrap').classList.add('hidden');
-            document.getElementById('new-u-grupo-outro-texto').value = "";
-        } else if (OPCOES_GRUPO_UTILIZADOR.includes(gAtual) && gAtual !== 'Outro') {
-            document.getElementById('new-u-grupo').value = gAtual;
-            document.getElementById('new-u-grupo-outro-wrap').classList.add('hidden');
-            document.getElementById('new-u-grupo-outro-texto').value = "";
-        } else {
-            document.getElementById('new-u-grupo').value = 'Outro';
-            document.getElementById('new-u-grupo-outro-wrap').classList.remove('hidden');
-            document.getElementById('new-u-grupo-outro-texto').value = gAtual;
-        }
-
-        document.getElementById('new-u-nome').value = u.nome;
-        document.getElementById('new-u-mat').value = u.mat || "";
-        document.getElementById('new-u-contacto').value = u.contacto || "";
-        if (u.posto) document.getElementById('new-u-posto').value = u.posto;
-    }
-
-    async function criarOuAtualizarUtilizador() {
-        const originalUser = document.getElementById('edit-u-original-user').value;
-        const userInput = document.getElementById('new-u-user').value.trim();
-        const ativaId = localStorage.getItem("sentinela_unidade_ativa") || "sentinela-principal";
-        const esquadraId = document.getElementById('new-u-esquadra')?.value || ativaId;
-        const grupoSel = document.getElementById('new-u-grupo').value;
-        const grupoOutro = document.getElementById('new-u-grupo-outro-texto').value.trim();
-        const nome = document.getElementById('new-u-nome').value.trim();
-        const mat = document.getElementById('new-u-mat').value.trim();
-        const contacto = document.getElementById('new-u-contacto').value.trim();
-        const posto = document.getElementById('new-u-posto').value;
-
-        if (!userInput || !nome) {
-            abrirAvisoInterno("Campos Obrigatórios", "Preencha o e-mail/utilizador e o primeiro e último nome.");
-            return;
-        }
-
-        const isEditingAdmin = originalUser && appData.users.some(u => u.user === originalUser && u.role === 'admin');
-        if (!isEditingAdmin) {
-            if (!grupoSel) {
-                abrirAvisoInterno("Campo Obrigatório", "Selecione o grupo ou enquadramento do utilizador.");
-                return;
-            }
-            if (grupoSel === 'Outro' && !grupoOutro) {
-                abrirAvisoInterno("Campo Obrigatório", "Escreva qual é o grupo ou secção na opção Outro.");
-                return;
-            }
-            if (!mat) {
-                abrirAvisoInterno("Campo Obrigatório", "Preencha a matrícula do utilizador.");
-                return;
-            }
-        }
-
-        const grupoFinal = isEditingAdmin ? null : (grupoSel === 'Outro' ? grupoOutro : grupoSel);
-        const emailNorm = userInput.includes("@") ? userInput.toLowerCase() : "";
-
-        let userGuardado = null;
-        let esqOrigem = ativaId;
-
-        if (originalUser) {
-            const idx = appData.users.findIndex(u => u.user === originalUser);
-            if (idx !== -1) {
-                const roleAtual = appData.users[idx].role;
-                esqOrigem = appData.users[idx].esquadraId || ativaId;
-                appData.users[idx] = {
-                    ...appData.users[idx],
-                    user: userInput,
-                    email: emailNorm || appData.users[idx].email || "",
-                    nome,
-                    mat: roleAtual === 'admin' ? "" : mat,
-                    contacto,
-                    posto,
-                    grupo: roleAtual === 'admin' ? null : grupoFinal,
-                    esquadraId: roleAtual === 'admin' ? ativaId : esquadraId
-                };
-                userGuardado = appData.users[idx];
-            }
-        } else {
-            if (appData.users.some(u => u.user.toLowerCase() === userInput.toLowerCase())) {
-                abrirAvisoInterno("Utilizador Duplicado", "Já existe um utilizador registado com esse login.");
-                return;
-            }
-            userGuardado = {
-                user: userInput,
-                email: emailNorm,
-                nome,
-                mat,
-                contacto,
-                posto,
-                grupo: grupoFinal,
-                esquadraId,
-                role: "user",
-                mustChangePassword: false
-            };
-            if (esquadraId === ativaId) {
-                appData.users.push(userGuardado);
-            }
-        }
-
-        if (userGuardado && userGuardado.role !== 'admin') {
-            if (esquadraId !== esqOrigem && typeof window.transferirUtilizadorDeEsquadra === "function") {
-                await window.transferirUtilizadorDeEsquadra(userGuardado, esqOrigem, esquadraId);
-            } else if (emailNorm && typeof window.gravarContaGlobalAdmin === "function") {
-                await window.gravarContaGlobalAdmin(emailNorm, {
-                    esquadraId,
-                    role: "user",
-                    nome
-                });
-            }
-        }
-
-        window.salvarBD("config");
-        limparFormUtilizador();
-        renderizarAdmin();
-        preencherListasGerais();
-
-        const destObj = (window.catalogoEsquadras || []).find(e => e.id === esquadraId);
-        mostrarAvisoAdmin(`✅ Utilizador <strong>${nome}</strong> guardado e associado a <strong>${destObj ? destObj.nome : esquadraId}</strong>.`);
-    }
-
-    function removerUtilizador(idx) {
-        const u = appData.users[idx];
-        if (u.role === 'admin') return;
-        abrirConfirmacaoInterna(
-            "Eliminar Utilizador",
-            `Tem a certeza de que pretende eliminar o utilizador <strong>${u.nome}</strong>?`,
-            () => {
-                appData.users.splice(idx, 1);
-                window.salvarBD("config");
-                renderizarAdmin();
-            },
-            null,
-            "Eliminar",
-            "btn-danger"
-        );
-    }
-
     function adicionarOpcaoSimples(chave, inputId) {
         const val = document.getElementById(inputId).value.trim();
-        if (!val) return;
-        if (!appData[chave].includes(val)) {
-            appData[chave].push(val);
-            window.salvarBD("config");
-            document.getElementById(inputId).value = "";
-            renderizarAdmin();
-            preencherListasGerais();
-        }
+        if (!val || appData[chave].includes(val)) return;
+        appData[chave].push(val);
+        document.getElementById(inputId).value = "";
+        window.salvarBD("config");
+        preencherListasGerais();
+        renderizarAdmin();
     }
 
     function removerOpcaoSimples(chave, idx) {
         if (appData[chave].length <= 1) return;
         appData[chave].splice(idx, 1);
         window.salvarBD("config");
-        renderizarAdmin();
         preencherListasGerais();
+        renderizarAdmin();
     }
 
     function adicionarTipoOcorrencia() {
         const val = document.getElementById('novo-tipo-occ').value.trim();
-        if (!val) return;
-        if (!appData.tiposOcorrencia.includes(val)) {
-            const outroIdx = appData.tiposOcorrencia.indexOf("Outro");
-            if (outroIdx !== -1) {
-                appData.tiposOcorrencia.splice(outroIdx, 0, val);
-            } else {
-                appData.tiposOcorrencia.push(val);
-            }
-            appData.subtiposPorTipo[val] = ["Geral", "Outro"];
-            window.salvarBD("config");
-            document.getElementById('novo-tipo-occ').value = "";
-            renderizarAdmin();
-            preencherListasGerais();
-        }
+        if (!val || appData.tiposOcorrencia.includes(val)) return;
+        appData.tiposOcorrencia.push(val);
+        if (!appData.subtiposPorTipo[val]) appData.subtiposPorTipo[val] = ["Geral", "Outro"];
+        document.getElementById('novo-tipo-occ').value = "";
+        window.salvarBD("config");
+        preencherListasGerais();
+        renderizarAdmin();
     }
 
     function removerTipoOcorrencia(idx) {
-        if (appData.tiposOcorrencia.length <= 1) return;
         const tipo = appData.tiposOcorrencia[idx];
-        if (tipo === 'Outro') return;
+        if (!tipo || tipo === 'Outro' || appData.tiposOcorrencia.length <= 1) return;
         appData.tiposOcorrencia.splice(idx, 1);
         delete appData.subtiposPorTipo[tipo];
         window.salvarBD("config");
-        renderizarAdmin();
         preencherListasGerais();
+        renderizarAdmin();
     }
 
     function adicionarSubtipo() {
-        const tipoAlvo = document.getElementById('subtipo-tipo-alvo').value;
-        const subVal = document.getElementById('novo-subtipo-occ').value.trim();
-        if (!tipoAlvo || !subVal) return;
-        if (!Array.isArray(appData.subtiposPorTipo[tipoAlvo])) appData.subtiposPorTipo[tipoAlvo] = ["Outro"];
-        if (!appData.subtiposPorTipo[tipoAlvo].includes(subVal)) {
-            const outroIdx = appData.subtiposPorTipo[tipoAlvo].indexOf("Outro");
-            if (outroIdx !== -1) {
-                appData.subtiposPorTipo[tipoAlvo].splice(outroIdx, 0, subVal);
-            } else {
-                appData.subtiposPorTipo[tipoAlvo].push(subVal);
-            }
-            window.salvarBD("config");
-            document.getElementById('novo-subtipo-occ').value = "";
-            renderizarAdmin();
-            preencherListasGerais();
+        const tipo = document.getElementById('subtipo-tipo-alvo').value;
+        const sub = document.getElementById('novo-subtipo-occ').value.trim();
+        if (!tipo || !sub) return;
+        if (!Array.isArray(appData.subtiposPorTipo[tipo])) appData.subtiposPorTipo[tipo] = ["Geral", "Outro"];
+        if (!appData.subtiposPorTipo[tipo].includes(sub)) {
+            const idxOutro = appData.subtiposPorTipo[tipo].indexOf("Outro");
+            if (idxOutro !== -1) appData.subtiposPorTipo[tipo].splice(idxOutro, 0, sub);
+            else appData.subtiposPorTipo[tipo].push(sub);
         }
+        document.getElementById('novo-subtipo-occ').value = "";
+        window.salvarBD("config");
+        preencherListasGerais();
+        renderizarAdmin();
     }
 
-    function removerSubtipo(tipo, sIdx) {
-        if (!appData.subtiposPorTipo[tipo] || appData.subtiposPorTipo[tipo].length <= 1) return;
-        if (appData.subtiposPorTipo[tipo][sIdx] === 'Outro') return;
-        appData.subtiposPorTipo[tipo].splice(sIdx, 1);
+    function removerSubtipo(tipo, idx) {
+        const lista = appData.subtiposPorTipo[tipo] || [];
+        const alvo = lista[idx];
+        if (!alvo || alvo === 'Outro' || lista.length <= 1) return;
+        lista.splice(idx, 1);
         window.salvarBD("config");
-        renderizarAdmin();
         preencherListasGerais();
+        renderizarAdmin();
+    }
+
+    function renderizarSubtiposAdmin() {
+        const box = document.getElementById('lista-subtipos-por-tipo');
+        box.innerHTML = appData.tiposOcorrencia.map(t => {
+            const subs = appData.subtiposPorTipo[t] || [];
+            const pills = subs.map((s, idx) =>
+                `<span class="badge badge-sub" style="margin-bottom:3px;">${s} ${s !== 'Outro' ? `<a href="#" onclick="removerSubtipo('${t.replace(/'/g, "\\'")}', ${idx}); return false;" style="color:#991b1b; text-decoration:none; margin-left:3px;">×</a>` : ''}</span>`
+            ).join(' ');
+            return `<div style="margin-bottom:6px; font-size:0.8rem;"><strong>${t}:</strong> ${pills}</div>`;
+        }).join('');
     }
 
     function adicionarCampoExtra() {
         const val = document.getElementById('novo-campo-extra').value.trim();
         if (!val || appData.camposExtra.includes(val)) return;
         appData.camposExtra.push(val);
-        window.salvarBD("config");
         document.getElementById('novo-campo-extra').value = "";
+        window.salvarBD("config");
         renderizarAdmin();
     }
 
@@ -5564,36 +5979,6 @@
         window.salvarBD("config");
         renderizarAdmin();
     }
-
-    // --- EXPOR FUNÇÕES PARA HANDLERS INLINE DO HTML ---
-    Object.assign(window, {
-        fecharModalInterno, fazerLogin, entrarComBiometria, confirmarNovaPalavraPasseObrigatoria,
-        terminarSessao, mudarAba, executarMotorBusca, limparMotorBusca, abrirNovaOcorrencia,
-        toggleCaixaNovoAlertaHome, publicarAlerta, selecionarDiaRapido, selecionarDiaCalendario,
-        irDataTurno, renderizarCalendarioTurnos, aplicarAtalhoGrafico, atualizarSubtiposGrafico,
-        renderizarGrafico, aoMudarTipoForm, aoMudarSubtipoForm, obterGPS, sugerirAgente,
-        aplicarAgenteSugerido, adicionarBlocoPessoa, eliminarOcorrenciaEmEdicao, cancelarEdicao,
-        guardarOcorrencia, guardarContactoUtil, limparFormContacto, toggleSecaoColapsavel,
-        guardarDadosPessoais, ativarNotificacoesAlertas, registarBiometriaDispositivo,
-        alterarSenhaAreaPessoal, enviarFeedbackUtilizador, toggleSecaoAdmin, guardarEsquadraAdmin,
-        limparFormEsquadraAdmin, editarEsquadraAdmin, selecionarEsquadraAtivaAdmin,
-        removerEsquadraAdmin, guardarConfigProcessosAdmin, reporAnoCivilNppAdmin,
-        guardarCalibragemTurnosAdmin, guardarDadosAdmin, guardarConfigAlertasAdmin,
-        guardarElementoForaGrupo, limparFormForaGrupo, editarElementoForaGrupo, moverForaGrupo,
-        removerForaGrupo, renderizarListaForaGrupoAdmin, guardarNomeEsquadra,
-        aoMudarGrupoUtilizadorForm, criarOuAtualizarUtilizador, limparFormUtilizador,
-        renderizarListaUtilizadoresAdmin, limparFiltroUtilizadoresAdmin, adicionarOpcaoSimples,
-        removerOpcaoSimples, adicionarTipoOcorrencia, removerTipoOcorrencia, adicionarSubtipo,
-        removerSubtipo, adicionarCampoExtra, removerCampoExtra, pedirLigacaoInterna,
-        apagarFeedbackUtilizador, responderFeedbackAdmin, apagarFeedbackDefinitivoAdmin,
-        marcarAlertaVisualizado, editarAlerta, apagarAlerta, prepararRespostaComentario,
-        limparRespostaComentario, adicionarComentarioAlerta, editarComentarioAlerta,
-        eliminarComentarioAlerta, alternarBloqueioComentariosAlerta, alternarEncerrarAlertaAdmin,
-        irParaOcorrencia, toggleExpandirOcorrencia, toggleExpandirTurno, editarOcorrencia,
-        toggleDestaqueTipo, abrirDetalheGrupo, editarContactoUtil, apagarContactoUtil,
-        alterarGrupoUtilizadorDireto, alterarEsquadraUtilizadorDireto, editarUtilizador,
-        removerUtilizador
-    });
 </script>
 </body>
 </html>
